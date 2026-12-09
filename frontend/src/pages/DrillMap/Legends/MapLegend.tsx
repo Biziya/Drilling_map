@@ -1,11 +1,12 @@
 import MarkerSymbol from './MarkerSymbol';
 import { LegendRow, LegendSection, MapLegend as LegendCard } from '../../../components/MapLegend/MapLegend';
-import { MAP_CONFIG, layerForKind } from '../config/drillMapConfig';
+import { MAP_CONFIG, SITE_FEATURE_LAYERS, layerForKind } from '../config/drillMapConfig';
+import { siteFeatureIconSrc } from '../../../services/siteFeatures/siteFeatures';
 import type { MapFilters } from '../hooks/useMapFilters';
 import { markerShapeFor } from '../utils/markerKind';
 
 export interface MapLegendProps {
-  /** The Layers panel choices: hidden symbols stay listed, faded. GT and Redox never hide. */
+  /** The Layers panel choices: hidden symbols stay listed, faded; hidden site features are left out. GT and Redox never hide. */
   filters?: MapFilters;
 }
 
@@ -48,6 +49,14 @@ function MapLegend({ filters }: MapLegendProps) {
           symbol={<i className="layer-swatch-line" />}
           label={MAP_CONFIG.layers.find(({ id }) => id === 'deviation-line')?.label ?? 'Deviation line'}
         />
+        {/* Site features are listed only while their layer is ticked. */}
+        {SITE_FEATURE_LAYERS.filter(({ id }) => !filters || filters[id]).map(({ id, siteFeatureType }) => (
+          <LegendRow
+            key={id}
+            symbol={<img className="legend-image" src={siteFeatureIconSrc(siteFeatureType)} alt="" draggable="false" />}
+            label={MAP_CONFIG.layers.find((layer) => layer.id === id)?.label ?? id}
+          />
+        ))}
       </LegendSection>
     </LegendCard>
   );

@@ -45,6 +45,22 @@ describe("DrillMap MapLegend", () => {
     });
   });
 
+  it("lists Pilot Factory and Mud Pit under Overlays, with their icons, only while their layer is ticked", () => {
+    const overlayLabels = () => within(screen.getByRole("heading", { name: "Overlays" }).closest("section"))
+      .getAllByRole("listitem").map((item) => item.textContent);
+    const allOn = { producer: true, drillhole: true, rig: true, "deviation-line": true, "pilot-factory": true, "mud-pit": true };
+
+    const { container, rerender } = render(<MapLegend filters={allOn} />);
+    expect(overlayLabels()).toEqual(["Deviation line", "Pilot Factory", "Mud Pit"]);
+    expect(container.querySelectorAll(".map-legend__features img.legend-image")).toHaveLength(2);
+
+    rerender(<MapLegend filters={{ ...allOn, "pilot-factory": false }} />);
+    expect(overlayLabels()).toEqual(["Deviation line", "Mud Pit"]);
+
+    rerender(<MapLegend filters={{ ...allOn, "mud-pit": false, "pilot-factory": false }} />);
+    expect(overlayLabels()).toEqual(["Deviation line"]);
+  });
+
   it("lists every GT band and redox class from this page's config", () => {
     render(<MapLegend />);
 

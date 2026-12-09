@@ -71,11 +71,11 @@ describe("shared legend styles", () => {
 });
 
 describe("TechnoMap legend symbols", () => {
-  it("puts all 12 symbols, Hexagons included after an upload, in the same symbol box", () => {
+  it("puts all 14 symbols, Hexagons and the site features included, in the same symbol box", () => {
     const { container } = render(<TechnoLegend hasHexagons />);
     const boxes = container.querySelectorAll(".map-legend li > .legend-symbol");
 
-    expect(boxes).toHaveLength(12);
+    expect(boxes).toHaveLength(14);
     expect(container.querySelectorAll(".map-legend .marker-symbol--small")).toHaveLength(9);
     expect(container.querySelector(".map-legend .legend-rig-icon")).toBeTruthy();
   });

@@ -14,6 +14,7 @@ const ORDER = [
   "Development", "Exploration", "Geotechnical", "Injector", "Monitoring", "Producer",
   "Ra-grade-sampling", "Sediment-sampling", "Water", "Drilling in progress", "Deviation line",
 ];
+const SITE_ROWS = ["Pilot Factory", "Mud Pit"];
 
 describe("TechnoMap MapLegend", () => {
   it("is labelled for assistive tech", () => {
@@ -22,17 +23,29 @@ describe("TechnoMap MapLegend", () => {
     expect(legend()).toBeTruthy();
   });
 
-  it("lists the 11 map categories, one per row, in the agreed order", () => {
+  it("lists the 11 map categories and the site features, one per row, in the agreed order", () => {
     render(<MapLegend />);
 
     expect(within(legend()).getAllByRole("list")).toHaveLength(1);
-    expect(items().map((item) => item.textContent)).toEqual(ORDER);
+    expect(items().map((item) => item.textContent)).toEqual([...ORDER, ...SITE_ROWS]);
   });
 
-  it("adds Hexagons last only once an Excel file has drawn some", () => {
+  it("adds Hexagons before the site features only once an Excel file has drawn some", () => {
     render(<MapLegend hasHexagons />);
 
-    expect(items().map((item) => item.textContent)).toEqual([...ORDER, "Hexagons"]);
+    expect(items().map((item) => item.textContent)).toEqual([...ORDER, "Hexagons", ...SITE_ROWS]);
+  });
+
+  it("shows Pilot Factory and Mud Pit with their icons only while their layer is ticked", () => {
+    const { rerender } = render(<MapLegend filters={{ ...setAllFilters(true), "pilot-factory": false }} />);
+
+    expect(itemFor("Pilot Factory")).toBeUndefined();
+    expect(itemFor("Mud Pit").querySelector("img.legend-image")).toBeTruthy();
+
+    rerender(<MapLegend filters={{ ...setAllFilters(true), "mud-pit": false }} />);
+
+    expect(itemFor("Mud Pit")).toBeUndefined();
+    expect(itemFor("Pilot Factory").querySelector("img.legend-image")).toBeTruthy();
   });
 
   it("puts each symbol before its label, all in the same symbol box", () => {
@@ -76,7 +89,7 @@ describe("TechnoMap MapLegend", () => {
   it("keeps hidden categories listed, faded, and is not itself a control", () => {
     render(<MapLegend filters={{ ...setAllFilters(true), water: false, "deviation-line": false }} />);
 
-    expect(items()).toHaveLength(11);
+    expect(items()).toHaveLength(13);
     expect(itemFor("Water").className).toBe("is-hidden");
     expect(itemFor("Deviation line").className).toBe("is-hidden");
     expect(itemFor("Producer").className).toBe("");
@@ -84,10 +97,11 @@ describe("TechnoMap MapLegend", () => {
     expect(within(legend()).queryAllByRole("button")).toHaveLength(0);
   });
 
-  it("fades every category after Hide All, removing none", () => {
+  it("fades every category after Hide All and removes the site features", () => {
     render(<MapLegend filters={setAllFilters(false)} />);
 
     expect(items()).toHaveLength(11);
+    SITE_ROWS.forEach((label) => expect(itemFor(label)).toBeUndefined());
     expect(items().every((item) => item.className === "is-hidden")).toBe(true);
   });
 });

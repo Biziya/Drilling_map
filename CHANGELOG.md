@@ -4,6 +4,15 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.3.1 - 2026-12-09
+
+- The sidebar has new icons for Exploration Map, Techno Map, Drilling Details
+  and Drilling by Rig. With the sidebar collapsed, hovering an icon shows the
+  page name.
+- The measure tool on both maps snaps to the Pilot Factory, Mud Pit and
+  marker points.
+- New Pilot Factory and Mud Pit icons on both maps and in the Layers panel.
+
 ## 1.1.3.0 - 2026-11-16
 
 - Exploration Map now matches the Techno Map: the toolbar sits bottom-right,
