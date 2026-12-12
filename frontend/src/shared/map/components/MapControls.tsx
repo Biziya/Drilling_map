@@ -1,14 +1,22 @@
-import { MAP_SETTINGS } from '../config/drillMapConfig';
-import { BoxSelectIcon, CameraIcon, RulerIcon } from './icons';
+import type { ReactNode } from 'react';
+import { BoxSelectIcon, CameraIcon, RulerIcon } from '../icons';
 
 export interface MapControlsProps {
   /** Current zoom level, for the disabled states. */
   zoom: number;
   /** Deepest zoom allowed now (the scale bar limit), for the + button. */
   maxZoom: number;
+  /** The page's widest zoom (MAP_SETTINGS.minZoom), for the − button. */
+  minZoom: number;
   onZoomIn: () => void;
   onZoomOut: () => void;
   onReset: () => void;
+  /** Reset's tooltip: what Reset does on this map. */
+  resetTitle: string;
+  /** A page's own button, placed before Reset (the Techno Map's hexagon Upload). */
+  extraControl?: ReactNode;
+  /** A window that belongs to extraControl, shown above the button row (outside it: the row clips its overflow). */
+  extraPanel?: ReactNode;
   isMeasuring: boolean;
   onToggleMeasure: () => void;
   isBoxSelecting: boolean;
@@ -19,13 +27,17 @@ export interface MapControlsProps {
   onToggleScreenshot: () => void;
 }
 
-/** Floating toolbar (bottom-right): zoom in/out, reset, measure, area select, screenshot. */
+/** Floating toolbar (bottom-right): zoom in/out, any page control, reset, measure, area select, screenshot. */
 function MapControls({
   zoom,
   maxZoom,
   onZoomIn,
   onZoomOut,
   onReset,
+  minZoom,
+  resetTitle,
+  extraControl,
+  extraPanel,
   isMeasuring,
   onToggleMeasure,
   isBoxSelecting,
@@ -36,10 +48,12 @@ function MapControls({
 }: MapControlsProps) {
   return (
     <div className="map-toolbar">
+      {extraPanel}
       <div className="map-controls" aria-label="Map controls">
         <button type="button" onClick={onZoomIn} disabled={isSelecting || zoom >= maxZoom} aria-label="Zoom in" title="Zoom in">+</button>
-        <button type="button" onClick={onZoomOut} disabled={isSelecting || zoom <= MAP_SETTINGS.minZoom} aria-label="Zoom out" title="Zoom out">−</button>
-        <button className="map-controls__reset" type="button" disabled={isSelecting} onClick={onReset} title="Reset view">Reset</button>
+        <button type="button" onClick={onZoomOut} disabled={isSelecting || zoom <= minZoom} aria-label="Zoom out" title="Zoom out">−</button>
+        {extraControl}
+        <button className="map-controls__reset" type="button" disabled={isSelecting} onClick={onReset} title={resetTitle}>Reset</button>
         <button
           className={`map-controls__icon${isMeasuring ? ' is-active' : ''}`}
           type="button"

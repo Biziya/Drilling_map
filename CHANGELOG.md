@@ -4,6 +4,11 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.5.0 - 2026-12-12
+
+- Exploration Map: the Screenshot button now shows the same rounded camera
+  icon as the Techno Map. Both maps now share one toolbar.
+
 ## 1.1.4.6 - 2026-12-12
 
 - No visible change. Placing drillholes on the base map is now one shared

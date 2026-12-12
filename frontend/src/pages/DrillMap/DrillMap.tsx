@@ -13,7 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import BaseMapSwitcher from '../../shared/map/components/BaseMapSwitcher';
 import LayerPanel from './Controls/LayerPanel';
-import MapControls from './Controls/MapControls';
+import MapControls from '../../shared/map/components/MapControls';
 import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
 import CoordinateGrid from '../../shared/map/components/CoordinateGrid';
@@ -326,6 +326,8 @@ function DrillMap() {
             onZoomIn={controls.zoomIn}
             onZoomOut={controls.zoomOut}
             onReset={controls.reset}
+            minZoom={MAP_SETTINGS.minZoom}
+            resetTitle="Reset view"
             isMeasuring={isMeasuring}
             onToggleMeasure={() => {
               setIsMeasuring((current) => !current);

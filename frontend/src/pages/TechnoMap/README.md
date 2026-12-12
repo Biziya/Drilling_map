@@ -27,9 +27,9 @@ TechnoMap/
 │  ├─ LayerSymbol.tsx         one layer's swatch, shared by legend and Legends panel
 │  └─ MarkerSymbol.tsx        the type shapes in miniature, for legend and panel
 ├─ Controls/
-│  ├─ MapControls.tsx         zoom in/out, reset, measure, area select, screenshot (camera), zoom readout
+│  ├─ MapControls.tsx         the shared toolbar plus the hexagon Upload button and window
 │  ├─ LayerPanel.tsx          floating "Legends" panel: 11 filters, Show/Hide All
-│  └─ icons.tsx               control icons, shared with the help dialog
+│  └─ icons.tsx               the Upload icon (the rest are shared)
 ├─ Table/
 │  ├─ SelectionTable.tsx      the selected holes under the map, per-column filter/sort
 │  ├─ ColumnFilterMenu.tsx    Excel-style menu: sort, hide, search, Select/Unselect all, checkboxes
@@ -66,10 +66,11 @@ settings and base map bounds as arguments (never reading a page's config):
 - `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
   `projection.ts` (UTM → map position, records, extent, deviation pairing and pixel offsets), `measurement.ts`, `scaleBar.ts`,
   `coordinateGrid.ts` (white grid lines; labels in this page's `labelStyle`),
-  `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (Refresh, Layers)
+  `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (every control icon)
 - `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,
   `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`, `CoordinateGrid`,
-  `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups)
+  `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups),
+  `MapControls` (the toolbar: zoom, Reset, measure, area select, screenshot)
 - `hooks/`: `useMapData` (loading → status, placeable records, refresh),
   `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
   and refresh-proof view), `useMapFilters`, `useStoredState`
@@ -260,7 +261,7 @@ while typing. Esc, × or a click outside closes it. The wording lives in
 `config/helpContent.tsx`. Button names there must match the controls'
 accessible names; `tests/pages/TechnoMap/technoMapPage.test.jsx` checks this,
 so a new toolbar button cannot ship undocumented. Icons come from
-`Controls/icons.tsx`, the same components the controls draw.
+`src/shared/map/icons.tsx` and `Controls/icons.tsx`, the same components the controls draw.
 
 ## Data loading (global infrastructure)
 
