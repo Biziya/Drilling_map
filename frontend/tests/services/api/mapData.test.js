@@ -27,6 +27,15 @@ describe.each(endpoints)("%s", (_name, fetchRecords, path, subject) => {
     await fetchRecords();
 
     expect(fetch.mock.calls[0][0]).toContain(path);
+    expect(fetch.mock.calls[0][0]).not.toContain("refresh");
+  });
+
+  it("asks the backend to skip its cache on refresh", async () => {
+    fetch.mockResolvedValue(jsonResponse([]));
+
+    await fetchRecords({ refresh: true });
+
+    expect(fetch.mock.calls[0][0]).toMatch(new RegExp(`${path}\\?refresh=true$`));
   });
 
   it("returns the record array on success", async () => {

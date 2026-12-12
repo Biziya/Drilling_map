@@ -203,6 +203,8 @@ describe("mapDataStore", () => {
       await loadMapData(MAP_ID, fetchRecords, { manual: true });
 
       expect(fetchRecords).toHaveBeenCalledTimes(2);
+      // Only the manual refresh skips the backend's cache.
+      expect(fetchRecords.mock.calls.map(([options]) => options)).toEqual([{ refresh: false }, { refresh: true }]);
       expect(getMapData(MAP_ID).records).toEqual([newerRecord]);
     });
 
