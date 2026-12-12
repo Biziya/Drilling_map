@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.3.3 - 2026-12-12
+
+- No visible change. Where known holes land on every base map of both maps,
+  down to a millionth of a pixel, is now recorded and checked automatically,
+  so the upcoming map clean-up cannot move a hole.
+
 ## 1.1.3.2 - 2026-12-12
 
 - No visible change. The Techno Map's automated checks for hovering,

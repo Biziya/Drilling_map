@@ -1,0 +1,342 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Exploration Map golden positions > offers the expected base maps, with the expected default 1`] = `
+{
+  "default": "redox",
+  "ids": [
+    "redox",
+    "geological",
+    "white-grid",
+  ],
+}
+`;
+
+exports[`Exploration Map golden positions > places holes on the geological base map exactly as before 1`] = `
+{
+  "bounds": {
+    "maxX": 483969.35,
+    "maxY": 4948775.24,
+    "minX": 335469.35,
+    "minY": 4843775.24,
+  },
+  "deviationEnd": {
+    "x": 417292.426407,
+    "y": 4893142.426407,
+  },
+  "imageSrc": "/base-map.svg",
+  "mapSize": {
+    "height": 1000,
+    "width": 1415.126050420168,
+  },
+  "origin": {
+    "x": 92.436975,
+    "y": 0,
+  },
+  "pixels": {
+    "fitted": {
+      "deviationEnd": {
+        "x": 872.167392,
+        "y": 529.83632,
+      },
+      "northEast": {
+        "x": 920.368144,
+        "y": 489.095143,
+      },
+      "wellfield": {
+        "x": 878.910192,
+        "y": 521.668952,
+      },
+    },
+    "zoomed": {
+      "deviationEnd": {
+        "x": 570.819478,
+        "y": 579.01792,
+      },
+      "northEast": {
+        "x": 860.023991,
+        "y": 334.570857,
+      },
+      "wellfield": {
+        "x": 611.276279,
+        "y": 530.013714,
+      },
+    },
+  },
+  "ratios": {
+    "northEast": {
+      "x": 0.585058,
+      "y": 0.489095,
+    },
+    "wellfield": {
+      "x": 0.555762,
+      "y": 0.521669,
+    },
+  },
+}
+`;
+
+exports[`Exploration Map golden positions > places holes on the redox base map exactly as before 1`] = `
+{
+  "bounds": {
+    "maxX": 423375.13,
+    "maxY": 4898190.29,
+    "minX": 412499.97,
+    "minY": 4890500,
+  },
+  "deviationEnd": {
+    "x": 417292.426407,
+    "y": 4893142.426407,
+  },
+  "imageSrc": "/base-map3.svg",
+  "mapSize": {
+    "height": 1000,
+    "width": 1414.4893111638955,
+  },
+  "origin": {
+    "x": 92.755344,
+    "y": 0,
+  },
+  "pixels": {
+    "fitted": {
+      "deviationEnd": {
+        "x": 716.09131,
+        "y": 656.394439,
+      },
+      "northEast": {
+        "x": 1373.975059,
+        "y": 100.131464,
+      },
+      "wellfield": {
+        "x": 808.122626,
+        "y": 544.880622,
+      },
+    },
+    "zoomed": {
+      "deviationEnd": {
+        "x": -367.228861,
+        "y": 1338.366636,
+      },
+      "northEast": {
+        "x": 3580.073634,
+        "y": -1999.211213,
+      },
+      "wellfield": {
+        "x": 184.959034,
+        "y": 669.283733,
+      },
+    },
+  },
+  "ratios": {
+    "northEast": {
+      "x": 0.905783,
+      "y": 0.100131,
+    },
+    "wellfield": {
+      "x": 0.505742,
+      "y": 0.544881,
+    },
+  },
+}
+`;
+
+exports[`Exploration Map golden positions > places holes on the white-grid base map exactly as before 1`] = `
+{
+  "bounds": {
+    "maxX": 483969.35,
+    "maxY": 4948775.24,
+    "minX": 335469.35,
+    "minY": 4843775.24,
+  },
+  "deviationEnd": {
+    "x": 417292.426407,
+    "y": 4893142.426407,
+  },
+  "imageSrc": "/base-map.svg",
+  "mapSize": {
+    "height": 1000,
+    "width": 1415.126050420168,
+  },
+  "origin": {
+    "x": 92.436975,
+    "y": 0,
+  },
+  "pixels": {
+    "fitted": {
+      "deviationEnd": {
+        "x": 872.167392,
+        "y": 529.83632,
+      },
+      "northEast": {
+        "x": 920.368144,
+        "y": 489.095143,
+      },
+      "wellfield": {
+        "x": 878.910192,
+        "y": 521.668952,
+      },
+    },
+    "zoomed": {
+      "deviationEnd": {
+        "x": 570.819478,
+        "y": 579.01792,
+      },
+      "northEast": {
+        "x": 860.023991,
+        "y": 334.570857,
+      },
+      "wellfield": {
+        "x": 611.276279,
+        "y": 530.013714,
+      },
+    },
+  },
+  "ratios": {
+    "northEast": {
+      "x": 0.585058,
+      "y": 0.489095,
+    },
+    "wellfield": {
+      "x": 0.555762,
+      "y": 0.521669,
+    },
+  },
+}
+`;
+
+exports[`Techno Map golden positions > offers the expected base maps, with the expected default 1`] = `
+{
+  "default": "geological",
+  "ids": [
+    "geological",
+    "white-grid",
+  ],
+}
+`;
+
+exports[`Techno Map golden positions > places holes on the geological base map exactly as before 1`] = `
+{
+  "bounds": {
+    "maxX": 483969.35,
+    "maxY": 4948775.24,
+    "minX": 335469.35,
+    "minY": 4843775.24,
+  },
+  "deviationEnd": {
+    "x": 417292.426407,
+    "y": 4893142.426407,
+  },
+  "imageSrc": "/base-map.svg",
+  "mapSize": {
+    "height": 1000,
+    "width": 1415.126050420168,
+  },
+  "origin": {
+    "x": 92.436975,
+    "y": 0,
+  },
+  "pixels": {
+    "fitted": {
+      "deviationEnd": {
+        "x": 872.167392,
+        "y": 529.83632,
+      },
+      "northEast": {
+        "x": 920.368144,
+        "y": 489.095143,
+      },
+      "wellfield": {
+        "x": 878.910192,
+        "y": 521.668952,
+      },
+    },
+    "zoomed": {
+      "deviationEnd": {
+        "x": 570.819478,
+        "y": 579.01792,
+      },
+      "northEast": {
+        "x": 860.023991,
+        "y": 334.570857,
+      },
+      "wellfield": {
+        "x": 611.276279,
+        "y": 530.013714,
+      },
+    },
+  },
+  "ratios": {
+    "northEast": {
+      "x": 0.585058,
+      "y": 0.489095,
+    },
+    "wellfield": {
+      "x": 0.555762,
+      "y": 0.521669,
+    },
+  },
+}
+`;
+
+exports[`Techno Map golden positions > places holes on the white-grid base map exactly as before 1`] = `
+{
+  "bounds": {
+    "maxX": 483969.35,
+    "maxY": 4948775.24,
+    "minX": 335469.35,
+    "minY": 4843775.24,
+  },
+  "deviationEnd": {
+    "x": 417292.426407,
+    "y": 4893142.426407,
+  },
+  "imageSrc": "/base-map.svg",
+  "mapSize": {
+    "height": 1000,
+    "width": 1415.126050420168,
+  },
+  "origin": {
+    "x": 92.436975,
+    "y": 0,
+  },
+  "pixels": {
+    "fitted": {
+      "deviationEnd": {
+        "x": 872.167392,
+        "y": 529.83632,
+      },
+      "northEast": {
+        "x": 920.368144,
+        "y": 489.095143,
+      },
+      "wellfield": {
+        "x": 878.910192,
+        "y": 521.668952,
+      },
+    },
+    "zoomed": {
+      "deviationEnd": {
+        "x": 570.819478,
+        "y": 579.01792,
+      },
+      "northEast": {
+        "x": 860.023991,
+        "y": 334.570857,
+      },
+      "wellfield": {
+        "x": 611.276279,
+        "y": 530.013714,
+      },
+    },
+  },
+  "ratios": {
+    "northEast": {
+      "x": 0.585058,
+      "y": 0.489095,
+    },
+    "wellfield": {
+      "x": 0.555762,
+      "y": 0.521669,
+    },
+  },
+}
+`;
