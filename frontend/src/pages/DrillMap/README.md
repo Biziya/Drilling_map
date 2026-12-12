@@ -36,7 +36,7 @@ DrillMap/
 └─ utils/                     pure functions
    ├─ coordinates.ts          this map's deviation endpoint (azimuth + final deviation)
    ├─ markerKind.ts           this page's marker rules
-   └─ exportMap.ts            PNG/SVG export of a dragged area of the map
+   └─ exportMap.ts            this map's export layers (GT markers, deviation lines, north arrow on)
 ```
 
 Shared with the Techno Map in `src/shared/map/`, each taking its page's
@@ -50,6 +50,8 @@ settings and base map bounds as arguments (never reading a page's config):
   `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`, `CoordinateGrid`,
   `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups),
   `MapControls` (the toolbar: zoom, Reset, measure, area select, screenshot)
+- `exportMap.ts`: the PNG/SVG export frame (base map or white grid,
+  measurement, title, scale bar), image loading, PNG and download
 - `hooks/`: `useMapData` (loading → status, placeable records, refresh),
   `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
   and refresh-proof view), `useMapFilters`, `useStoredState`
@@ -95,7 +97,7 @@ A modal dialog then asks for PNG or SVG. *Export* saves the file, and
 *Cancel*, × or Esc leave screenshot mode without saving. Clicking the camera
 again also leaves it.
 
-`utils/exportMap.ts` builds one SVG of the whole viewport and crops it to the
+`utils/exportMap.ts`, on the shared `src/shared/map/exportMap.ts`, builds one SVG of the whole viewport and crops it to the
 dragged rectangle with the `viewBox`. The SVG holds the selected base map (the
 image embedded, or the white grid drawn as vectors), deviation lines once the
 zoom reaches `zoom.deviationMinZoom`, markers and the measurement as vectors,

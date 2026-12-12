@@ -36,7 +36,7 @@ import { useMapViewport } from '../../shared/map/hooks/useMapViewport';
 import { drillholeExtent, projectRecords } from '../../shared/map/projection';
 import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { exportMap } from './utils/exportMap';
-import type { ExportFormat } from './utils/exportMap';
+import type { ExportFormat } from '../../shared/map/exportMap';
 import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
 import { snapHexagons } from './utils/hexagons';
 import type { HexCell } from './utils/hexagons';
