@@ -4,6 +4,13 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.3.2 - 2026-12-12
+
+- No visible change. The dashboard figures (weekly metres, cumulative against
+  target, % cored, averages, donuts and holes drilled) are now checked
+  automatically against a fixed sample. A later change cannot shift them
+  without that check failing.
+
 ## 1.1.3.1 - 2026-12-09
 
 - The sidebar has new icons for Exploration Map, Techno Map, Drilling Details
