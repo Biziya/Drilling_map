@@ -1,5 +1,4 @@
-// The Techno Map's control icons, shared by the controls and the help dialog
-// so the help shows exactly what is on screen.
+// The Techno Map's own control icon; the rest are in src/shared/map/icons.tsx.
 
 const TOOLBAR_ICON = {
   viewBox: '0 0 24 24',
@@ -11,93 +10,11 @@ const TOOLBAR_ICON = {
   'aria-hidden': true,
 } as const;
 
-const HEADER_ICON = { ...TOOLBAR_ICON, strokeWidth: 2.2 } as const;
-
-/** A ruler laid diagonally, with tick marks. */
-export function RulerIcon() {
-  return (
-    <svg {...TOOLBAR_ICON}>
-      <path d="M3 17 17 3l4 4L7 21z" />
-      <path d="m7 13 2 2M10 10l2 2M13 7l2 2" />
-    </svg>
-  );
-}
-
 /** A tray with an arrow out of it: upload a file. */
 export function UploadIcon() {
   return (
     <svg {...TOOLBAR_ICON} data-icon="upload">
       <path d="M12 16V4M7 9l5-5 5 5M4 17v4h16v-4" />
-    </svg>
-  );
-}
-
-/** A dashed selection box with a pointer in its corner. */
-export function BoxSelectIcon() {
-  return (
-    <svg {...TOOLBAR_ICON} data-icon="box-select">
-      <rect x="3" y="3" width="14" height="14" rx="1" strokeDasharray="3 2.5" />
-      <path d="m12 12 9 3.5-3.8 1.3-1.3 3.8z" />
-    </svg>
-  );
-}
-
-/** A camera: the export is a picture of the current view. */
-export function CameraIcon() {
-  return (
-    <svg {...TOOLBAR_ICON} data-icon="camera">
-      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </svg>
-  );
-}
-
-/** The help button: a question mark in a circle. */
-export function HelpIcon() {
-  return (
-    <svg {...HEADER_ICON}>
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4" />
-      <path d="M12 17.4h.01" />
-    </svg>
-  );
-}
-
-/** A down arrow, as on the selection table headers. */
-export function ChevronDownIcon() {
-  return (
-    <svg {...TOOLBAR_ICON}>
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-/** A tray with an arrow into it: download. */
-export function DownloadIcon() {
-  return (
-    <svg {...TOOLBAR_ICON}>
-      <path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4" />
-    </svg>
-  );
-}
-
-/** Three columns: show or hide table columns. */
-export function ColumnsIcon() {
-  return (
-    <svg {...TOOLBAR_ICON}>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M9 4v16M15 4v16" />
-    </svg>
-  );
-}
-
-/** An eye with a slash: hide. */
-export function EyeOffIcon() {
-  return (
-    <svg {...TOOLBAR_ICON}>
-      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-      <path d="M3 21 21 3" />
     </svg>
   );
 }

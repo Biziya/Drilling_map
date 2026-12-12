@@ -23,8 +23,7 @@ DrillMap/
 │  ├─ MapLegend.tsx           GT bands, redox, this page's marker symbols
 │  └─ MarkerSymbol.tsx        square/triangle shared by markers and legend
 ├─ Controls/
-│  ├─ MapControls.tsx         zoom in/out, reset, measure, screenshot (camera), zoom readout
-│  └─ icons.tsx               control icons, shared with the help dialog
+│  └─ LayerPanel.tsx          the Layers panel's groups and symbols for this map
 ├─ Tooltips/
 │  └─ DrillholeTooltip.tsx    the hole's details on hover, focus or click
 ├─ hooks/
@@ -46,10 +45,11 @@ settings and base map bounds as arguments (never reading a page's config):
 - `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
   `projection.ts` (UTM ↔ map ratio), `measurement.ts`, `scaleBar.ts`,
   `coordinateGrid.ts` (white grid lines; labels in this page's `labelStyle`),
-  `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (Refresh, Layers)
+  `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (every control icon)
 - `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,
   `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`, `CoordinateGrid`,
-  `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups)
+  `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups),
+  `MapControls` (the toolbar: zoom, Reset, measure, area select, screenshot)
 - `hooks/`: `useMapData` (loading → status, placeable records, refresh),
   `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
   and refresh-proof view), `useMapFilters`, `useStoredState`
@@ -116,7 +116,7 @@ while typing. Esc, × or a click outside closes it. The wording lives in
 `config/helpContent.tsx`. Button names there must match the controls'
 accessible names; `tests/pages/DrillMap/drillMapTools.test.jsx` checks this,
 so a new toolbar button cannot ship undocumented. Icons come from
-`Controls/icons.tsx`, the same components the controls draw.
+`src/shared/map/icons.tsx`, the same components the controls draw.
 
 ## Data loading (global infrastructure)
 
