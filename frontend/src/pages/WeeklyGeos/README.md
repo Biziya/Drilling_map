@@ -17,7 +17,16 @@ config/weeklyGeosConfig.ts  typed view of the YAML
 types/drilling.ts         mirrors the backend's dashboard DTOs
 api/client.ts             fetch layer for /api/Dashboard/<Action>
 hooks/useDrilling.ts      filter state and one query hook per endpoint
-components/charts.tsx     ECharts wrapper and the four chart types
+components/charts/        one file per chart, plus what they share:
+  WeeklyMetresChart.tsx   drilled metres by month or week (stacked by rig)
+  CumulativeChart.tsx     cumulative drilled vs planned
+  RateChart.tsx           % cored, average deviation, average recovery
+  TypeDonut.tsx           cored vs destructive per category
+  Chart.tsx               the ECharts wrapper (init, resize, click, dispose)
+  echarts.ts              ECharts registration and page-wide tooltip tracking
+  aggregate.ts            figures computed in the browser (month totals, rig
+                          stacks, rate scaling), pinned by aggregate.test.js
+  options.ts, theme.ts, format.ts   axes and tooltips, colours, number formats
 components/shell.tsx      slicers, panels, cards, dialog, loading/error states
 ```
 
