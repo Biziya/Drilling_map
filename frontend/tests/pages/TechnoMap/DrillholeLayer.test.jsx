@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import DrillholeLayer from "../../../src/pages/TechnoMap/Map/DrillholeLayer.jsx";
-import { MAP_CONFIG } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
+import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
 import { ALL_VISIBLE, selectShownFeatures } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
 import { buildMarkerFeatures } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
@@ -37,6 +37,8 @@ function renderLayer(records, { transform = FIT, deviationVisible = true, rigLoa
 }
 
 const P = { holeId: "P-1", x: 418000, y: 4894000, holePurpose: "PRODUCT" };
+// Metres per pixel across FIT, so distances hold whatever UTM extent the base map has.
+const METRES_PER_PX = (MAP_UTM_BOUNDS.maxX - MAP_UTM_BOUNDS.minX) / FIT.width;
 
 describe("TechnoMap DrillholeLayer", () => {
   it("draws one viewport-sized canvas that never takes the pointer", () => {
@@ -127,7 +129,8 @@ describe("TechnoMap DrillholeLayer", () => {
 
   describe("viewport culling", () => {
     it("skips markers well outside the viewport, and keeps them for the next frame", () => {
-      const records = [P, { ...P, holeId: "FAR", x: 423000, y: 4890600 }];
+      // FAR is 100 px right of P at FIT, so 1,000 px right of it at 10x.
+      const records = [P, { ...P, holeId: "FAR", x: P.x + 100 * METRES_PER_PX }];
       // Zoomed onto P's corner of the map: FAR is far off to the right.
       const [feature] = featuresOf([P]);
       const zoomed = { x: 500 - feature.x * 10000, y: 350 - feature.y * 7000, width: 10000, height: 7000 };

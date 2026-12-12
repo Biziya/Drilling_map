@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAP_CONFIG } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
+import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
 import { mapRatioToViewport } from "../../../src/pages/TechnoMap/utils/geometry.js";
 import { ALL_VISIBLE, selectShownFeatures, setAllFilters } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
@@ -19,6 +19,9 @@ import { buildPerfDataset } from "./perfDataset.js";
 const project = (records) => records.map((record) => convertUtmToMapPosition(asBackendRecord(record)));
 const FIT = { x: 0, y: 0, width: 1000, height: 700 };
 const screenOf = ({ x, y }, t = FIT) => ({ x: t.x + x * t.width, y: t.y + y * t.height });
+// Metres per pixel across FIT. Spacing is set in pixels through this, so the
+// tests hold whatever UTM extent the default base map has.
+const METRES_PER_PX = (MAP_UTM_BOUNDS.maxX - MAP_UTM_BOUNDS.minX) / FIT.width;
 
 describe("buildMarkerFeatures", () => {
   it("works out type, kind and position once, and leaves out holes with no category", () => {
@@ -62,7 +65,8 @@ describe("screenTransform", () => {
 describe("findMarkerAt", () => {
   const features = buildMarkerFeatures(project([
     { holeId: "A", x: 418000, y: 4894000, holePurpose: "PRODUCT" },
-    { holeId: "B", x: 418150, y: 4894000, holePurpose: "INJECT" },
+    // 14 px to the right: the hit areas overlap, but each centre is nearer its own marker.
+    { holeId: "B", x: 418000 + 14 * METRES_PER_PX, y: 4894000, holePurpose: "INJECT" },
   ]));
   const index = createHitIndex(features);
   const [a, b] = features.map((feature) => screenOf(feature));
