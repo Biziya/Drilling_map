@@ -4,6 +4,7 @@ import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as drillConfig from "../../src/pages/DrillMap/config/drillMapConfig.js";
 import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.js";
+import { attachDeviationOffsets, convertUtmToMapPosition } from "../../src/shared/map/projection.js";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
 
 // The Techno Map API sends the deviation endpoint itself (deviationEndX/Y,
@@ -16,9 +17,7 @@ const PAGES = [
 ];
 
 describe.each(PAGES)("%s coordinates", (_page, {
-  attachDeviationOffsets,
   calculateDeviationEndpoint,
-  convertUtmToMapPosition,
   projectDrillholes,
 }, { MAP_CONFIG, MAP_UTM_BOUNDS }, toApi) => {
   const EXAGGERATION = MAP_CONFIG.deviationExaggeration;
@@ -27,7 +26,7 @@ describe.each(PAGES)("%s coordinates", (_page, {
   describe("convertUtmToMapPosition", () => {
     it("maps the bounds minimum corner to the top-left", () => {
       // maxY maps to yPercent 0 because screen Y grows downward.
-      const result = convertUtmToMapPosition({ x: MAP_UTM_BOUNDS.minX, y: MAP_UTM_BOUNDS.maxY });
+      const result = convertUtmToMapPosition({ x: MAP_UTM_BOUNDS.minX, y: MAP_UTM_BOUNDS.maxY }, MAP_UTM_BOUNDS);
 
       expect(result.xPercent).toBeCloseTo(0);
       expect(result.yPercent).toBeCloseTo(0);
@@ -35,7 +34,7 @@ describe.each(PAGES)("%s coordinates", (_page, {
     });
 
     it("maps the opposite corner to the bottom-right", () => {
-      const result = convertUtmToMapPosition({ x: MAP_UTM_BOUNDS.maxX, y: MAP_UTM_BOUNDS.minY });
+      const result = convertUtmToMapPosition({ x: MAP_UTM_BOUNDS.maxX, y: MAP_UTM_BOUNDS.minY }, MAP_UTM_BOUNDS);
 
       expect(result.xPercent).toBeCloseTo(100);
       expect(result.yPercent).toBeCloseTo(100);
@@ -43,30 +42,30 @@ describe.each(PAGES)("%s coordinates", (_page, {
     });
 
     it("inverts the Y axis", () => {
-      const north = convertUtmToMapPosition({ x: 418000, y: 4897000 });
-      const south = convertUtmToMapPosition({ x: 418000, y: 4891000 });
+      const north = convertUtmToMapPosition({ x: 418000, y: 4897000 }, MAP_UTM_BOUNDS);
+      const south = convertUtmToMapPosition({ x: 418000, y: 4891000 }, MAP_UTM_BOUNDS);
 
       expect(north.yPercent).toBeLessThan(south.yPercent);
     });
 
     it("preserves the original record fields", () => {
-      const result = convertUtmToMapPosition({ holeId: "GTZO-1", x: 418000, y: 4894000, gt: 0.3 });
+      const result = convertUtmToMapPosition({ holeId: "GTZO-1", x: 418000, y: 4894000, gt: 0.3 }, MAP_UTM_BOUNDS);
 
       expect(result.holeId).toBe("GTZO-1");
       expect(result.gt).toBe(0.3);
     });
 
     it("flags a point outside the bounds without discarding it", () => {
-      const result = convertUtmToMapPosition({ x: MAP_UTM_BOUNDS.maxX + 5000, y: 4894000 });
+      const result = convertUtmToMapPosition({ x: MAP_UTM_BOUNDS.maxX + 5000, y: 4894000 }, MAP_UTM_BOUNDS);
 
       expect(result.isInsideMap).toBe(false);
       expect(result.xPercent).toBeGreaterThan(100);
     });
 
     it("returns null for non-numeric coordinates", () => {
-      expect(convertUtmToMapPosition({ x: "abc", y: 4894000 })).toBeNull();
-      expect(convertUtmToMapPosition({ x: 418000, y: null })).toBeNull();
-      expect(convertUtmToMapPosition({})).toBeNull();
+      expect(convertUtmToMapPosition({ x: "abc", y: 4894000 }, MAP_UTM_BOUNDS)).toBeNull();
+      expect(convertUtmToMapPosition({ x: 418000, y: null }, MAP_UTM_BOUNDS)).toBeNull();
+      expect(convertUtmToMapPosition({}, MAP_UTM_BOUNDS)).toBeNull();
     });
 
     it("throws when the configured bounds are unusable", () => {
@@ -151,37 +150,37 @@ describe.each(PAGES)("%s coordinates", (_page, {
 
   describe("projectDrillholes", () => {
     it("returns an empty array for no drillholes", () => {
-      expect(projectDrillholes([])).toEqual([]);
+      expect(projectDrillholes([], MAP_UTM_BOUNDS)).toEqual([]);
     });
 
     it("builds a stable key from hole id and index", () => {
-      const result = projectDrillholes([{ holeId: "GTZO-1" }, { holeId: "GTZO-2" }]);
+      const result = projectDrillholes([{ holeId: "GTZO-1" }, { holeId: "GTZO-2" }], MAP_UTM_BOUNDS);
 
       expect(result.map((r) => r.key)).toEqual(["GTZO-1-0", "GTZO-2-1"]);
     });
 
     it("reads the hole id under its PascalCase spelling for the key", () => {
-      const result = projectDrillholes([{ HoleId: "GTZO-1" }]);
+      const result = projectDrillholes([{ HoleId: "GTZO-1" }], MAP_UTM_BOUNDS);
 
       expect(result[0].key).toBe("GTZO-1-0");
     });
 
     it("keeps keys unique when hole ids repeat", () => {
-      const result = projectDrillholes([{ holeId: "X" }, { holeId: "X" }]);
+      const result = projectDrillholes([{ holeId: "X" }, { holeId: "X" }], MAP_UTM_BOUNDS);
 
       expect(new Set(result.map((r) => r.key)).size).toBe(2);
     });
 
     it("falls back to a placeholder key when the hole id is missing", () => {
-      const result = projectDrillholes([{}]);
+      const result = projectDrillholes([{}], MAP_UTM_BOUNDS);
 
       expect(result[0].key).toBe("drillhole-0");
     });
 
     it("projects the endpoint when one exists", () => {
       const hole = { holeId: "A", x: 418000, y: 4894000, azimuth: 90, finalDeviation: 10 };
-      const [feature] = projectDrillholes([toApi(hole)]);
-      const expected = convertUtmToMapPosition(endpointOf(hole));
+      const [feature] = projectDrillholes([toApi(hole)], MAP_UTM_BOUNDS);
+      const expected = convertUtmToMapPosition(endpointOf(hole), MAP_UTM_BOUNDS);
 
       expect(feature.endpoint).toEqual(expected);
       expect(feature.endpoint.xPercent).toEqual(expect.any(Number));
@@ -189,20 +188,20 @@ describe.each(PAGES)("%s coordinates", (_page, {
     });
 
     it("leaves the endpoint null when there is no deviation", () => {
-      const [feature] = projectDrillholes([{ holeId: "A", x: 418000, y: 4894000 }]);
+      const [feature] = projectDrillholes([{ holeId: "A", x: 418000, y: 4894000 }], MAP_UTM_BOUNDS);
 
       expect(feature.endpoint).toBeNull();
     });
 
     it("preserves the original drillhole record", () => {
       const drillhole = { holeId: "A", gt: 0.4 };
-      const result = projectDrillholes([drillhole]);
+      const result = projectDrillholes([drillhole], MAP_UTM_BOUNDS);
 
       expect(result[0].drillhole).toBe(drillhole);
     });
 
     it("no longer decides rig-ness itself (resolveMarkerKind does)", () => {
-      const [feature] = projectDrillholes([{ holeStatus: "INPROGRESS" }]);
+      const [feature] = projectDrillholes([{ holeStatus: "INPROGRESS" }], MAP_UTM_BOUNDS);
 
       expect(Object.keys(feature).sort()).toEqual(["drillhole", "endpoint", "key"]);
     });
@@ -299,7 +298,7 @@ describe.each(PAGES)("%s coordinates", (_page, {
 
     describe("projection", () => {
       it.each(HOLES.map((hole) => [hole.holeId, hole]))("places %s inside the map", (_id, hole) => {
-        const position = convertUtmToMapPosition({ x: read(hole, "x"), y: read(hole, "y") });
+        const position = convertUtmToMapPosition({ x: read(hole, "x"), y: read(hole, "y") }, MAP_UTM_BOUNDS);
 
         expect(position.isInsideMap).toBe(true);
         expect(position.xPercent).toBeCloseTo(
@@ -321,7 +320,8 @@ describe.each(PAGES)("%s coordinates", (_page, {
       const offsets = new Map(
         attachDeviationOffsets(
           projectDrillholes(
-            HOLES.map((hole) => convertUtmToMapPosition({ ...toApi(hole), x: read(hole, "x"), y: read(hole, "y") })),
+            HOLES.map((hole) => convertUtmToMapPosition({ ...toApi(hole), x: read(hole, "x"), y: read(hole, "y") }, MAP_UTM_BOUNDS)),
+            MAP_UTM_BOUNDS,
           ),
           MAP,
         ).map(({ drillhole, deviation }) => [drillhole.holeId, deviation]),

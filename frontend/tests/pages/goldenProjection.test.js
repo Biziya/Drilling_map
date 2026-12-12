@@ -12,7 +12,7 @@ import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.
 import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as geometry from "../../src/shared/map/geometry.js";
-import { utmToMapRatio } from "../../src/shared/map/projection.js";
+import { convertUtmToMapPosition, utmToMapRatio } from "../../src/shared/map/projection.js";
 import { screenTransform } from "../../src/pages/TechnoMap/utils/markerLayer.js";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
 
@@ -82,7 +82,7 @@ describe.each(MAPS)("%s golden positions", (_name, config, coordinates, geometry
   });
 
   it("projects a record to the same ratio as utmToMapRatio, on the default base map", () => {
-    const record = coordinates.convertUtmToMapPosition(POINTS.wellfield);
+    const record = convertUtmToMapPosition(POINTS.wellfield, config.MAP_UTM_BOUNDS);
     const ratio = utmToMapRatio(POINTS.wellfield, config.MAP_UTM_BOUNDS);
 
     expect(record.xPercent / 100).toBeCloseTo(ratio.x, 12);

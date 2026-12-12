@@ -33,7 +33,7 @@ import { fetchTechnoMap } from '../../services/api/mapData';
 import { useHexagonUpload } from './hooks/useHexagonUpload';
 import { useMapFilters } from './hooks/useMapFilters';
 import { useMapViewport } from '../../shared/map/hooks/useMapViewport';
-import { drillholeExtent, projectRecords } from './utils/coordinates';
+import { drillholeExtent, projectRecords } from '../../shared/map/projection';
 import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from './utils/exportMap';

@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildMapSvg, exportFileName, exportMap } from "../../../src/pages/TechnoMap/utils/exportMap.js";
 import { ALL_VISIBLE, setAllFilters } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
-import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
-import { MAP_CONFIG } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
+import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
+import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { DEMO_DRILLHOLES } from "./demoDataset.js";
 
 const ASSETS = { baseMap: "data:image/svg+xml;base64,AAAA", rigIcon: "data:image/svg+xml;base64,BBBB" };
-const drillholes = DEMO_DRILLHOLES.map((hole) => convertUtmToMapPosition(hole));
+const drillholes = DEMO_DRILLHOLES.map((hole) => convertUtmToMapPosition(hole, MAP_UTM_BOUNDS));
 
 // The whole map in view at scale 1: 990 x 700 map in a 1000 x 700 viewport.
 const snapshot = (overrides = {}) => ({
@@ -92,7 +92,7 @@ describe("buildMapSvg", () => {
     const records = [
       { holeId: "P-1", x: 418200, y: 4894300, holePurpose: "PRODUCT", category: "producer", deviationEndX: 418210, deviationEndY: 4894300 },
       { holeId: "U-1", x: 418250, y: 4894300, holePurpose: "SER", category: null },
-    ].map((hole) => convertUtmToMapPosition(hole));
+    ].map((hole) => convertUtmToMapPosition(hole, MAP_UTM_BOUNDS));
     // Zoomed onto the wellfield, past the deviation zoom.
     const view = { scale: 12, translateX: -5730, translateY: -3900 };
     const doc = parse(buildMapSvg(snapshot({ drillholes: records, view }), ASSETS));
@@ -109,7 +109,7 @@ describe("buildMapSvg", () => {
       { holeId: "E", ...at, x: 418220, category: "exploration" },
       { holeId: "P", ...at, x: 418240, category: "producer" },
       { holeId: "I", ...at, x: 418260, category: "injector" },
-    ].map((hole) => convertUtmToMapPosition(hole));
+    ].map((hole) => convertUtmToMapPosition(hole, MAP_UTM_BOUNDS));
     const view = { scale: 12, translateX: -5730, translateY: -3900 };
     const doc = parse(buildMapSvg(snapshot({ drillholes: records, view }), ASSETS));
     const fills = (selector) => [...doc.querySelectorAll(selector)].map((node) => node.getAttribute("fill"));

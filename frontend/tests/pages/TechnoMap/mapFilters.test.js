@@ -6,8 +6,8 @@ import {
   selectShownFeatures,
   setAllFilters,
 } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
-import { FILTER_IDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
+import { FILTER_IDS, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
+import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { buildMarkerFeatures } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
 
 const PRODUCER = { holeId: "P", x: 418000, y: 4894000, holePurpose: "PRODUCT", category: "producer" };
@@ -59,7 +59,7 @@ describe("isDrillholeShown", () => {
 
 describe("selectShownFeatures", () => {
   // Worked out once per dataset (deduplicated there), then only filtered.
-  const projected = buildMarkerFeatures([PRODUCER, PRODUCER_RIG, WATER, PRODUCER, UNMAPPED].map((hole) => convertUtmToMapPosition(hole)));
+  const projected = buildMarkerFeatures([PRODUCER, PRODUCER_RIG, WATER, PRODUCER, UNMAPPED].map((hole) => convertUtmToMapPosition(hole, MAP_UTM_BOUNDS)), MAP_UTM_BOUNDS);
 
   it("deduplicates and filters", () => {
     expect(selectShownFeatures(projected, ALL_VISIBLE).map(({ drillhole }) => drillhole.holeId)).toEqual(["P", "R", "W"]);

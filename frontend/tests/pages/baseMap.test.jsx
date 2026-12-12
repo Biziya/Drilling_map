@@ -13,10 +13,8 @@ import TechnoMap from "../../src/pages/TechnoMap/TechnoMap.jsx";
 import * as drillConfig from "../../src/pages/DrillMap/config/drillMapConfig.js";
 import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.js";
 import * as grid from "../../src/shared/map/coordinateGrid.js";
-import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
-import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as geometry from "../../src/shared/map/geometry.js";
-import { mapRatioToUtm, utmToMapRatio } from "../../src/shared/map/projection.js";
+import { convertUtmToMapPosition, mapRatioToUtm, utmToMapRatio } from "../../src/shared/map/projection.js";
 import * as drillExport from "../../src/pages/DrillMap/utils/exportMap.js";
 import * as technoExport from "../../src/pages/TechnoMap/utils/exportMap.js";
 import { BASE_MAP_STORAGE_KEY as DRILL_KEY, parseBaseMap as parseDrill } from "../../src/pages/DrillMap/hooks/useBaseMap.js";
@@ -32,7 +30,7 @@ const ORIGIN = { x: 5, y: 0 };
 
 const PAGES = [
   {
-    name: "Exploration Map", Page: DrillMap, config: drillConfig, labelStyle: "metres-top", coordinates: drillCoordinates,
+    name: "Exploration Map", Page: DrillMap, config: drillConfig, labelStyle: "metres-top",
     geometry: geometry, exporter: drillExport, key: DRILL_KEY, otherKey: TECHNO_KEY, parse: parseDrill, mapId: "exploration-map",
     // Redox is the default; Geological is the image sharing the white grid's layout.
     labels: ["Redox Map", "Geological Map", "White Grid Map"], defaultId: "redox",
@@ -42,7 +40,7 @@ const PAGES = [
     hasCompass: true,
   },
   {
-    name: "Techno Map", Page: TechnoMap, config: technoConfig, labelStyle: "km-axes", coordinates: technoCoordinates,
+    name: "Techno Map", Page: TechnoMap, config: technoConfig, labelStyle: "km-axes",
     geometry: geometry, exporter: technoExport, key: TECHNO_KEY, otherKey: DRILL_KEY, parse: parseTechno, mapId: "techno-map",
     // No Redox Map on the Techno Map; Geological is the default.
     labels: ["Geological Map", "White Grid Map"], defaultId: "geological",
@@ -91,7 +89,7 @@ const choose = (label) => {
 };
 
 describe.each(PAGES)("$name base map", ({
-  Page, config, labelStyle, coordinates, geometry, exporter, key, otherKey, parse, mapId, labels, defaultId, imageLabel, isEasting, isNorthing, hasCompass,
+  Page, config, labelStyle, geometry, exporter, key, otherKey, parse, mapId, labels, defaultId, imageLabel, isEasting, isNorthing, hasCompass,
 }) => {
   describe("configuration", () => {
     it("offers the image maps then White Grid Map, defaulting to the first", () => {
@@ -145,10 +143,10 @@ describe.each(PAGES)("$name base map", ({
       // A drillhole collared on a grid intersection is drawn on it: the
       // marker's percentage position, under the same view, lands on both lines.
       const topLeft = mapRatioToUtm(geometry.viewportToMapRatio({ x: 0, y: 0 }, view, ORIGIN, MAP_SIZE), config.MAP_UTM_BOUNDS);
-      const hole = coordinates.convertUtmToMapPosition({
+      const hole = convertUtmToMapPosition({
         x: Math.ceil(topLeft.x / result.step) * result.step,
         y: Math.floor(topLeft.y / result.step) * result.step,
-      });
+      }, config.MAP_UTM_BOUNDS);
       const at = geometry.mapRatioToViewport({ x: hole.xPercent / 100, y: hole.yPercent / 100 }, view, ORIGIN, MAP_SIZE);
 
       expect(vertical.some((x) => Math.abs(x - at.x) < 1e-6)).toBe(true);

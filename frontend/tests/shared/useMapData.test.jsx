@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "fake-indexeddb/auto";
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { useMapData } from "../../src/shared/map/hooks/useMapData.js";
-import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
-import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
+import { projectRecords } from "../../src/shared/map/projection.js";
+import { MAP_UTM_BOUNDS as DRILL_BOUNDS } from "../../src/pages/DrillMap/config/drillMapConfig.js";
+import { MAP_UTM_BOUNDS as TECHNO_BOUNDS } from "../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { fetchDrillholeMap, fetchTechnoMap } from "../../src/services/api/mapData.js";
 import { clearMapData, getMapData } from "../../src/state/mapDataStore.js";
 import { clearToasts } from "../../src/components/Toast/toastStore.js";
@@ -15,11 +16,11 @@ import {
 // src/shared/map/hooks/useMapData.ts, as each map page calls it.
 const MAPS = [
   {
-    name: "Exploration Map", MAP_ID: "exploration-map", fetchRecords: fetchDrillholeMap, projectRecords: drillCoordinates.projectRecords,
+    name: "Exploration Map", MAP_ID: "exploration-map", fetchRecords: fetchDrillholeMap, bounds: DRILL_BOUNDS,
     ENDPOINT: "/api/exploration-map", OTHER_ENDPOINT: "/api/techno-map", OTHER_MAP_ID: "techno-map",
   },
   {
-    name: "Techno Map", MAP_ID: "techno-map", fetchRecords: fetchTechnoMap, projectRecords: technoCoordinates.projectRecords,
+    name: "Techno Map", MAP_ID: "techno-map", fetchRecords: fetchTechnoMap, bounds: TECHNO_BOUNDS,
     ENDPOINT: "/api/techno-map", OTHER_ENDPOINT: "/api/exploration-map", OTHER_MAP_ID: "exploration-map",
   },
 ];
@@ -38,7 +39,7 @@ const respondWith = (records) => () => Promise.resolve(response(records));
 const pending = () => new Promise(() => {});
 const originalFetch = globalThis.fetch;
 
-describe.each(MAPS)("$name", ({ MAP_ID, fetchRecords, projectRecords, ENDPOINT, OTHER_ENDPOINT, OTHER_MAP_ID }) => {
+describe.each(MAPS)("$name", ({ MAP_ID, fetchRecords, bounds, ENDPOINT, OTHER_ENDPOINT, OTHER_MAP_ID }) => {
   // Exercised through a probe component, the way the map page consumes it.
   function renderMapData() {
     const seen = [];
@@ -70,11 +71,11 @@ describe.each(MAPS)("$name", ({ MAP_ID, fetchRecords, projectRecords, ENDPOINT, 
 
   describe("projectRecords", () => {
     it("drops records without usable coordinates", () => {
-      expect(projectRecords([placeable, unplaceable]).map(({ holeId }) => holeId)).toEqual(["P-1"]);
+      expect(projectRecords([placeable, unplaceable], bounds).map(({ holeId }) => holeId)).toEqual(["P-1"]);
     });
 
     it("returns an empty array for no records", () => {
-      expect(projectRecords([])).toEqual([]);
+      expect(projectRecords([], bounds)).toEqual([]);
     });
   });
 

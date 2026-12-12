@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
+import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { mapRatioToViewport } from "../../../src/shared/map/geometry.js";
 import { ALL_VISIBLE, selectShownFeatures, setAllFilters } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
 import {
@@ -16,7 +16,7 @@ import {
 import { asBackendRecord } from "./backendRecord.js";
 import { buildPerfDataset } from "./perfDataset.js";
 
-const project = (records) => records.map((record) => convertUtmToMapPosition(asBackendRecord(record)));
+const project = (records) => records.map((record) => convertUtmToMapPosition(asBackendRecord(record), MAP_UTM_BOUNDS));
 const FIT = { x: 0, y: 0, width: 1000, height: 700 };
 const screenOf = ({ x, y }, t = FIT) => ({ x: t.x + x * t.width, y: t.y + y * t.height });
 // Metres per pixel across FIT. Spacing is set in pixels through this, so the
@@ -29,7 +29,7 @@ describe("buildMarkerFeatures", () => {
       { holeId: "P", x: 418000, y: 4894000, holePurpose: "PRODUCT" },
       { holeId: "R", x: 418100, y: 4894000, holePurpose: "INJECT", holeStatus: "INPROGRESS" },
       { holeId: "U", x: 418200, y: 4894000, holePurpose: "SER" },
-    ]));
+    ]), MAP_UTM_BOUNDS);
 
     expect(features.map(({ type, kind, isInProgress }) => [type, kind, isInProgress])).toEqual([
       ["producer", "producer", false],
@@ -39,8 +39,8 @@ describe("buildMarkerFeatures", () => {
   });
 
   it("keeps the exaggerated deviation endpoint as a map ratio", () => {
-    const [feature] = buildMarkerFeatures(project([{ holeId: "D", x: 418000, y: 4894000, holePurpose: "PRODUCT", azimuth: 90, finalDeviation: 10 }]));
-    const end = convertUtmToMapPosition({ x: 418000 + 10 * MAP_CONFIG.deviationExaggeration, y: 4894000 });
+    const [feature] = buildMarkerFeatures(project([{ holeId: "D", x: 418000, y: 4894000, holePurpose: "PRODUCT", azimuth: 90, finalDeviation: 10 }]), MAP_UTM_BOUNDS);
+    const end = convertUtmToMapPosition({ x: 418000 + 10 * MAP_CONFIG.deviationExaggeration, y: 4894000 }, MAP_UTM_BOUNDS);
 
     expect(feature.end.x).toBeCloseTo(end.xPercent / 100);
     expect(feature.end.y).toBeCloseTo(end.yPercent / 100);
@@ -67,7 +67,7 @@ describe("findMarkerAt", () => {
     { holeId: "A", x: 418000, y: 4894000, holePurpose: "PRODUCT" },
     // 14 px to the right: the hit areas overlap, but each centre is nearer its own marker.
     { holeId: "B", x: 418000 + 14 * METRES_PER_PX, y: 4894000, holePurpose: "INJECT" },
-  ]));
+  ]), MAP_UTM_BOUNDS);
   const index = createHitIndex(features);
   const [a, b] = features.map((feature) => screenOf(feature));
 
@@ -89,13 +89,13 @@ describe("findMarkerAt", () => {
     const stacked = buildMarkerFeatures(project([
       { holeId: "M", x: 418000, y: 4894000, holePurpose: "PRODUCT" },
       { holeId: "R", x: 418000, y: 4894000, holePurpose: "INJECT", holeStatus: "INPROGRESS" },
-    ]));
+    ]), MAP_UTM_BOUNDS);
 
     expect(findMarkerAt(createHitIndex(stacked), screenOf(stacked[0]), FIT)?.drillhole.holeId).toBe("R");
   });
 
   it("reaches the whole of a rig's larger icon", () => {
-    const [rig] = buildMarkerFeatures(project([{ holeId: "R", x: 418000, y: 4894000, holePurpose: "INJECT", holeStatus: "INPROGRESS" }]));
+    const [rig] = buildMarkerFeatures(project([{ holeId: "R", x: 418000, y: 4894000, holePurpose: "INJECT", holeStatus: "INPROGRESS" }]), MAP_UTM_BOUNDS);
     const at = screenOf(rig);
 
     expect(findMarkerAt(createHitIndex([rig]), { x: at.x + 15, y: at.y - 15 }, FIT)).toBe(rig);
@@ -117,7 +117,7 @@ describe("findMarkersInRect", () => {
     { holeId: "A", x: 418000, y: 4894000, holePurpose: "PRODUCT" },
     { holeId: "B", x: 418150, y: 4894000, holePurpose: "INJECT" },
     { holeId: "C", x: 419500, y: 4895500, holePurpose: "PRODUCT" },
-  ]));
+  ]), MAP_UTM_BOUNDS);
   const [a, b, c] = features.map((feature) => screenOf(feature));
   const box = (p, q) => ({ x: Math.min(p.x, q.x) - 1, y: Math.min(p.y, q.y) - 1, width: Math.abs(q.x - p.x) + 2, height: Math.abs(q.y - p.y) + 2 });
 
@@ -136,7 +136,7 @@ describe("findMarkersInRect", () => {
 // limits, far above what a desktop takes, that only a return to per-frame or
 // per-pointer O(n^2) work would break.
 describe("5,000 drillholes", () => {
-  const records = buildPerfDataset(5000).map((record) => convertUtmToMapPosition(record));
+  const records = buildPerfDataset(5000).map((record) => convertUtmToMapPosition(record, MAP_UTM_BOUNDS));
   const time = (work) => {
     const start = performance.now();
     const result = work();
@@ -145,7 +145,7 @@ describe("5,000 drillholes", () => {
   };
 
   it("prepares, filters and indexes the dataset quickly", () => {
-    const { result: features, ms: build } = time(() => buildMarkerFeatures(records));
+    const { result: features, ms: build } = time(() => buildMarkerFeatures(records, MAP_UTM_BOUNDS));
     const { result: shown, ms: filter } = time(() => selectShownFeatures(features, { ...ALL_VISIBLE, producer: false }));
     const { ms: index } = time(() => createHitIndex(shown));
 
@@ -156,7 +156,7 @@ describe("5,000 drillholes", () => {
   });
 
   it("draws a frame and answers a thousand pointer moves quickly", () => {
-    const features = buildMarkerFeatures(records);
+    const features = buildMarkerFeatures(records, MAP_UTM_BOUNDS);
     const canvas = document.createElement("canvas");
     const sprites = createSpriteSet(1, canvas);
     const index = createHitIndex(features);
@@ -175,8 +175,8 @@ describe("5,000 drillholes", () => {
 });
 
 describe("selection rings", () => {
-  const records = buildPerfDataset(5000).map((record) => convertUtmToMapPosition(record));
-  const features = buildMarkerFeatures(records);
+  const records = buildPerfDataset(5000).map((record) => convertUtmToMapPosition(record, MAP_UTM_BOUNDS));
+  const features = buildMarkerFeatures(records, MAP_UTM_BOUNDS);
   const viewport = { width: 1000, height: 700 };
   const ringsDrawn = (canvas) => canvas.__calls
     .filter(([name, image]) => name === "drawImage" && image.dataset.sprite.startsWith("ring:"));

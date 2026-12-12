@@ -3,7 +3,7 @@
 
 import { layerForKind } from '../config/drillMapConfig';
 import { projectDrillholes } from './coordinates';
-import type { ProjectedDrillholeFeature } from './coordinates';
+import type { ProjectedDrillholeFeature } from '../../../shared/map/projection';
 import { resolveMarkerKind } from './markerKind';
 import type { MarkerKind } from './markerKind';
 import type { MapFilters } from '../hooks/useMapFilters';
@@ -16,7 +16,7 @@ export interface ExplorationFeature extends ProjectedDrillholeFeature {
 }
 
 /** Deduplicated first, so one hole can never produce both a rig and a shape. */
-export function buildFeatures(drillholes: readonly ProjectedDrillhole[], bounds?: MapBounds): ExplorationFeature[] {
+export function buildFeatures(drillholes: readonly ProjectedDrillhole[], bounds: MapBounds): ExplorationFeature[] {
   return projectDrillholes(dedupeDrillholes(drillholes), bounds).map((feature) => ({ ...feature, kind: resolveMarkerKind(feature.drillhole) }));
 }
 
