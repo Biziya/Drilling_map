@@ -16,7 +16,7 @@ import LayerPanel from './Controls/LayerPanel';
 import MapControls from './Controls/MapControls';
 import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
-import CoordinateGrid from './Map/CoordinateGrid';
+import CoordinateGrid from '../../shared/map/components/CoordinateGrid';
 import DrillholeFeatures from './Map/DrillholeFeatures';
 import MapCanvas from '../../shared/map/components/MapCanvas';
 import MapScaleBar from '../../shared/map/components/MapScaleBar';
@@ -263,7 +263,7 @@ function DrillMap() {
         >
           {/* Only the background changes with the base map; the view and every feature stay put. */}
           {layout.src === null && !image.hasFailed && (
-            <CoordinateGrid viewport={viewportSize} view={view} mapOrigin={mapOrigin} mapSize={mapSize} bounds={bounds} />
+            <CoordinateGrid viewport={viewportSize} view={view} mapOrigin={mapOrigin} mapSize={mapSize} bounds={bounds} style={MAP_CONFIG.baseMap.whiteGrid} labelStyle="metres-top" />
           )}
           <MapCanvas
             alt="Drillhole base map"

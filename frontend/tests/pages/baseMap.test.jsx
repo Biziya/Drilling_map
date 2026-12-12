@@ -12,8 +12,7 @@ import DrillMap from "../../src/pages/DrillMap/DrillMap.jsx";
 import TechnoMap from "../../src/pages/TechnoMap/TechnoMap.jsx";
 import * as drillConfig from "../../src/pages/DrillMap/config/drillMapConfig.js";
 import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.js";
-import * as drillGrid from "../../src/pages/DrillMap/utils/coordinateGrid.js";
-import * as technoGrid from "../../src/pages/TechnoMap/utils/coordinateGrid.js";
+import * as grid from "../../src/shared/map/coordinateGrid.js";
 import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as geometry from "../../src/shared/map/geometry.js";
@@ -33,7 +32,7 @@ const ORIGIN = { x: 5, y: 0 };
 
 const PAGES = [
   {
-    name: "Exploration Map", Page: DrillMap, config: drillConfig, grid: drillGrid, coordinates: drillCoordinates,
+    name: "Exploration Map", Page: DrillMap, config: drillConfig, labelStyle: "metres-top", coordinates: drillCoordinates,
     geometry: geometry, exporter: drillExport, key: DRILL_KEY, otherKey: TECHNO_KEY, parse: parseDrill, mapId: "exploration-map",
     // Redox is the default; Geological is the image sharing the white grid's layout.
     labels: ["Redox Map", "Geological Map", "White Grid Map"], defaultId: "redox",
@@ -43,7 +42,7 @@ const PAGES = [
     hasCompass: true,
   },
   {
-    name: "Techno Map", Page: TechnoMap, config: technoConfig, grid: technoGrid, coordinates: technoCoordinates,
+    name: "Techno Map", Page: TechnoMap, config: technoConfig, labelStyle: "km-axes", coordinates: technoCoordinates,
     geometry: geometry, exporter: technoExport, key: TECHNO_KEY, otherKey: DRILL_KEY, parse: parseTechno, mapId: "techno-map",
     // No Redox Map on the Techno Map; Geological is the default.
     labels: ["Geological Map", "White Grid Map"], defaultId: "geological",
@@ -92,7 +91,7 @@ const choose = (label) => {
 };
 
 describe.each(PAGES)("$name base map", ({
-  Page, config, grid, coordinates, geometry, exporter, key, otherKey, parse, mapId, labels, defaultId, imageLabel, isEasting, isNorthing, hasCompass,
+  Page, config, labelStyle, coordinates, geometry, exporter, key, otherKey, parse, mapId, labels, defaultId, imageLabel, isEasting, isNorthing, hasCompass,
 }) => {
   describe("configuration", () => {
     it("offers the image maps then White Grid Map, defaulting to the first", () => {
@@ -114,7 +113,8 @@ describe.each(PAGES)("$name base map", ({
 
   describe("coordinate grid", () => {
     const options = (view, overrides = {}) => ({
-      viewport: VIEWPORT, view, mapOrigin: ORIGIN, mapSize: MAP_SIZE, minLineSpacing: 90, labelFontSize: 10.5, ...overrides,
+      viewport: VIEWPORT, view, mapOrigin: ORIGIN, mapSize: MAP_SIZE, minLineSpacing: 90, labelFontSize: 10.5,
+      bounds: config.MAP_UTM_BOUNDS, labelStyle, ...overrides,
     });
     const fullView = { scale: 1, translateX: 0, translateY: 0 };
 
@@ -292,8 +292,11 @@ describe.each(PAGES)("$name base map", ({
 });
 
 describe("Techno Map white grid in kilometres", () => {
-  const options = (view) => ({ viewport: VIEWPORT, view, mapOrigin: ORIGIN, mapSize: MAP_SIZE, minLineSpacing: 90, labelFontSize: 10.5 });
-  const fit = technoGrid.computeCoordinateGrid(options({ scale: 1, translateX: 0, translateY: 0 }));
+  const options = (view) => ({
+    viewport: VIEWPORT, view, mapOrigin: ORIGIN, mapSize: MAP_SIZE, minLineSpacing: 90, labelFontSize: 10.5,
+    bounds: technoConfig.MAP_UTM_BOUNDS, labelStyle: "km-axes",
+  });
+  const fit = grid.computeCoordinateGrid(options({ scale: 1, translateX: 0, translateY: 0 }));
 
   it("titles the axes Easting (km) along the bottom and Northing (km) up the left", () => {
     const easting = fit.labels.find(({ text }) => text === "Easting (km)");
@@ -306,10 +309,10 @@ describe("Techno Map white grid in kilometres", () => {
   });
 
   it("writes metres as kilometres: 414,000 m reads 414, 4,894,000 m reads 4,894", () => {
-    expect(technoGrid.formatGridValue(414000, 1000)).toBe("414");
-    expect(technoGrid.formatGridValue(4894000, 1000)).toBe("4,894");
-    expect(technoGrid.formatGridValue(414500, 500)).toBe("414.5");
-    expect(technoGrid.formatGridValue(414250, 50)).toBe("414.25");
+    expect(grid.formatGridKilometres(414000, 1000)).toBe("414");
+    expect(grid.formatGridKilometres(4894000, 1000)).toBe("4,894");
+    expect(grid.formatGridKilometres(414500, 500)).toBe("414.5");
+    expect(grid.formatGridKilometres(414250, 50)).toBe("414.25");
   });
 
   it("centres each easting value on its own line, so the km labels stay on the metre grid", () => {

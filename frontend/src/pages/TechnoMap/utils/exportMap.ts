@@ -11,7 +11,7 @@
 import type { CaptureRect } from '../../../components/MapScreenshot/MapScreenshot';
 import { DRILLHOLE_TYPE_CONFIG, MAP_CONFIG, baseMapLayout } from '../config/technoMapConfig';
 import type { BaseMapId } from '../config/technoMapConfig';
-import { computeCoordinateGrid } from './coordinateGrid';
+import { computeCoordinateGrid } from '../../../shared/map/coordinateGrid';
 import type { HexCell } from './hexagons';
 import { utmToMapRatio } from '../../../shared/map/projection';
 import { selectShownFeatures } from './mapFilters';
@@ -126,6 +126,7 @@ function coordinateGridSvg(snapshot: MapSnapshot): string {
     minLineSpacing: style.minLineSpacing,
     labelFontSize: style.labelFontSize,
     bounds: layoutOf(snapshot).bounds,
+    labelStyle: 'km-axes',
   });
   if (!grid) return '';
 

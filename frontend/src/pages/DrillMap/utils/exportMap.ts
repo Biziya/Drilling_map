@@ -9,7 +9,7 @@
 
 import type { CaptureRect } from '../../../components/MapScreenshot/MapScreenshot';
 import { MAP_CONFIG, getGtRange } from '../config/drillMapConfig';
-import { computeCoordinateGrid } from './coordinateGrid';
+import { computeCoordinateGrid } from '../../../shared/map/coordinateGrid';
 import { projectDrillholes } from './coordinates';
 import { utmToMapRatio } from '../../../shared/map/projection';
 import { mapRatioToViewport } from '../../../shared/map/geometry';
@@ -124,6 +124,7 @@ function coordinateGridSvg({ viewport, view, mapOrigin, mapSize, bounds }: MapSn
     bounds,
     minLineSpacing: style.minLineSpacing,
     labelFontSize: style.labelFontSize,
+    labelStyle: 'metres-top',
   });
   if (!grid) return '';
 
