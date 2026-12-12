@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { MAP_ID } from '../config/technoMapConfig';
 import { buildHexagons, parseStoredHexagons } from '../utils/hexagons';
 import type { HexCell } from '../utils/hexagons';
-import { readStored, writeStored } from '../utils/storage';
+import { readStored, writeStored } from '../../../utils/storage';
 import { readXlsx } from '../utils/xlsxRead';
 import { showToast } from '../../../components/Toast/toastStore';
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { LAYER_IDS, MAP_ID } from '../config/drillMapConfig';
 import type { LayerId } from '../config/drillMapConfig';
-import { readStored, writeStored } from '../utils/storage';
+import { readStored, writeStored } from '../../../utils/storage';
 
 /** Which Layers panel layers are shown. */
 export type MapFilters = Readonly<Record<LayerId, boolean>>;

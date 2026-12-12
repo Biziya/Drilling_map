@@ -10,7 +10,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import TechnoMap from "../../../src/pages/TechnoMap/TechnoMap.jsx";
 import ToastContainer from "../../../src/components/Toast/ToastContainer.jsx";
 import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { formatDistance, measureDistance } from "../../../src/pages/TechnoMap/utils/measurement.js";
+import { formatDistance, measureDistance } from "../../../src/shared/map/measurement.js";
 import { parseSiteFeatures } from "../../../src/services/siteFeatures/siteFeatures.js";
 import { load } from "js-yaml";
 import { readFileSync } from "node:fs";

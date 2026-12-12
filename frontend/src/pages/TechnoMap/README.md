@@ -59,20 +59,20 @@ TechnoMap/
 └─ utils/                     pure functions
    ├─ coordinateGrid.ts       white grid lines/labels for the view (screen + export)
    ├─ coordinates.ts          UTM ↔ map ratio, deviation endpoints, extent
-   ├─ geometry.ts             fit, transform, cursor-centred zoom, viewport ↔ map
    ├─ markerKind.ts           API category → type, marker priority
    ├─ markerLayer.ts          marker data, hit-testing grid, sprites, the canvas frame
    ├─ markerShapes.ts         shape outlines and sizes: canvas, CSS clip-paths, export
    ├─ mapFilters.ts           which holes and layers the filters let through
-   ├─ measurement.ts          distance, formatting, click cycle
    ├─ selectionTable.ts       selection table rows, column filters, sorting, hidden columns
    ├─ tableExport.ts          the table as shown → CSV text or .xlsx blob, file names
    ├─ xlsx.ts                 minimal .xlsx writer (stored ZIP + sheet XML), no dependency
    ├─ tooltipFields.ts        popup rows = table columns: label, formatting, sort kind
-   ├─ exportMap.ts            PNG/SVG export of a dragged area of the map
-   ├─ scaleBar.ts             a round 1/2/5 distance for the scale bar
-   └─ storage.ts              localStorage read/write that never throws
+   └─ exportMap.ts            PNG/SVG export of a dragged area of the map
 ```
+
+Shared with the Exploration Map: `src/shared/map/` (`geometry.ts` fit,
+transform, cursor-centred zoom, viewport ↔ map; `measurement.ts`;
+`scaleBar.ts`) and `src/utils/storage.ts`.
 
 ## Configuration
 

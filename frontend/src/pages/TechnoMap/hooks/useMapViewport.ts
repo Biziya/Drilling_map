@@ -17,8 +17,8 @@ import {
   measuredMapSize,
   viewportToMapRatio,
   zoomView,
-} from '../utils/geometry';
-import { readStored, writeStored } from '../utils/storage';
+} from '../../../shared/map/geometry';
+import { readStored, writeStored } from '../../../utils/storage';
 import { readMapView, writeMapView } from '../../../state/mapViewStore';
 import type { MapBounds, MapId, MapTransform, MapZoomSettings, Point, Size } from '../../../types/map';
 

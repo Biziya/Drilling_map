@@ -3,13 +3,13 @@ import {
   addMeasurementPoint,
   formatDistance,
   measureDistance,
-} from "../../../src/pages/TechnoMap/utils/measurement.js";
+} from "../../../src/shared/map/measurement.js";
 import {
   computeMapOrigin,
   fitView,
   mapRatioToViewport,
   viewportToMapRatio,
-} from "../../../src/pages/TechnoMap/utils/geometry.js";
+} from "../../../src/shared/map/geometry.js";
 import { mapRatioToUtm, utmToMapRatio } from "../../../src/pages/TechnoMap/utils/coordinates.js";
 
 describe("measureDistance", () => {

@@ -1,7 +1,15 @@
 // Pure maths behind the map viewport: fitting the base map, the pan/zoom
 // transform, and zooming about an anchor point.
 
-import type { CssLength, MapTransform, MapZoomSettings, Point, RenderedMapSize, Size } from '../../../types/map';
+import type {
+  CssLength,
+  MapBounds,
+  MapTransform,
+  MapZoomSettings,
+  Point,
+  RenderedMapSize,
+  Size,
+} from '../../types/map';
 
 /** Used until the base map reports its size. Frozen so renders compare equal. */
 const FILL_VIEWPORT = Object.freeze({ width: '100%', height: '100%' } as const);
@@ -105,6 +113,32 @@ export function mapRatioToViewport(ratio: Point, view: MapTransform, origin: Poi
   return {
     x: origin.x + view.translateX + ratio.x * mapSize.width * view.scale,
     y: origin.y + view.translateY + ratio.y * mapSize.height * view.scale,
+  };
+}
+
+/**
+ * The view that centres `box` (map ratios) in the viewport with `padding` px
+ * to spare, within the zoom limits.
+ */
+export function fitView(
+  box: MapBounds,
+  viewport: Size,
+  mapSize: Size,
+  settings: Pick<MapZoomSettings, 'minZoom' | 'maxZoom'>,
+  padding: number,
+): MapTransform {
+  const width = Math.max((box.maxX - box.minX) * mapSize.width, 1);
+  const height = Math.max((box.maxY - box.minY) * mapSize.height, 1);
+  const fit = Math.min((viewport.width - 2 * padding) / width, (viewport.height - 2 * padding) / height);
+  const scale = Math.min(settings.maxZoom, Math.max(settings.minZoom, fit));
+  const origin = computeMapOrigin(viewport, mapSize);
+  const centreX = ((box.minX + box.maxX) / 2) * mapSize.width;
+  const centreY = ((box.minY + box.maxY) / 2) * mapSize.height;
+
+  return {
+    scale,
+    translateX: viewport.width / 2 - origin.x - centreX * scale,
+    translateY: viewport.height / 2 - origin.y - centreY * scale,
   };
 }
 

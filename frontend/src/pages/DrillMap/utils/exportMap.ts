@@ -11,10 +11,10 @@ import type { CaptureRect } from '../../../components/MapScreenshot/MapScreensho
 import { MAP_CONFIG, getGtRange } from '../config/drillMapConfig';
 import { computeCoordinateGrid } from './coordinateGrid';
 import { projectDrillholes, utmToMapRatio } from './coordinates';
-import { mapRatioToViewport } from './geometry';
+import { mapRatioToViewport } from '../../../shared/map/geometry';
 import { markerShapeFor, resolveMarkerKind } from './markerKind';
-import { endpointCrossPath, formatDistance, measureDistance } from './measurement';
-import { computeScaleBar } from './scaleBar';
+import { endpointCrossPath, formatDistance, measureDistance } from '../../../shared/map/measurement';
+import { computeScaleBar } from '../../../shared/map/scaleBar';
 import { dedupeDrillholes } from '../../../utils/dedupeDrillholes';
 import { readDrillholeValue } from '../../../utils/drillholeFields';
 import type { MapBounds, MapTransform, Point, ProjectedDrillhole, Size, UtmCoordinates } from '../../../types/map';

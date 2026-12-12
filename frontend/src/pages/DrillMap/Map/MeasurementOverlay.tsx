@@ -1,6 +1,6 @@
 import { utmToMapRatio } from '../utils/coordinates';
-import { mapRatioToViewport } from '../utils/geometry';
-import { endpointCrossPath, formatDistance, measureDistance } from '../utils/measurement';
+import { mapRatioToViewport } from '../../../shared/map/geometry';
+import { endpointCrossPath, formatDistance, measureDistance } from '../../../shared/map/measurement';
 import type { MapBounds, MapTransform, Point, Size, UtmCoordinates } from '../../../types/map';
 
 export interface MeasurementOverlayProps {

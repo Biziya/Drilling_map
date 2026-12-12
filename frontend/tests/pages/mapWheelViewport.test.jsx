@@ -5,9 +5,9 @@ import { useMapViewport as useTechnoViewport } from '../../src/pages/TechnoMap/h
 import { MAP_SETTINGS as drillSettings } from '../../src/pages/DrillMap/config/drillMapConfig';
 import { MAP_SETTINGS as technoSettings } from '../../src/pages/TechnoMap/config/technoMapConfig';
 import { clearAllMapViews, writeMapView } from '../../src/state/mapViewStore';
-import { viewportToMapRatio } from '../../src/pages/DrillMap/utils/geometry';
+import { viewportToMapRatio } from '../../src/shared/map/geometry';
 import { SCALE_BAR_TARGET_PX, maxZoomForScaleBar, stepZoomDelta } from '../../src/utils/mapWheel';
-import { computeScaleBar } from '../../src/pages/TechnoMap/utils/scaleBar';
+import { computeScaleBar } from '../../src/shared/map/scaleBar';
 
 // Exercise the native wheel listener and React frame batching, rather than
 // only testing the pure wheel/geometry helpers. One frame is advanced explicitly

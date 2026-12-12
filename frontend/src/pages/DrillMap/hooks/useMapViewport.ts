@@ -10,7 +10,7 @@ import type {
   RefObject,
   SyntheticEvent,
 } from 'react';
-import { computeMapOrigin, computeRenderedMapSize, measuredMapSize, viewportToMapRatio, zoomView } from '../utils/geometry';
+import { computeMapOrigin, computeRenderedMapSize, measuredMapSize, viewportToMapRatio, zoomView } from '../../../shared/map/geometry';
 import { readMapView, writeMapView } from '../../../state/mapViewStore';
 import type { MapBounds, MapId, MapTransform, MapZoomSettings, Point, Size } from '../../../types/map';
 

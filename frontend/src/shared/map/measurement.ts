@@ -1,4 +1,4 @@
-import type { Point, UtmCoordinates } from '../../../types/map';
+import type { Point, UtmCoordinates } from '../../types/map';
 
 /** Straight-line distance in metres. UTM eastings and northings are metres. */
 export function measureDistance(a: UtmCoordinates, b: UtmCoordinates): number {

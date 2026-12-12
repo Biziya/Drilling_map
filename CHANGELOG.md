@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.4.2 - 2026-12-12
+
+- No visible change. The Exploration Map and Techno Map now share one copy of
+  their zoom, measuring and scale-bar code, so a fix to either applies to
+  both maps.
+
 ## 1.1.4.1 - 2026-12-12
 
 - No visible change. Where known holes land on every base map of both maps,

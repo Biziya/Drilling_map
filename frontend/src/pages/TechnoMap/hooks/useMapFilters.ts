@@ -3,7 +3,7 @@ import { MAP_ID } from '../config/technoMapConfig';
 import type { FilterId } from '../config/technoMapConfig';
 import { parseFilters, setAllFilters } from '../utils/mapFilters';
 import type { MapFilters } from '../utils/mapFilters';
-import { readStored, writeStored } from '../utils/storage';
+import { readStored, writeStored } from '../../../utils/storage';
 
 /** Own key, so the Exploration Map's settings can never mix in. */
 export const FILTERS_STORAGE_KEY = `${MAP_ID}:filters`;

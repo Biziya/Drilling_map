@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
-import { mapRatioToViewport } from "../../../src/pages/TechnoMap/utils/geometry.js";
+import { mapRatioToViewport } from "../../../src/shared/map/geometry.js";
 import { ALL_VISIBLE, selectShownFeatures, setAllFilters } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
 import {
   buildMarkerFeatures,
