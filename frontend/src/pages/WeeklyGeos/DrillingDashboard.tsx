@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
-import type { Grouping } from './components/charts';
-import {
-  CumulativeChart, RateChart, TypeDonut, WeeklyMetresChart,
-} from './components/charts';
+import CumulativeChart from './components/charts/CumulativeChart';
+import RateChart from './components/charts/RateChart';
+import TypeDonut from './components/charts/TypeDonut';
+import WeeklyMetresChart from './components/charts/WeeklyMetresChart';
+import type { Grouping } from './components/charts/WeeklyMetresChart';
 import {
   CampaignBanner, Empty, ExpandButton, Failed, Loading, Modal, MultiSelect,
   Panel, Segmented, Select, StatCard,

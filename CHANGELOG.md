@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.5.4 - 2026-12-12
+
+- No visible change. The dashboard charts are now one file each, and the
+  figures the dashboard works out itself (month totals, rig stacks, rate
+  percentages, donut labels) are checked automatically.
+
 ## 1.1.5.3 - 2026-12-12
 
 - No visible change. The Exploration Map and Techno Map database queries are
