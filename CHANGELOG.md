@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.4.3 - 2026-12-12
+
+- No visible change. The Refresh and Base map buttons, the scale bar, the
+  measuring line, the map loading notices and the map image itself are now
+  one shared copy used by both maps.
+
 ## 1.1.4.2 - 2026-12-12
 
 - No visible change. The Exploration Map and Techno Map now share one copy of

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { utmToMapRatio } from '../utils/coordinates';
+import { utmToMapRatio } from '../../../shared/map/projection';
 import { mapRatioToViewport } from '../../../shared/map/geometry';
 import type { HexCell } from '../utils/hexagons';
 import type { MapBounds, MapTransform, Point, Size } from '../../../types/map';
@@ -10,7 +10,8 @@ export interface HexagonOverlayProps {
   mapOrigin: Point;
   /** Rendered map size, or null before the base map has loaded. */
   mapSize: Size | null;
-  bounds?: MapBounds;
+  /** UTM corners of the selected base map. */
+  bounds: MapBounds;
 }
 
 /**

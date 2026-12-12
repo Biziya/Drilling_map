@@ -1,20 +1,24 @@
 import { useState } from 'react';
-import { MAP_CONFIG } from '../config/technoMapConfig';
-import type { BaseMapId } from '../config/technoMapConfig';
-import { LayersIcon } from './icons';
+import { LayersIcon } from '../icons';
 
-export interface BaseMapSwitcherProps {
-  value: BaseMapId;
-  onChange: (baseMap: BaseMapId) => void;
+export interface BaseMapOption<Id extends string> {
+  id: Id;
+  label: string;
+}
+
+export interface BaseMapSwitcherProps<Id extends string> {
+  /** The base maps the page offers, in menu order (its YAML baseMap.options). */
+  options: readonly BaseMapOption<Id>[];
+  value: Id;
+  onChange: (baseMap: Id) => void;
 }
 
 /**
  * Header control beside Refresh: a layers button opening a small menu of the
  * configured base maps, the current one ticked. Hidden when only one is offered.
  */
-function BaseMapSwitcher({ value, onChange }: BaseMapSwitcherProps) {
+function BaseMapSwitcher<Id extends string>({ options, value, onChange }: BaseMapSwitcherProps<Id>) {
   const [isOpen, setIsOpen] = useState(false);
-  const { options } = MAP_CONFIG.baseMap;
   if (options.length < 2) return null;
 
   const current = options.find(({ id }) => id === value)?.label;

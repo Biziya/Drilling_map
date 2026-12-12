@@ -11,17 +11,17 @@ import { visibleSiteFeatures } from '../../services/siteFeatures/siteFeatures';
 import type { CaptureRect } from '../../components/MapScreenshot/MapScreenshot';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import BaseMapSwitcher from './Controls/BaseMapSwitcher';
+import BaseMapSwitcher from '../../shared/map/components/BaseMapSwitcher';
 import LayerPanel from './Controls/LayerPanel';
 import MapControls from './Controls/MapControls';
-import RefreshButton from './Controls/RefreshButton';
+import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
 import CoordinateGrid from './Map/CoordinateGrid';
 import DrillholeFeatures from './Map/DrillholeFeatures';
-import MapCanvas from './Map/MapCanvas';
-import MapScaleBar from './Map/MapScaleBar';
-import MapStatus from './Map/MapStatus';
-import MeasurementOverlay from './Map/MeasurementOverlay';
+import MapCanvas from '../../shared/map/components/MapCanvas';
+import MapScaleBar from '../../shared/map/components/MapScaleBar';
+import MapStatus from '../../shared/map/components/MapStatus';
+import MeasurementOverlay from '../../shared/map/components/MeasurementOverlay';
 import { MAP_CONFIG, MAP_ID, MAP_SETTINGS, SITE_FEATURE_LAYERS, baseMapLayout } from './config/drillMapConfig';
 import type { BaseMapId } from './config/drillMapConfig';
 import { HELP_SECTIONS } from './config/helpContent';
@@ -29,7 +29,7 @@ import { useBaseMap } from './hooks/useBaseMap';
 import { useMapFilters } from './hooks/useMapFilters';
 import { projectRecords, useMapData } from './hooks/useMapData';
 import { useMapViewport } from './hooks/useMapViewport';
-import { mapRatioToUtm, utmToMapRatio } from './utils/coordinates';
+import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { EXPLORATION_FIELDS, TABLE_COLUMNS_STORAGE_KEY, TABLE_EXPORT_PREFIX } from './utils/explorationFields';
 import { buildFeatures, featureScreenPoint, featuresInRect, markerHalfSize, shownFeatures } from './utils/features';
 import { exportMap } from './utils/exportMap';
@@ -242,7 +242,7 @@ function DrillMap() {
         <h1>{MAP_CONFIG.title}</h1>
         <div className="mb-[3px] flex shrink-0 items-center gap-2">
           <RefreshButton isRefreshing={isFetching} onRefresh={refresh} />
-          <BaseMapSwitcher value={baseMap} onChange={handleBaseMapChange} />
+          <BaseMapSwitcher options={MAP_CONFIG.baseMap.options} value={baseMap} onChange={handleBaseMapChange} />
           {/* Unique holes (duplicates merged): the same set the selection table draws from. */}
           <strong>{featuresByKey.size} drillholes</strong>
           <HelpButton title={MAP_CONFIG.title} sections={HELP_SECTIONS} />
@@ -261,6 +261,7 @@ function DrillMap() {
             <CoordinateGrid viewport={viewportSize} view={view} mapOrigin={mapOrigin} mapSize={mapSize} bounds={bounds} />
           )}
           <MapCanvas
+            alt="Drillhole base map"
             style={buildCanvasTransformStyle(view, renderedMapSize)}
             src={layout.imageSrc}
             onImageLoad={handleImageLoad}

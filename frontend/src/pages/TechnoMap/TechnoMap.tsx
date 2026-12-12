@@ -3,18 +3,18 @@ import HelpButton from '../../components/HelpDialog/HelpDialog';
 import type { CaptureRect } from '../../components/MapScreenshot/MapScreenshot';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, SyntheticEvent } from 'react';
-import BaseMapSwitcher from './Controls/BaseMapSwitcher';
+import BaseMapSwitcher from '../../shared/map/components/BaseMapSwitcher';
 import LayerPanel from './Controls/LayerPanel';
 import MapControls from './Controls/MapControls';
-import RefreshButton from './Controls/RefreshButton';
+import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
 import CoordinateGrid from './Map/CoordinateGrid';
 import DrillholeLayer from './Map/DrillholeLayer';
 import HexagonOverlay from './Map/HexagonOverlay';
-import MapCanvas from './Map/MapCanvas';
-import MapScaleBar from './Map/MapScaleBar';
-import MapStatus from './Map/MapStatus';
-import MeasurementOverlay from './Map/MeasurementOverlay';
+import MapCanvas from '../../shared/map/components/MapCanvas';
+import MapScaleBar from '../../shared/map/components/MapScaleBar';
+import MapStatus from '../../shared/map/components/MapStatus';
+import MeasurementOverlay from '../../shared/map/components/MeasurementOverlay';
 import MarkerHighlight from './Map/MarkerHighlight';
 import BoxSelectOverlay from '../../components/BoxSelect/BoxSelectOverlay';
 import SelectionTable from '../../components/SelectionTable/SelectionTable';
@@ -32,7 +32,8 @@ import { useMapData } from './hooks/useMapData';
 import { useHexagonUpload } from './hooks/useHexagonUpload';
 import { useMapFilters } from './hooks/useMapFilters';
 import { useMapViewport } from './hooks/useMapViewport';
-import { drillholeExtent, mapRatioToUtm, utmToMapRatio } from './utils/coordinates';
+import { drillholeExtent } from './utils/coordinates';
+import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from './utils/exportMap';
 import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
@@ -301,7 +302,7 @@ function TechnoMap() {
         </div>
         <div className="mb-[3px] flex shrink-0 items-center gap-2">
           <RefreshButton isRefreshing={isFetching} onRefresh={refresh} />
-          <BaseMapSwitcher value={baseMap} onChange={handleBaseMapChange} />
+          <BaseMapSwitcher options={MAP_CONFIG.baseMap.options} value={baseMap} onChange={handleBaseMapChange} />
           {/* Unique holes a filter can show: the same set the selection table draws from. */}
           <strong>{featuresByKey.size} drillholes</strong>
           <HelpButton title={MAP_CONFIG.title} sections={HELP_SECTIONS} />
@@ -324,6 +325,7 @@ function TechnoMap() {
             <CoordinateGrid viewport={viewportSize} view={view} mapOrigin={mapOrigin} mapSize={mapSize} bounds={bounds} />
           )}
           <MapCanvas
+            alt="Base map"
             style={buildCanvasTransformStyle(view, renderedMapSize)}
             onImageLoad={handleImageLoad}
             onImageError={image.onError}

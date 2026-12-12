@@ -10,7 +10,8 @@
 import type { CaptureRect } from '../../../components/MapScreenshot/MapScreenshot';
 import { MAP_CONFIG, getGtRange } from '../config/drillMapConfig';
 import { computeCoordinateGrid } from './coordinateGrid';
-import { projectDrillholes, utmToMapRatio } from './coordinates';
+import { projectDrillholes } from './coordinates';
+import { utmToMapRatio } from '../../../shared/map/projection';
 import { mapRatioToViewport } from '../../../shared/map/geometry';
 import { markerShapeFor, resolveMarkerKind } from './markerKind';
 import { endpointCrossPath, formatDistance, measureDistance } from '../../../shared/map/measurement';

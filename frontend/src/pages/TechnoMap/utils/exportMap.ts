@@ -13,7 +13,7 @@ import { DRILLHOLE_TYPE_CONFIG, MAP_CONFIG, baseMapLayout } from '../config/tech
 import type { BaseMapId } from '../config/technoMapConfig';
 import { computeCoordinateGrid } from './coordinateGrid';
 import type { HexCell } from './hexagons';
-import { utmToMapRatio } from './coordinates';
+import { utmToMapRatio } from '../../../shared/map/projection';
 import { selectShownFeatures } from './mapFilters';
 import type { MapFilters } from './mapFilters';
 import { buildMarkerFeatures, screenTransform } from './markerLayer';

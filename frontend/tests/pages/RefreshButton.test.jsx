@@ -1,20 +1,14 @@
-// Both pages currently share this behaviour; split this file when one page diverges.
+// src/shared/map/components/RefreshButton.tsx, used by both map pages.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import DrillRefreshButton from "../../src/pages/DrillMap/Controls/RefreshButton.jsx";
-import TechnoRefreshButton from "../../src/pages/TechnoMap/Controls/RefreshButton.jsx";
+import RefreshButton from "../../src/shared/map/components/RefreshButton.jsx";
 
 afterEach(cleanup);
-
-const PAGES = [
-  ["DrillMap", DrillRefreshButton],
-  ["TechnoMap", TechnoRefreshButton],
-];
 
 const button = () => screen.getByRole("button", { name: "Refresh map data" });
 const icon = () => button().querySelector('svg[data-icon="refresh"]');
 
-describe.each(PAGES)("%s RefreshButton", (_page, RefreshButton) => {
+describe("RefreshButton", () => {
   it("has an accessible label and a tooltip", () => {
     render(<RefreshButton isRefreshing={false} onRefresh={() => {}} />);
 

@@ -1,6 +1,6 @@
-import type { MapDataStatus } from '../hooks/useMapData';
 import { describeFailure } from '../../../state/mapDataStore';
 import type { MapDataFailure } from '../../../state/mapDataStore';
+import type { MapDataStatus } from '../../../types/map';
 
 // Persistent states only. Temporary feedback (refreshed, backend down) is a
 // toast, raised by the map data store.
@@ -14,10 +14,10 @@ const NOTICES: Readonly<Record<Exclude<MapDataStatus, 'ready'>, { title: string;
 export interface MapStatusProps {
   status: MapDataStatus;
   imageFailed: boolean;
-  /** Public path of the selected base map image, named when it fails to load. */
-  src: string;
   /** Why loading failed; explains the 'unavailable' state. */
   failure?: MapDataFailure | null;
+  /** The selected base map's image, named when it is missing. */
+  src: string;
 }
 
 /** A small centred notice while the map has nothing to show. */

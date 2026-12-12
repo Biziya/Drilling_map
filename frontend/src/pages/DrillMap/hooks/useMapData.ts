@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { MAP_ID } from '../config/drillMapConfig';
+import type { MapDataStatus } from '../../../types/map';
 import { convertUtmToMapPosition } from '../utils/coordinates';
 import { fetchDrillholeMap } from '../../../services/api/mapData';
 import { loadMapData, useMapDataEntry } from '../../../state/mapDataStore';
@@ -15,7 +16,6 @@ import type { MapBounds, ProjectedDrillhole } from '../../../types/map';
  *   unplaceable - drillholes arrived, but none with usable UTM coordinates
  *   unavailable - no cache and the backend request failed
  */
-export type MapDataStatus = 'loading' | 'ready' | 'empty' | 'unplaceable' | 'unavailable';
 
 export interface MapData {
   status: MapDataStatus;

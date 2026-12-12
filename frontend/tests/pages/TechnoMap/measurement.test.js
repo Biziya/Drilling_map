@@ -10,7 +10,8 @@ import {
   mapRatioToViewport,
   viewportToMapRatio,
 } from "../../../src/shared/map/geometry.js";
-import { mapRatioToUtm, utmToMapRatio } from "../../../src/pages/TechnoMap/utils/coordinates.js";
+import { mapRatioToUtm, utmToMapRatio } from "../../../src/shared/map/projection.js";
+import { MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 
 describe("measureDistance", () => {
   it("measures in UTM metres", () => {
@@ -72,8 +73,8 @@ describe("viewport and map conversions", () => {
     const b = { x: 419000, y: 4894500 };
     const distances = views.map((view) => {
       const [pa, pb] = [a, b].map((p) => mapRatioToUtm(viewportToMapRatio(
-        mapRatioToViewport(utmToMapRatio(p), view, origin, mapSize), view, origin, mapSize,
-      )));
+        mapRatioToViewport(utmToMapRatio(p, MAP_UTM_BOUNDS), view, origin, mapSize), view, origin, mapSize,
+      ), MAP_UTM_BOUNDS));
 
       return measureDistance(pa, pb);
     });
