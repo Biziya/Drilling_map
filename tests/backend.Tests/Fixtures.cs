@@ -1,4 +1,5 @@
 using Backend.Models.Dashboard;
+using Backend.Repositories;
 using Backend.Repositories.Dashboard;
 using Backend.Services;
 using Microsoft.Extensions.Caching.Memory;
@@ -46,7 +47,7 @@ internal static class Fixtures
             .Build();
 
         var repository = new HoleRepository(
-            configuration,
+            new SqlConnectionFactory(configuration),
             Options.Create(Campaigns),
             Options.Create(new SourceTableOptions()),
             new QueryCache(cache),
