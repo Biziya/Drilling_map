@@ -4,8 +4,8 @@
 // coordinate maths and hovered to bring up its tooltip.
 import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
-import { MAP_ID } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { utmToMapRatio } from "../../../src/pages/TechnoMap/utils/coordinates.js";
+import { MAP_ID, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
+import { utmToMapRatio } from "../../../src/shared/map/projection.js";
 import { computeMapOrigin, computeRenderedMapSize, mapRatioToViewport } from "../../../src/shared/map/geometry.js";
 import { readMapView } from "../../../src/state/mapViewStore.js";
 
@@ -47,7 +47,7 @@ export function screenPointOf(utm) {
   const rendered = computeRenderedMapSize(IMAGE, VIEWPORT);
   const view = readMapView(MAP_ID, { scale: 1, translateX: 0, translateY: 0 });
 
-  return mapRatioToViewport(utmToMapRatio(utm), view, computeMapOrigin(VIEWPORT, rendered), rendered);
+  return mapRatioToViewport(utmToMapRatio(utm, MAP_UTM_BOUNDS), view, computeMapOrigin(VIEWPORT, rendered), rendered);
 }
 
 const viewportOf = (container) => container.querySelector(".techno-map-page .map-viewport");

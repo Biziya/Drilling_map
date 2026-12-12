@@ -3,7 +3,8 @@
 // test checks, so a new toolbar button cannot ship without a description here.
 
 import type { HelpSection } from '../../../components/HelpDialog/help';
-import { BoxSelectIcon, CameraIcon, HelpIcon, LayersIcon, RefreshIcon, RulerIcon } from '../Controls/icons';
+import { BoxSelectIcon, CameraIcon, HelpIcon, RulerIcon } from '../Controls/icons';
+import { LayersIcon, RefreshIcon } from '../../../shared/map/icons';
 
 export const HELP_SECTIONS: readonly HelpSection[] = [
   {

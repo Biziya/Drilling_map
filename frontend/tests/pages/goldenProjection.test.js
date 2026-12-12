@@ -12,6 +12,7 @@ import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.
 import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as geometry from "../../src/shared/map/geometry.js";
+import { utmToMapRatio } from "../../src/shared/map/projection.js";
 import { screenTransform } from "../../src/pages/TechnoMap/utils/markerLayer.js";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
 
@@ -54,7 +55,7 @@ function placements(config, coordinates, geometry, toApi, baseMapId) {
     name,
     Object.fromEntries(Object.entries({ ...POINTS, deviationEnd: endpoint }).map(([label, utm]) => [
       label,
-      roundPoint(geometry.mapRatioToViewport(coordinates.utmToMapRatio(utm, bounds), view, origin, mapSize)),
+      roundPoint(geometry.mapRatioToViewport(utmToMapRatio(utm, bounds), view, origin, mapSize)),
     ])),
   ]));
 
@@ -63,7 +64,7 @@ function placements(config, coordinates, geometry, toApi, baseMapId) {
     bounds,
     mapSize,
     origin: roundPoint(origin),
-    ratios: Object.fromEntries(Object.entries(POINTS).map(([label, utm]) => [label, roundPoint(coordinates.utmToMapRatio(utm, bounds))])),
+    ratios: Object.fromEntries(Object.entries(POINTS).map(([label, utm]) => [label, roundPoint(utmToMapRatio(utm, bounds))])),
     deviationEnd: roundPoint(endpoint),
     pixels,
   };
@@ -82,7 +83,7 @@ describe.each(MAPS)("%s golden positions", (_name, config, coordinates, geometry
 
   it("projects a record to the same ratio as utmToMapRatio, on the default base map", () => {
     const record = coordinates.convertUtmToMapPosition(POINTS.wellfield);
-    const ratio = coordinates.utmToMapRatio(POINTS.wellfield, config.MAP_UTM_BOUNDS);
+    const ratio = utmToMapRatio(POINTS.wellfield, config.MAP_UTM_BOUNDS);
 
     expect(record.xPercent / 100).toBeCloseTo(ratio.x, 12);
     expect(record.yPercent / 100).toBeCloseTo(ratio.y, 12);
@@ -115,7 +116,7 @@ describe("both maps", () => {
     const rendered = geometry.computeRenderedMapSize(IMAGE_SIZE[imageSrc], VIEWPORT);
     const mapSize = geometry.measuredMapSize(rendered);
     const origin = geometry.computeMapOrigin(VIEWPORT, rendered);
-    const ratio = technoCoordinates.utmToMapRatio(POINTS.wellfield, bounds);
+    const ratio = utmToMapRatio(POINTS.wellfield, bounds);
 
     for (const view of Object.values(VIEWS)) {
       const t = screenTransform(view, origin, mapSize);

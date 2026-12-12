@@ -54,22 +54,6 @@ export function convertUtmToMapPosition<TRecord extends UtmProjectable>(
   };
 }
 
-/** A UTM position as a 0-1 ratio of the base map (x right, y down). */
-export function utmToMapRatio({ x, y }: UtmCoordinates, bounds: MapBounds = MAP_UTM_BOUNDS): Point {
-  return {
-    x: (x - bounds.minX) / (bounds.maxX - bounds.minX),
-    y: (bounds.maxY - y) / (bounds.maxY - bounds.minY),
-  };
-}
-
-/** Inverse of utmToMapRatio. */
-export function mapRatioToUtm({ x, y }: Point, bounds: MapBounds = MAP_UTM_BOUNDS): UtmCoordinates {
-  return {
-    x: bounds.minX + x * (bounds.maxX - bounds.minX),
-    y: bounds.maxY - y * (bounds.maxY - bounds.minY),
-  };
-}
-
 /** Smallest box (as map ratios) holding every drillhole, or null for none. */
 export function drillholeExtent(drillholes: readonly MapCoordinates[]): MapBounds | null {
   if (drillholes.length === 0) return null;

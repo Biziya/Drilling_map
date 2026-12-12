@@ -87,3 +87,6 @@ export interface GtRange {
 
 /** Shapes a marker symbol can take. */
 export type MarkerShape = 'square' | 'triangle';
+
+/** What a map page has to show: drives the centred status notice. */
+export type MapDataStatus = 'loading' | 'ready' | 'empty' | 'unplaceable' | 'unavailable';

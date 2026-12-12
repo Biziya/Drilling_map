@@ -17,6 +17,7 @@ import * as technoGrid from "../../src/pages/TechnoMap/utils/coordinateGrid.js";
 import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as geometry from "../../src/shared/map/geometry.js";
+import { mapRatioToUtm, utmToMapRatio } from "../../src/shared/map/projection.js";
 import * as drillExport from "../../src/pages/DrillMap/utils/exportMap.js";
 import * as technoExport from "../../src/pages/TechnoMap/utils/exportMap.js";
 import { BASE_MAP_STORAGE_KEY as DRILL_KEY, parseBaseMap as parseDrill } from "../../src/pages/DrillMap/hooks/useBaseMap.js";
@@ -143,7 +144,7 @@ describe.each(PAGES)("$name base map", ({
 
       // A drillhole collared on a grid intersection is drawn on it: the
       // marker's percentage position, under the same view, lands on both lines.
-      const topLeft = coordinates.mapRatioToUtm(geometry.viewportToMapRatio({ x: 0, y: 0 }, view, ORIGIN, MAP_SIZE));
+      const topLeft = mapRatioToUtm(geometry.viewportToMapRatio({ x: 0, y: 0 }, view, ORIGIN, MAP_SIZE), config.MAP_UTM_BOUNDS);
       const hole = coordinates.convertUtmToMapPosition({
         x: Math.ceil(topLeft.x / result.step) * result.step,
         y: Math.floor(topLeft.y / result.step) * result.step,
@@ -318,7 +319,7 @@ describe("Techno Map white grid in kilometres", () => {
     expect(eastings.length).toBeGreaterThan(2);
     eastings.forEach(({ text, x }) => {
       const metres = Number(text) * 1000;
-      const at = geometry.mapRatioToViewport(technoCoordinates.utmToMapRatio({ x: metres, y: technoConfig.MAP_UTM_BOUNDS.maxY }), { scale: 1, translateX: 0, translateY: 0 }, ORIGIN, MAP_SIZE);
+      const at = geometry.mapRatioToViewport(utmToMapRatio({ x: metres, y: technoConfig.MAP_UTM_BOUNDS.maxY }, technoConfig.MAP_UTM_BOUNDS), { scale: 1, translateX: 0, translateY: 0 }, ORIGIN, MAP_SIZE);
 
       expect(x).toBeCloseTo(at.x, 6);
       expect(verticals.some((line) => Math.abs(line - x) < 1e-6)).toBe(true);

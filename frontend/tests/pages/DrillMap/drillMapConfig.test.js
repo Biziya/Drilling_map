@@ -10,7 +10,8 @@ import {
 } from "../../../src/pages/DrillMap/config/drillMapConfig.js";
 import { MAP_IMAGE_PATH, MAP_UTM_BOUNDS as ENV_UTM_BOUNDS } from "../../../src/config/env.js";
 import { MARKER_KINDS } from "../../../src/pages/DrillMap/utils/markerKind.js";
-import { convertUtmToMapPosition, mapRatioToUtm, utmToMapRatio } from "../../../src/pages/DrillMap/utils/coordinates.js";
+import { convertUtmToMapPosition } from "../../../src/pages/DrillMap/utils/coordinates.js";
+import { mapRatioToUtm, utmToMapRatio } from "../../../src/shared/map/projection.js";
 
 describe("getGtRange", () => {
   it("puts a mid-band value in the right band", () => {

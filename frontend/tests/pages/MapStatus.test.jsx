@@ -1,17 +1,14 @@
-// Both pages currently share this behaviour; split this file when one page diverges.
+// src/shared/map/components/MapStatus.tsx, used by both map pages.
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import DrillMapStatus from "../../src/pages/DrillMap/Map/MapStatus.jsx";
-import TechnoMapStatus from "../../src/pages/TechnoMap/Map/MapStatus.jsx";
+import SharedMapStatus from "../../src/shared/map/components/MapStatus.jsx";
+
+// The image is a required prop; the tests name the Geological Map's.
+const MapStatus = (props) => <SharedMapStatus src="/base-map.svg" {...props} />;
 
 afterEach(cleanup);
 
-const PAGES = [
-  ["DrillMap", DrillMapStatus],
-  ["TechnoMap", TechnoMapStatus],
-];
-
-describe.each(PAGES)("%s MapStatus", (_page, MapStatus) => {
+describe("MapStatus", () => {
   it("renders nothing once the map is ready", () => {
     const { container } = render(<MapStatus status="ready" imageFailed={false} />);
 

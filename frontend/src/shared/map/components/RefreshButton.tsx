@@ -1,4 +1,4 @@
-import { RefreshIcon } from './icons';
+import { RefreshIcon } from '../icons';
 
 export interface RefreshButtonProps {
   /** True while any request for this map runs; further clicks are ignored. */

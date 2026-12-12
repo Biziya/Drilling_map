@@ -3,8 +3,10 @@ import type { CSSProperties, ReactEventHandler, ReactNode } from 'react';
 export interface MapCanvasProps {
   /** Transform and size, from buildCanvasTransformStyle. */
   style: CSSProperties;
-  /** The selected base map's image (see baseMapLayout's imageSrc). */
+  /** The image the map is laid out on (see the page's baseMapLayout imageSrc). */
   src: string;
+  /** The image's accessible name. */
+  alt: string;
   onImageLoad: ReactEventHandler<HTMLImageElement>;
   onImageError: ReactEventHandler<HTMLImageElement>;
   /**
@@ -13,17 +15,18 @@ export interface MapCanvasProps {
    * so switching back is instant and nothing moves.
    */
   showImage?: boolean;
+  /** Anything drawn in map space, so it pans and zooms with the image. */
   children?: ReactNode;
 }
 
-/** The pannable, zoomable layer: the base map with the features on top. */
-function MapCanvas({ style, src, onImageLoad, onImageError, showImage = true, children }: MapCanvasProps) {
+/** The pannable, zoomable layer: the base map image, with any map-space features on top. */
+function MapCanvas({ style, src, alt, onImageLoad, onImageError, showImage = true, children }: MapCanvasProps) {
   return (
     <div className="map-canvas" style={style}>
       <img
         className={`base-map${showImage ? '' : ' is-hidden'}`}
         src={src}
-        alt="Drillhole base map"
+        alt={alt}
         decoding="async"
         draggable="false"
         onLoad={onImageLoad}

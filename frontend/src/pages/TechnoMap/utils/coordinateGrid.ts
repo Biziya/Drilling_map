@@ -6,7 +6,7 @@
 // never drift from them. The screen layer and the export both draw from this.
 
 import { MAP_UTM_BOUNDS } from '../config/technoMapConfig';
-import { mapRatioToUtm, utmToMapRatio } from './coordinates';
+import { mapRatioToUtm, utmToMapRatio } from '../../../shared/map/projection';
 import { mapRatioToViewport, viewportToMapRatio } from '../../../shared/map/geometry';
 import { formatNumber } from '../../../utils/formatNumber';
 import type { MapBounds, MapTransform, Point, Size } from '../../../types/map';
