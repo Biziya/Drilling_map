@@ -1,21 +1,12 @@
 import type {
   CampaignAverages, Filters, Summary, TypeSplit, WeeklyByRig, WeeklyPoint,
 } from '../types/drilling';
-import { apiUrl } from '../../../services/api/http';
+import { APP_CONFIG } from '../../../config/app';
+import { ApiError, apiUrl, requestJson } from '../../../services/api/http';
 
 // The backend routes these as api/[controller]/[action], so every path below
 // is /api/Dashboard/<Action> on the same server as the map endpoints.
 const BASE = apiUrl('/api');
-
-class ApiError extends Error {
-  override name = 'ApiError';
-  readonly status: number;
-
-  constructor(message: string, status: number) {
-    super(message);
-    this.status = status;
-  }
-}
 
 /**
  * What a query parameter may be. Spelled out rather than left as `unknown`
@@ -39,18 +30,23 @@ async function get<T>(path: string, params: Record<string, QueryValue>): Promise
     }
   }
 
-  const res = await fetch(`${BASE}${path}?${qs}`, {
-    headers: { Accept: 'application/json' },
+  // The same request plumbing as the map pages: a clear message when the
+  // backend cannot be reached, and a time limit instead of a spinner that
+  // never stops.
+  const res = await requestJson(`${BASE}${path}?${qs}`, {
+    connectionErrorMessage: 'Unable to connect to the dashboard API.',
+    timeoutMs: APP_CONFIG.connection.requestTimeoutMs,
   });
 
   if (!res.ok) {
     // Surface something a person can act on rather than "Request failed".
     const detail = await res.text().catch(() => '');
     throw new ApiError(
+      'http',
       res.status === 404
         ? 'That campaign year has no data yet.'
         : `Could not load drilling data (${res.status}). ${detail}`.trim(),
-      res.status,
+      { status: res.status },
     );
   }
   return res.json() as Promise<T>;
@@ -79,4 +75,3 @@ export const api = {
     get<TypeSplit[]>('/Dashboard/TypeSplit', { year, categories, rigs, ...w }),
 };
 
-export { ApiError };
