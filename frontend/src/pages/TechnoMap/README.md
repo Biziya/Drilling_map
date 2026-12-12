@@ -19,7 +19,6 @@ TechnoMap/
 ├─ TechnoMap.tsx              composes the sections; header with refresh + count
 ├─ TechnoMap.css              styles, every selector scoped under .techno-map-page
 ├─ Map/
-│  ├─ CoordinateGrid.tsx      white grid base map: km lines, values and axis titles
 │  ├─ DrillholeLayer.tsx      one canvas: every shown marker and deviation line
 │  ├─ BoxSelectOverlay.tsx    rectangle select tool: drag a box to select holes
 │  └─ MarkerHighlight.tsx     ring on the hovered or pinned marker
@@ -49,7 +48,6 @@ TechnoMap/
 │  ├─ technoMapConfig.ts      the YAML typed as TechnoMapConfig; ids, MAP_ID, baseMapLayout
 │  └─ helpContent.tsx         what the ? help dialog lists: shortcuts and buttons
 └─ utils/                     pure functions
-   ├─ coordinateGrid.ts       white grid lines/labels for the view (screen + export)
    ├─ coordinates.ts          UTM ↔ map ratio, deviation endpoints, extent
    ├─ markerKind.ts           API category → type, marker priority
    ├─ markerLayer.ts          marker data, hit-testing grid, sprites, the canvas frame
@@ -67,9 +65,11 @@ settings and base map bounds as arguments (never reading a page's config):
 
 - `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
   `projection.ts` (UTM ↔ map ratio), `measurement.ts`, `scaleBar.ts`,
-  `icons.tsx` (Refresh, Layers)
+  `coordinateGrid.ts` (white grid lines; labels in this page's `labelStyle`),
+  `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (Refresh, Layers)
 - `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,
-  `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`
+  `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`, `CoordinateGrid`,
+  `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups)
 - `hooks/`: `useMapData` (loading → status, placeable records, refresh),
   `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
   and refresh-proof view), `useMapFilters`, `useStoredState`
@@ -314,7 +314,7 @@ in localStorage and falls back to `baseMap.default`.
 
 The image stays loaded and laid out while hidden, because its size is what
 every feature is placed against. `Map/CoordinateGrid` draws under the canvas,
-in viewport pixels, from `utils/coordinateGrid.ts`: a white sheet over exactly
+in viewport pixels, from `src/shared/map/coordinateGrid.ts` (label style `km-axes`): a white sheet over exactly
 the UTM bounds, with lines every 1/2/5 x 10^n metres (the smallest step at
 least `whiteGrid.minLineSpacing` px apart, so it refines on zoom). Values are
 written in kilometres (414,000 m → 414, 4,894,500 m → 4,894.5): eastings along

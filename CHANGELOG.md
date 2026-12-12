@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.4.5 - 2026-12-12
+
+- No visible change. The white coordinate grid, the Layers panel and the base
+  map setup are now one shared copy for both maps; each map keeps its own
+  grid labels (metres on the Exploration Map, kilometres on the Techno Map).
+
 ## 1.1.4.4 - 2026-12-12
 
 - No visible change. Panning, zooming, clicking on the map, loading the

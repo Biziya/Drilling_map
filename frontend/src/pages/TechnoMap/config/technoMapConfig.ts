@@ -1,5 +1,5 @@
 import data from './technoMap.yaml';
-import { MAP_IMAGE_PATH, MAP_UTM_BOUNDS as ENV_UTM_BOUNDS } from '../../../config/env';
+import { createBaseMapLayouts } from '../../../shared/map/baseMapLayout';
 import type { MapBounds, MapId } from '../../../types/map';
 
 /** Keys this page's data and view are stored under. */
@@ -107,35 +107,8 @@ export const SITE_FEATURE_LAYERS: readonly { id: FilterId; siteFeatureType: stri
 );
 export const SITE_FEATURE_FILTER_IDS: readonly FilterId[] = SITE_FEATURE_LAYERS.map(({ id }) => id);
 
-/** Where a base map is drawn from and what it covers. */
-interface BaseMapLayout {
-  /** Image shown as the background, or null when the white grid is drawn instead. */
-  src: string | null;
-  /** Image the canvas is laid out on (loaded even while hidden); every feature is placed against its size. */
-  imageSrc: string;
-  /** UTM rectangle the image covers. */
-  bounds: Readonly<MapBounds>;
-}
-
-const layouts = new Map<BaseMapId, BaseMapLayout>(
-  MAP_CONFIG.baseMap.options.map((option) => {
-    // Without its own image and corners, a base map uses the environment's
-    // VITE_MAP_IMAGE_PATH and VITE_MAP_* bounds: the Geological Map.
-    const imageSrc = option.src ?? MAP_IMAGE_PATH;
-    const layout: BaseMapLayout = Object.freeze({
-      src: option.id === 'white-grid' ? null : imageSrc,
-      imageSrc,
-      bounds: option.bounds ?? ENV_UTM_BOUNDS,
-    });
-
-    return [option.id, layout];
-  }),
-);
-
 /** The image and UTM corners of a base map; the default's for one not offered. */
-export function baseMapLayout(id: BaseMapId): BaseMapLayout {
-  return (layouts.get(id) ?? layouts.get(MAP_CONFIG.baseMap.default)) as BaseMapLayout;
-}
+export const baseMapLayout = createBaseMapLayouts(MAP_CONFIG.baseMap);
 
 /** The default base map's image and UTM corners, used when no base map is named. */
 export const BASE_MAP_SRC = baseMapLayout(MAP_CONFIG.baseMap.default).imageSrc;

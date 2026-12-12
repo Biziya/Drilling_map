@@ -17,7 +17,6 @@ DrillMap/
 ├─ DrillMap.tsx               composes the sections; header with refresh + count
 ├─ DrillMap.css               styles, every selector scoped under .drill-map-page
 ├─ Map/
-│  ├─ CoordinateGrid.tsx      white grid base map: Easting/Northing lines + labels
 │  ├─ DrillholeFeatures.tsx   dedupe → markers + deviation lines
 │  └─ DrillholeMarker.tsx     rig icon OR shape (never both) + tooltip
 ├─ Legends/
@@ -36,7 +35,6 @@ DrillMap/
 │  ├─ drillMapConfig.ts       the YAML typed as DrillMapConfig; MAP_ID, getGtRange, baseMapLayout
 │  └─ helpContent.tsx         what the ? help dialog lists: shortcuts and buttons
 └─ utils/                     pure functions
-   ├─ coordinateGrid.ts       white grid lines/labels for the view (screen + export)
    ├─ coordinates.ts          UTM → map %, deviation endpoints, pixel offsets
    ├─ markerKind.ts           this page's marker rules
    └─ exportMap.ts            PNG/SVG export of a dragged area of the map
@@ -47,9 +45,11 @@ settings and base map bounds as arguments (never reading a page's config):
 
 - `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
   `projection.ts` (UTM ↔ map ratio), `measurement.ts`, `scaleBar.ts`,
-  `icons.tsx` (Refresh, Layers)
+  `coordinateGrid.ts` (white grid lines; labels in this page's `labelStyle`),
+  `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (Refresh, Layers)
 - `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,
-  `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`
+  `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`, `CoordinateGrid`,
+  `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups)
 - `hooks/`: `useMapData` (loading → status, placeable records, refresh),
   `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
   and refresh-proof view), `useMapFilters`, `useStoredState`
@@ -181,7 +181,7 @@ share one layout, so switching between them changes only the background:
 view, features and measurement stay put. The geological image stays loaded and
 laid out while hidden, because its size is what every feature is placed
 against. `Map/CoordinateGrid` draws under the canvas, in viewport pixels, from
-`utils/coordinateGrid.ts`: a white sheet over exactly the UTM bounds, with
+`src/shared/map/coordinateGrid.ts` (label style `metres-top`): a white sheet over exactly the UTM bounds, with
 lines every 1/2/5 x 10^n metres (the smallest step at least
 `whiteGrid.minLineSpacing` px apart, so it refines on zoom), eastings along
 the top and northings along the left. Positions go through the same UTM → map

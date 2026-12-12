@@ -8,7 +8,7 @@ import LayerPanel from './Controls/LayerPanel';
 import MapControls from './Controls/MapControls';
 import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
-import CoordinateGrid from './Map/CoordinateGrid';
+import CoordinateGrid from '../../shared/map/components/CoordinateGrid';
 import DrillholeLayer from './Map/DrillholeLayer';
 import HexagonOverlay from './Map/HexagonOverlay';
 import MapCanvas from '../../shared/map/components/MapCanvas';
@@ -326,7 +326,7 @@ function TechnoMap() {
         >
           {/* Only the background changes with the base map; the view and every feature stay put. */}
           {layout.src === null && !image.hasFailed && (
-            <CoordinateGrid viewport={viewportSize} view={view} mapOrigin={mapOrigin} mapSize={mapSize} bounds={bounds} />
+            <CoordinateGrid viewport={viewportSize} view={view} mapOrigin={mapOrigin} mapSize={mapSize} bounds={bounds} style={MAP_CONFIG.baseMap.whiteGrid} labelStyle="km-axes" />
           )}
           <MapCanvas
             alt="Base map"

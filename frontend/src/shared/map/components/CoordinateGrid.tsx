@@ -1,6 +1,16 @@
-import { MAP_CONFIG } from '../config/technoMapConfig';
-import { computeCoordinateGrid } from '../utils/coordinateGrid';
+import { computeCoordinateGrid } from '../coordinateGrid';
+import type { GridLabelStyle } from '../coordinateGrid';
 import type { MapBounds, MapTransform, Point, Size } from '../../../types/map';
+
+/** The white grid's look, from the page's YAML (baseMap.whiteGrid). */
+export interface WhiteGridStyle {
+  background: string;
+  lineColor: string;
+  lineWidth: number;
+  labelColor: string;
+  labelFontSize: number;
+  minLineSpacing: number;
+}
 
 export interface CoordinateGridProps {
   viewport: Size;
@@ -8,17 +18,18 @@ export interface CoordinateGridProps {
   mapOrigin: Point;
   /** Rendered map size, or null before the base map has been measured. */
   mapSize: Size | null;
-  /** UTM corners of the image the map is laid out on. */
-  bounds?: MapBounds;
+  /** UTM corners of the base map the grid is laid out on. */
+  bounds: MapBounds;
+  style: WhiteGridStyle;
+  labelStyle: GridLabelStyle;
 }
 
 /**
- * The white grid base map (values in km, Easting and Northing axis titles), drawn under the map canvas in viewport pixels so
+ * The white grid base map, drawn under the map canvas in viewport pixels so
  * lines and labels stay crisp and the same size at any zoom. It never takes
  * the pointer: pan, zoom and measurement act on the viewport as before.
  */
-function CoordinateGrid({ viewport, view, mapOrigin, mapSize, bounds }: CoordinateGridProps) {
-  const style = MAP_CONFIG.baseMap.whiteGrid;
+function CoordinateGrid({ viewport, view, mapOrigin, mapSize, bounds, style, labelStyle }: CoordinateGridProps) {
   const grid = mapSize && computeCoordinateGrid({
     viewport,
     view,
@@ -27,6 +38,7 @@ function CoordinateGrid({ viewport, view, mapOrigin, mapSize, bounds }: Coordina
     minLineSpacing: style.minLineSpacing,
     labelFontSize: style.labelFontSize,
     bounds,
+    labelStyle,
   });
   if (!grid) return null;
 
@@ -46,7 +58,7 @@ function CoordinateGrid({ viewport, view, mapOrigin, mapSize, bounds }: Coordina
         paintOrder="stroke"
       >
         {labels.map(({ text, x, y, anchor, vertical }) => (
-          <text key={`${anchor}:${vertical ? 'v' : 'h'}:${text}`} x={x} y={y} textAnchor={anchor} transform={vertical ? `rotate(-90 ${x} ${y})` : undefined}>
+          <text key={`${anchor ?? ''}:${vertical ? 'v' : 'h'}:${text}`} x={x} y={y} textAnchor={anchor} transform={vertical ? `rotate(-90 ${x} ${y})` : undefined}>
             {text}
           </text>
         ))}
