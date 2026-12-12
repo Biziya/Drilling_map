@@ -6,7 +6,7 @@ import MarkerTooltip from "../../../src/pages/TechnoMap/Tooltips/MarkerTooltip.j
 import DrillholeTooltip from "../../../src/pages/TechnoMap/Tooltips/DrillholeTooltip.jsx";
 import { TOOLTIP_FIELDS } from "../../../src/pages/TechnoMap/utils/tooltipFields.js";
 import { MAP_CONFIG, MAP_UTM_BOUNDS as B } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
+import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { buildMarkerFeatures } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
 
 afterEach(cleanup);
@@ -14,7 +14,7 @@ afterEach(cleanup);
 const VIEWPORT = { width: 1000, height: 700 };
 // The whole map filling the viewport at zoom 1.
 const TRANSFORM = { x: 0, y: 0, width: 1000, height: 700 };
-const featureOf = (record) => buildMarkerFeatures([convertUtmToMapPosition(record)])[0];
+const featureOf = (record) => buildMarkerFeatures([convertUtmToMapPosition(record, B)], B)[0];
 const renderTooltip = (record, props = {}) => render(
   <MarkerTooltip feature={featureOf(record)} transform={TRANSFORM} viewport={VIEWPORT} isPinned={false} {...props} />,
 ).container.querySelector(".marker-tooltip");

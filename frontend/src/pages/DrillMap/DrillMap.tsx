@@ -27,7 +27,7 @@ import type { BaseMapId } from './config/drillMapConfig';
 import { HELP_SECTIONS } from './config/helpContent';
 import { useBaseMap } from './hooks/useBaseMap';
 import { useMapFilters } from './hooks/useMapFilters';
-import { projectRecords } from './utils/coordinates';
+import { projectRecords } from '../../shared/map/projection';
 import { useMapData } from '../../shared/map/hooks/useMapData';
 import { fetchDrillholeMap } from '../../services/api/mapData';
 import { useMapViewport } from '../../shared/map/hooks/useMapViewport';

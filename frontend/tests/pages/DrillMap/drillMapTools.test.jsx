@@ -13,7 +13,7 @@ import ToastContainer from "../../../src/components/Toast/ToastContainer.jsx";
 import { MAP_UTM_BOUNDS, baseMapLayout } from "../../../src/pages/DrillMap/config/drillMapConfig.js";
 import { formatDistance, measureDistance } from "../../../src/shared/map/measurement.js";
 import { buildMapSvg, exportFileName } from "../../../src/pages/DrillMap/utils/exportMap.js";
-import { convertUtmToMapPosition } from "../../../src/pages/DrillMap/utils/coordinates.js";
+import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { clearAllMapViews } from "../../../src/state/mapViewStore.js";
 import { clearMapData } from "../../../src/state/mapDataStore.js";
 import { clearToasts } from "../../../src/components/Toast/toastStore.js";
@@ -285,7 +285,7 @@ describe("Exploration Map export", () => {
     view: { scale: 1, translateX: 0, translateY: 0 },
     mapOrigin: { x: 5, y: 0 },
     mapSize: { width: 990, height: 700 },
-    drillholes: RECORDS.map((record) => convertUtmToMapPosition(record)),
+    drillholes: RECORDS.map((record) => convertUtmToMapPosition(record, MAP_UTM_BOUNDS)),
     measurement: [{ x: 418000, y: 4894000 }, { x: 418300, y: 4894400 }],
     title: "Exploration Map",
     src: "/base-map3.svg",

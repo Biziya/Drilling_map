@@ -5,7 +5,8 @@ import { cleanup, render } from "@testing-library/react";
 import DrillDrillholeFeatures from "../../../src/pages/DrillMap/Map/DrillholeFeatures.jsx";
 import * as drillCoordinates from "../../../src/pages/DrillMap/utils/coordinates.js";
 import DrillholeFeatures from "../../../src/pages/DrillMap/Map/DrillholeFeatures.jsx";
-import { convertUtmToMapPosition } from "../../../src/pages/DrillMap/utils/coordinates.js";
+import { attachDeviationOffsets, convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
+import { MAP_UTM_BOUNDS } from "../../../src/pages/DrillMap/config/drillMapConfig.js";
 import { buildFeatures } from "../../../src/pages/DrillMap/utils/features.js";
 
 afterEach(cleanup);
@@ -23,17 +24,15 @@ const lineOf = (container) => {
 };
 
 describe.each(PAGES)("%s DrillholeFeatures", (_page, DrillholeFeatures, {
-  attachDeviationOffsets,
-  convertUtmToMapPosition,
   projectDrillholes,
 }, toApi) => {
   // The features component takes already-projected drillholes, so the records
   // go through the same projection the page uses.
-  const project = (records) => records.map((record) => convertUtmToMapPosition(toApi(record)));
+  const project = (records) => records.map((record) => convertUtmToMapPosition(toApi(record), MAP_UTM_BOUNDS));
 
   const renderFeatures = (records, { deviationVisible = true } = {}) => render(
     <DrillholeFeatures
-      features={buildFeatures(project(records))}
+      features={buildFeatures(project(records), MAP_UTM_BOUNDS)}
       deviationVisible={deviationVisible}
       mapWidth={MAP.mapWidth}
       mapHeight={MAP.mapHeight}
@@ -120,7 +119,7 @@ describe.each(PAGES)("%s DrillholeFeatures", (_page, DrillholeFeatures, {
         const hole = { holeId: "A", x: 418000, y: 4894000, azimuth, finalDeviation: 20 };
         const { container } = renderFeatures([hole]);
         const svg = container.querySelector(".deviation-line-vector");
-        const [expected] = attachDeviationOffsets(projectDrillholes(project([hole])), MAP);
+        const [expected] = attachDeviationOffsets(projectDrillholes(project([hole]), MAP_UTM_BOUNDS), MAP);
         const [x1, y1, x2, y2] = lineOf(container);
 
         // A 1x1 viewport with overflow: visible, so the line starts at the collar.
@@ -174,7 +173,7 @@ describe.each(PAGES)("%s DrillholeFeatures", (_page, DrillholeFeatures, {
 
 const renderFeatures = (records) => render(
   <DrillholeFeatures
-    features={buildFeatures(records.map((record) => convertUtmToMapPosition(record)))}
+    features={buildFeatures(records.map((record) => convertUtmToMapPosition(record, MAP_UTM_BOUNDS)), MAP_UTM_BOUNDS)}
     deviationVisible
     mapWidth={1200}
     mapHeight={850}

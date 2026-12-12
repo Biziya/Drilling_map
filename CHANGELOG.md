@@ -9,6 +9,11 @@ entry for the people using the site: what they can now do, or what got fixed.
 - Exploration Map: the Screenshot button now shows the same rounded camera
   icon as the Techno Map. Both maps now share one toolbar.
 
+## 1.1.4.6 - 2026-12-12
+
+- No visible change. Placing drillholes on the base map is now one shared
+  calculation for both maps, and always uses the selected base map's corners.
+
 ## 1.1.4.5 - 2026-12-12
 
 - No visible change. The white coordinate grid, the Layers panel and the base

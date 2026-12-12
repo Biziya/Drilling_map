@@ -48,7 +48,7 @@ TechnoMap/
 │  ├─ technoMapConfig.ts      the YAML typed as TechnoMapConfig; ids, MAP_ID, baseMapLayout
 │  └─ helpContent.tsx         what the ? help dialog lists: shortcuts and buttons
 └─ utils/                     pure functions
-   ├─ coordinates.ts          UTM ↔ map ratio, deviation endpoints, extent
+   ├─ coordinates.ts          this map's deviation endpoint (from deviationEndX/Y)
    ├─ markerKind.ts           API category → type, marker priority
    ├─ markerLayer.ts          marker data, hit-testing grid, sprites, the canvas frame
    ├─ markerShapes.ts         shape outlines and sizes: canvas, CSS clip-paths, export
@@ -64,7 +64,7 @@ Shared with the Exploration Map in `src/shared/map/`, each taking its page's
 settings and base map bounds as arguments (never reading a page's config):
 
 - `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
-  `projection.ts` (UTM ↔ map ratio), `measurement.ts`, `scaleBar.ts`,
+  `projection.ts` (UTM → map position, records, extent, deviation pairing and pixel offsets), `measurement.ts`, `scaleBar.ts`,
   `coordinateGrid.ts` (white grid lines; labels in this page's `labelStyle`),
   `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (every control icon)
 - `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,

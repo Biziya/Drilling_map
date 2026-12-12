@@ -44,7 +44,7 @@ export interface MarkerFeature {
  * category (an unmapped SQL Type) are left out: no filter shows them.
  * `bounds` must be the corners the drillholes were projected with.
  */
-export function buildMarkerFeatures(drillholes: readonly ProjectedDrillhole[], bounds?: MapBounds): MarkerFeature[] {
+export function buildMarkerFeatures(drillholes: readonly ProjectedDrillhole[], bounds: MapBounds): MarkerFeature[] {
   return projectDrillholes(dedupeDrillholes(drillholes), bounds).flatMap(({ drillhole, key, endpoint }) => {
     const type = resolveDrillholeType(drillhole);
     if (!type) return [];
