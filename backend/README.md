@@ -57,6 +57,20 @@ dotnet build
 dotnet publish -c Release -o publish
 ```
 
+## Tests
+
+From the repository root:
+
+```bash
+dotnet test tests/backend.Tests
+```
+
+The tests run without a database. `DrillingServiceTests` pins the dashboard
+maths (weekly metres, cumulative vs target, % cored, averages, donuts, hole
+count) on a small hand-checked data set, using the real campaign rules and
+targets from `appsettings.json`. Change an expected number only when a Power
+BI rule changes on purpose, and in the same commit.
+
 ## Configuration
 
 `appsettings.json` holds three sections:

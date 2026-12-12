@@ -9,6 +9,10 @@ entry for the people using the site: what they can now do, or what got fixed.
 - No visible change. The Techno Map's automated checks for hovering,
   clicking and hiding markers were fixed to match the real base map size, so
   they protect the upcoming map clean-up.
+- No visible change. The dashboard figures (weekly metres, cumulative against
+  target, % cored, averages, donuts and holes drilled) are now checked
+  automatically against a fixed sample. A later change cannot shift them
+  without that check failing.
 
 ## 1.1.3.1 - 2026-12-09
 
