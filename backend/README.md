@@ -22,9 +22,11 @@ backend/
 │   └── TechnoMap/          TechnoMapCategory.cs, TechnoMapDto.cs
 ├── Repositories/
 │   ├── Dashboard/HoleRepository.cs
-│   ├── ExplorationMap/ExplorationMapRepository.cs
-│   └── TechnoMap/TechnoMapRepository.cs
-├── Services/               CampaignWeek.cs, DrillingService.cs
+│   ├── ExplorationMap/     ExplorationMapRepository.cs, ExplorationMap.sql (the query)
+│   ├── TechnoMap/          TechnoMapRepository.cs, TechnoMap.sql (the query)
+│   ├── SqlConnectionFactory.cs   opens connections for every repository
+│   └── SqlText.cs          loads an embedded .sql file
+├── Services/               CampaignWeek.cs, DrillingService.cs, QueryCache.cs
 ├── Sql/Reconcile.sql       hand-run checks against the old Power BI numbers
 ├── Properties/launchSettings.json
 ├── appsettings.json
@@ -32,7 +34,9 @@ backend/
 └── Program.cs
 ```
 
-A request goes controller → repository (one SQL query through Dapper) → DTO → JSON. The dashboard adds one step: `HoleRepository` loads a campaign year's holes once (cached for 5 minutes) and `DrillingService` computes every chart from that list in memory.
+A request goes controller → repository (one SQL query through Dapper) → DTO → JSON. `QueryCache` keeps each result for 5 minutes (the maps' Refresh button bypasses it with `?refresh=true`). The dashboard adds one step: `HoleRepository` loads a campaign year's holes once and `DrillingService` computes every chart from that list in memory.
+
+The two map queries are `.sql` files compiled into the assembly (EmbeddedResource), so they can be opened, run and diffed in SSMS exactly as the API sends them.
 
 ## Run locally
 

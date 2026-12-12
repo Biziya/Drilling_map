@@ -1,5 +1,4 @@
 using Dapper;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Backend.Models.Dashboard;
 using Backend.Services;
@@ -17,7 +16,7 @@ namespace Backend.Repositories.Dashboard;
 /// happens in DrillingService.
 /// </summary>
 public sealed class HoleRepository(
-    IConfiguration configuration,
+    SqlConnectionFactory connections,
     IOptions<CampaignOptions> options,
     IOptions<SourceTableOptions> source,
     QueryCache cache,
@@ -33,13 +32,6 @@ public sealed class HoleRepository(
     private readonly string _sql =
         BuildQuery(source.Value.QualifiedName);
 
-    private readonly string _connectionString =
-        configuration.GetConnectionString("DefaultConnection")
-        ?? throw new InvalidOperationException(
-            "Connection string 'DefaultConnection' is not configured. In development use " +
-            "user-secrets; in production use a managed identity rather than a " +
-            "username and password.");
-
     /// <summary>
     /// A year's holes, from QueryCache (five minutes): one database round
     /// trip per year, shared by every dashboard endpoint, even when a page's
@@ -52,8 +44,7 @@ public sealed class HoleRepository(
     {
         var (from, to) = CampaignWeek.YearRange(year);
 
-        await using var connection = new SqlConnection(_connectionString);
-        await connection.OpenAsync(ct);
+        await using var connection = await connections.OpenAsync(ct);
 
         var rows = await connection.QueryAsync<Hole>(new CommandDefinition(
             _sql,

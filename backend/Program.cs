@@ -1,3 +1,4 @@
+using Backend.Repositories;
 using Backend.Repositories.ExplorationMap;
 using Backend.Repositories.TechnoMap;
 using Backend.Repositories.Dashboard;
@@ -12,6 +13,8 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
+// Singleton: it only holds the connection string.
+builder.Services.AddSingleton<SqlConnectionFactory>();
 builder.Services.AddScoped<ExplorationMapRepository>();
 builder.Services.AddScoped<TechnoMapRepository>();
 
