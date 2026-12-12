@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { computeScaleBar } from '../utils/scaleBar';
+import { computeScaleBar } from '../../../shared/map/scaleBar';
 import type { MapBounds } from '../../../types/map';
 
 export interface MapScaleBarProps {

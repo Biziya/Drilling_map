@@ -1,11 +1,9 @@
-// Both pages currently share this behaviour; split this file when one page diverges.
+// src/shared/map/scaleBar.ts, used by both map pages.
 import { describe, expect, it } from "vitest";
-import { computeScaleBar as drillComputeScaleBar } from "../../src/pages/DrillMap/utils/scaleBar.js";
-import { computeScaleBar as technoComputeScaleBar } from "../../src/pages/TechnoMap/utils/scaleBar.js";
+import { computeScaleBar } from "../../src/shared/map/scaleBar.js";
 
 const PAGES = [
-  ["DrillMap", drillComputeScaleBar],
-  ["TechnoMap", technoComputeScaleBar],
+  ["Shared", computeScaleBar],
 ];
 
 // The real site bounds, so the assertions reflect production numbers.

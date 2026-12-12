@@ -1,5 +1,5 @@
-import type { MapBounds } from '../../../types/map';
-import { SCALE_BAR_TARGET_PX } from '../../../utils/mapWheel';
+import type { MapBounds } from '../../types/map';
+import { SCALE_BAR_TARGET_PX } from '../../utils/mapWheel';
 
 /** Shared with the zoom limit, which stops where a minScaleBarMeters bar fills it. */
 const TARGET_BAR_WIDTH = SCALE_BAR_TARGET_PX;

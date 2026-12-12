@@ -176,7 +176,7 @@ restarts its timer instead of stacking, and at most three show at once.
 ### Pan and cursor-centred zoom
 
 The canvas is transformed with `translate(translateX, translateY) scale(scale)`.
-`panAroundAnchor` in each page's `utils/geometry.ts` solves for the
+`panAroundAnchor` in `src/shared/map/geometry.ts` solves for the
 translation that keeps the map point under the cursor fixed, and it assumes
 exactly that order of transforms. Swapping translate and scale breaks zoom.
 

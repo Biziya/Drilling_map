@@ -1,8 +1,8 @@
 // The Exploration Map (src/pages/DrillMap) and Techno Map (src/pages/TechnoMap)
-// each own a full copy of the map code so they can diverge, and Weekly Geos
-// (src/pages/WeeklyGeos) owns the whole dashboard it was merged in from.
-// These checks keep any page from quietly depending on, or leaking into,
-// another.
+// share their common map code through src/shared/map, never by importing
+// from each other, and Weekly Geos (src/pages/WeeklyGeos) owns the whole
+// dashboard it was merged in from. These checks keep any page from quietly
+// depending on, or leaking into, another.
 //
 // The CSS scoping check matters most for Weekly Geos: it arrived with its own
 // `.sidebar`, `.sidebar__link`, `.sidebar__label` and `.sidebar__icon` rules,

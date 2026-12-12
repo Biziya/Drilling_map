@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MAP_CONFIG, MAP_ID } from '../config/drillMapConfig';
 import type { BaseMapId } from '../config/drillMapConfig';
-import { readStored, writeStored } from '../utils/storage';
+import { readStored, writeStored } from '../../../utils/storage';
 
 /** Own key, so the Techno Map's choice can never mix in. */
 export const BASE_MAP_STORAGE_KEY = `${MAP_ID}:base-map`;

@@ -19,8 +19,8 @@ import type { MapFilters } from './mapFilters';
 import { buildMarkerFeatures, screenTransform } from './markerLayer';
 import type { MarkerFeature } from './markerLayer';
 import { markerSizeFor, svgPointsFor } from './markerShapes';
-import { endpointCrossPath, formatDistance, measureDistance } from './measurement';
-import { computeScaleBar } from './scaleBar';
+import { endpointCrossPath, formatDistance, measureDistance } from '../../../shared/map/measurement';
+import { computeScaleBar } from '../../../shared/map/scaleBar';
 import type { MapTransform, Point, ProjectedDrillhole, Size, UtmCoordinates } from '../../../types/map';
 
 export type ExportFormat = 'png' | 'svg';

@@ -34,8 +34,8 @@ import { EXPLORATION_FIELDS, TABLE_COLUMNS_STORAGE_KEY, TABLE_EXPORT_PREFIX } fr
 import { buildFeatures, featureScreenPoint, featuresInRect, markerHalfSize, shownFeatures } from './utils/features';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from './utils/exportMap';
-import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from './utils/geometry';
-import { addMeasurementPoint } from './utils/measurement';
+import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
+import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
 import { readDrillholeText } from '../../utils/drillholeFields';
 import type { Point, StyleWithCssVariables, UtmCoordinates } from '../../types/map';

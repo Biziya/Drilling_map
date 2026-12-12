@@ -1,13 +1,11 @@
-// Both pages currently share this behaviour; split this file when one page diverges.
+// src/shared/map/geometry.ts, used by both map pages.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import * as drillGeometry from "../../src/pages/DrillMap/utils/geometry.js";
-import * as technoGeometry from "../../src/pages/TechnoMap/utils/geometry.js";
+import * as geometry from "../../src/shared/map/geometry.js";
 
 const SETTINGS = { minZoom: 1, maxZoom: 90, zoomStep: 0.4, deviationMinZoom: 10 };
 
 const PAGES = [
-  ["DrillMap", drillGeometry],
-  ["TechnoMap", technoGeometry],
+  ["Shared", geometry],
 ];
 
 describe.each(PAGES)("%s map geometry", (_page, {

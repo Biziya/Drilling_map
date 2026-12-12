@@ -2,14 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import MapScreenshot from '../../src/components/MapScreenshot/MapScreenshot';
 import { maxZoomForScaleBar, stepZoomDelta, wheelZoomDelta } from '../../src/utils/mapWheel';
-import * as drillGeometry from '../../src/pages/DrillMap/utils/geometry';
-import * as technoGeometry from '../../src/pages/TechnoMap/utils/geometry';
+import * as geometry from '../../src/shared/map/geometry';
 import * as drillExport from '../../src/pages/DrillMap/utils/exportMap';
 import * as technoExport from '../../src/pages/TechnoMap/utils/exportMap';
 import { MAP_SETTINGS as drillSettings, MAP_UTM_BOUNDS as drillBounds } from '../../src/pages/DrillMap/config/drillMapConfig';
 import { MAP_SETTINGS as technoSettings } from '../../src/pages/TechnoMap/config/technoMapConfig';
 import { ALL_VISIBLE } from '../../src/pages/TechnoMap/utils/mapFilters';
-import { computeScaleBar } from '../../src/pages/DrillMap/utils/scaleBar';
+import { computeScaleBar } from '../../src/shared/map/scaleBar';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -18,8 +17,8 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const LAYOUT = { src: '/base-map3.svg', bounds: drillBounds };
 
 describe.each([
-  ['DrillMap', drillGeometry, drillExport, drillSettings],
-  ['TechnoMap', technoGeometry, technoExport, technoSettings],
+  ['DrillMap', geometry, drillExport, drillSettings],
+  ['TechnoMap', geometry, technoExport, technoSettings],
 ])('%s zoom and capture', (page, geometry, exporter, settings) => {
   it('applies the same wheel factor at low, middle and high scales with a fixed cursor anchor', () => {
     const origin = { x: 5, y: 0 }, anchor = { x: 400, y: 300 }, mapSize = { width: 990, height: 700 };

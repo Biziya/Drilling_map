@@ -45,13 +45,13 @@ DrillMap/
 └─ utils/                     pure functions
    ├─ coordinateGrid.ts       white grid lines/labels for the view (screen + export)
    ├─ coordinates.ts          UTM → map %, deviation endpoints, pixel offsets
-   ├─ geometry.ts             fit, transform, cursor-centred zoom, viewport ↔ map
    ├─ markerKind.ts           this page's marker rules
-   ├─ measurement.ts          distance, formatting, click cycle
-   ├─ exportMap.ts            PNG/SVG export of a dragged area of the map
-   ├─ scaleBar.ts             a round 1/2/5 distance for the scale bar
-   └─ storage.ts              localStorage read/write that never throws
+   └─ exportMap.ts            PNG/SVG export of a dragged area of the map
 ```
+
+Shared with the Techno Map: `src/shared/map/` (`geometry.ts` fit, transform,
+cursor-centred zoom, viewport ↔ map; `measurement.ts`; `scaleBar.ts`) and
+`src/utils/storage.ts`.
 
 ## Configuration
 

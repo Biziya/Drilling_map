@@ -11,8 +11,7 @@ import * as drillConfig from "../../src/pages/DrillMap/config/drillMapConfig.js"
 import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.js";
 import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
-import * as drillGeometry from "../../src/pages/DrillMap/utils/geometry.js";
-import * as technoGeometry from "../../src/pages/TechnoMap/utils/geometry.js";
+import * as geometry from "../../src/shared/map/geometry.js";
 import { screenTransform } from "../../src/pages/TechnoMap/utils/markerLayer.js";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
 
@@ -39,8 +38,8 @@ const round = (value) => Math.round(value * 1e6) / 1e6;
 const roundPoint = ({ x, y }) => ({ x: round(x), y: round(y) });
 
 const MAPS = [
-  ["Exploration Map", drillConfig, drillCoordinates, drillGeometry, (hole) => hole],
-  ["Techno Map", technoConfig, technoCoordinates, technoGeometry, asBackendRecord],
+  ["Exploration Map", drillConfig, drillCoordinates, geometry, (hole) => hole],
+  ["Techno Map", technoConfig, technoCoordinates, geometry, asBackendRecord],
 ];
 
 /** Every number that decides where a hole is drawn, for one base map. */
@@ -93,8 +92,8 @@ describe.each(MAPS)("%s golden positions", (_name, config, coordinates, geometry
 describe("both maps", () => {
   it("place the same hole on the same pixel of the geological and white grid maps", () => {
     for (const id of ["geological", "white-grid"]) {
-      const drill = placements(drillConfig, drillCoordinates, drillGeometry, (hole) => hole, id);
-      const techno = placements(technoConfig, technoCoordinates, technoGeometry, asBackendRecord, id);
+      const drill = placements(drillConfig, drillCoordinates, geometry, (hole) => hole, id);
+      const techno = placements(technoConfig, technoCoordinates, geometry, asBackendRecord, id);
 
       expect(techno.bounds).toEqual(drill.bounds);
       expect(techno.ratios).toEqual(drill.ratios);
@@ -113,14 +112,14 @@ describe("both maps", () => {
 
   it("put a Techno Map canvas marker exactly where the DOM placement would", () => {
     const { imageSrc, bounds } = technoConfig.baseMapLayout("geological");
-    const rendered = technoGeometry.computeRenderedMapSize(IMAGE_SIZE[imageSrc], VIEWPORT);
-    const mapSize = technoGeometry.measuredMapSize(rendered);
-    const origin = technoGeometry.computeMapOrigin(VIEWPORT, rendered);
+    const rendered = geometry.computeRenderedMapSize(IMAGE_SIZE[imageSrc], VIEWPORT);
+    const mapSize = geometry.measuredMapSize(rendered);
+    const origin = geometry.computeMapOrigin(VIEWPORT, rendered);
     const ratio = technoCoordinates.utmToMapRatio(POINTS.wellfield, bounds);
 
     for (const view of Object.values(VIEWS)) {
       const t = screenTransform(view, origin, mapSize);
-      const dom = drillGeometry.mapRatioToViewport(ratio, view, origin, mapSize);
+      const dom = geometry.mapRatioToViewport(ratio, view, origin, mapSize);
 
       expect(t.x + ratio.x * t.width).toBeCloseTo(dom.x, 6);
       expect(t.y + ratio.y * t.height).toBeCloseTo(dom.y, 6);

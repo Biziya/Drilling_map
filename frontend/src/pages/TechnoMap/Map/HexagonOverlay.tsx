@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { utmToMapRatio } from '../utils/coordinates';
-import { mapRatioToViewport } from '../utils/geometry';
+import { mapRatioToViewport } from '../../../shared/map/geometry';
 import type { HexCell } from '../utils/hexagons';
 import type { MapBounds, MapTransform, Point, Size } from '../../../types/map';
 

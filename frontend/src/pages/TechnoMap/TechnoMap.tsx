@@ -35,7 +35,7 @@ import { useMapViewport } from './hooks/useMapViewport';
 import { drillholeExtent, mapRatioToUtm, utmToMapRatio } from './utils/coordinates';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from './utils/exportMap';
-import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from './utils/geometry';
+import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
 import { snapHexagons } from './utils/hexagons';
 import type { HexCell } from './utils/hexagons';
 import { selectShownFeatures } from './utils/mapFilters';
@@ -43,7 +43,7 @@ import { HIDDEN_COLUMNS_STORAGE_KEY, TABLE_COLUMNS } from './utils/selectionTabl
 import { TABLE_EXPORT_PREFIX } from './utils/tableExport';
 import { buildMarkerFeatures, createHitIndex, findMarkerAt, findMarkersInRect, screenTransform } from './utils/markerLayer';
 import type { MarkerFeature } from './utils/markerLayer';
-import { addMeasurementPoint } from './utils/measurement';
+import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
 import type { Point, StyleWithCssVariables, UtmCoordinates } from '../../types/map';
 import './TechnoMap.css';

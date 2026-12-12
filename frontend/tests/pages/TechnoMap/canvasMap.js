@@ -6,7 +6,7 @@ import { act, fireEvent } from "@testing-library/react";
 import { vi } from "vitest";
 import { MAP_ID } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { utmToMapRatio } from "../../../src/pages/TechnoMap/utils/coordinates.js";
-import { computeMapOrigin, computeRenderedMapSize, mapRatioToViewport } from "../../../src/pages/TechnoMap/utils/geometry.js";
+import { computeMapOrigin, computeRenderedMapSize, mapRatioToViewport } from "../../../src/shared/map/geometry.js";
 import { readMapView } from "../../../src/state/mapViewStore.js";
 
 export const VIEWPORT = { width: 1000, height: 700 };

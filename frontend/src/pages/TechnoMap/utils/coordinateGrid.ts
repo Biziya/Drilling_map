@@ -7,7 +7,7 @@
 
 import { MAP_UTM_BOUNDS } from '../config/technoMapConfig';
 import { mapRatioToUtm, utmToMapRatio } from './coordinates';
-import { mapRatioToViewport, viewportToMapRatio } from './geometry';
+import { mapRatioToViewport, viewportToMapRatio } from '../../../shared/map/geometry';
 import { formatNumber } from '../../../utils/formatNumber';
 import type { MapBounds, MapTransform, Point, Size } from '../../../types/map';
 

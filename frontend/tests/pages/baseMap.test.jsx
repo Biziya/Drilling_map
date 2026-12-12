@@ -16,8 +16,7 @@ import * as drillGrid from "../../src/pages/DrillMap/utils/coordinateGrid.js";
 import * as technoGrid from "../../src/pages/TechnoMap/utils/coordinateGrid.js";
 import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js";
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
-import * as drillGeometry from "../../src/pages/DrillMap/utils/geometry.js";
-import * as technoGeometry from "../../src/pages/TechnoMap/utils/geometry.js";
+import * as geometry from "../../src/shared/map/geometry.js";
 import * as drillExport from "../../src/pages/DrillMap/utils/exportMap.js";
 import * as technoExport from "../../src/pages/TechnoMap/utils/exportMap.js";
 import { BASE_MAP_STORAGE_KEY as DRILL_KEY, parseBaseMap as parseDrill } from "../../src/pages/DrillMap/hooks/useBaseMap.js";
@@ -34,7 +33,7 @@ const ORIGIN = { x: 5, y: 0 };
 const PAGES = [
   {
     name: "Exploration Map", Page: DrillMap, config: drillConfig, grid: drillGrid, coordinates: drillCoordinates,
-    geometry: drillGeometry, exporter: drillExport, key: DRILL_KEY, otherKey: TECHNO_KEY, parse: parseDrill, mapId: "exploration-map",
+    geometry: geometry, exporter: drillExport, key: DRILL_KEY, otherKey: TECHNO_KEY, parse: parseDrill, mapId: "exploration-map",
     // Redox is the default; Geological is the image sharing the white grid's layout.
     labels: ["Redox Map", "Geological Map", "White Grid Map"], defaultId: "redox",
     imageLabel: "Geological Map",
@@ -44,7 +43,7 @@ const PAGES = [
   },
   {
     name: "Techno Map", Page: TechnoMap, config: technoConfig, grid: technoGrid, coordinates: technoCoordinates,
-    geometry: technoGeometry, exporter: technoExport, key: TECHNO_KEY, otherKey: DRILL_KEY, parse: parseTechno, mapId: "techno-map",
+    geometry: geometry, exporter: technoExport, key: TECHNO_KEY, otherKey: DRILL_KEY, parse: parseTechno, mapId: "techno-map",
     // No Redox Map on the Techno Map; Geological is the default.
     labels: ["Geological Map", "White Grid Map"], defaultId: "geological",
     imageLabel: "Geological Map",
@@ -319,7 +318,7 @@ describe("Techno Map white grid in kilometres", () => {
     expect(eastings.length).toBeGreaterThan(2);
     eastings.forEach(({ text, x }) => {
       const metres = Number(text) * 1000;
-      const at = technoGeometry.mapRatioToViewport(technoCoordinates.utmToMapRatio({ x: metres, y: technoConfig.MAP_UTM_BOUNDS.maxY }), { scale: 1, translateX: 0, translateY: 0 }, ORIGIN, MAP_SIZE);
+      const at = geometry.mapRatioToViewport(technoCoordinates.utmToMapRatio({ x: metres, y: technoConfig.MAP_UTM_BOUNDS.maxY }), { scale: 1, translateX: 0, translateY: 0 }, ORIGIN, MAP_SIZE);
 
       expect(x).toBeCloseTo(at.x, 6);
       expect(verticals.some((line) => Math.abs(line - x) < 1e-6)).toBe(true);

@@ -11,7 +11,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import DrillMap from "../../../src/pages/DrillMap/DrillMap.jsx";
 import ToastContainer from "../../../src/components/Toast/ToastContainer.jsx";
 import { MAP_UTM_BOUNDS, baseMapLayout } from "../../../src/pages/DrillMap/config/drillMapConfig.js";
-import { formatDistance, measureDistance } from "../../../src/pages/DrillMap/utils/measurement.js";
+import { formatDistance, measureDistance } from "../../../src/shared/map/measurement.js";
 import { buildMapSvg, exportFileName } from "../../../src/pages/DrillMap/utils/exportMap.js";
 import { convertUtmToMapPosition } from "../../../src/pages/DrillMap/utils/coordinates.js";
 import { clearAllMapViews } from "../../../src/state/mapViewStore.js";
