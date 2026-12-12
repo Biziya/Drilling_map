@@ -30,8 +30,12 @@ export { echarts };
  * So the pointer position is tracked once, at the document, and whatever
  * chart it is actually over wins. Nothing depends on enter or leave
  * firing in the right order, which is what kept failing.
+ *
+ * The document listeners exist only while a chart is on screen: they are
+ * attached with the first chart and removed with the last, so the map
+ * pages never pay for them on every pointer move.
  */
-export const liveCharts = new Map<echarts.ECharts, HTMLElement>();
+const liveCharts = new Map<echarts.ECharts, HTMLElement>();
 
 /** Dismisses the tooltip AND the enlarged point, which hideTip leaves. */
 export function dismiss(instance: echarts.ECharts | undefined) {
@@ -46,34 +50,55 @@ function dismissAllExcept(keep?: echarts.ECharts) {
   }
 }
 
-if (typeof document !== 'undefined') {
-  // The chart the pointer was last over, so the common case — moving
-  // within one chart — costs a single rect check rather than one per
-  // chart on the page.
-  let over: echarts.ECharts | undefined;
-  let frame = 0;
+// The chart the pointer was last over, so the common case — moving
+// within one chart — costs a single rect check rather than one per
+// chart on the page.
+let over: echarts.ECharts | undefined;
+let frame = 0;
 
-  const contains = (node: HTMLElement, x: number, y: number) => {
-    const r = node.getBoundingClientRect();
-    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-  };
+const contains = (node: HTMLElement, x: number, y: number) => {
+  const r = node.getBoundingClientRect();
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+};
 
-  document.addEventListener('pointermove', (e) => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const previous = over ? liveCharts.get(over) : undefined;
-      if (previous && contains(previous, e.clientX, e.clientY)) return;
+function onPointerMove(e: PointerEvent) {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const previous = over ? liveCharts.get(over) : undefined;
+    if (previous && contains(previous, e.clientX, e.clientY)) return;
 
-      over = undefined;
-      for (const [instance, node] of liveCharts) {
-        if (contains(node, e.clientX, e.clientY)) { over = instance; break; }
-      }
-      dismissAllExcept(over);
-    });
-  }, { passive: true });
+    over = undefined;
+    for (const [instance, node] of liveCharts) {
+      if (contains(node, e.clientX, e.clientY)) { over = instance; break; }
+    }
+    dismissAllExcept(over);
+  });
+}
 
-  // Leaving the document entirely fires no chart event at all.
-  const clear = () => { over = undefined; dismissAllExcept(); };
-  document.addEventListener('pointerleave', clear);
-  window.addEventListener('blur', clear);
+// Leaving the document entirely fires no chart event at all.
+function clear() {
+  over = undefined;
+  dismissAllExcept();
+}
+
+/** Tracks a chart for the single-tooltip rule; the first one starts the document listeners. */
+export function registerChart(instance: echarts.ECharts, node: HTMLElement) {
+  if (liveCharts.size === 0) {
+    document.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerleave', clear);
+    window.addEventListener('blur', clear);
+  }
+  liveCharts.set(instance, node);
+}
+
+/** Stops tracking a chart; the last one removes the document listeners. */
+export function unregisterChart(instance: echarts.ECharts) {
+  liveCharts.delete(instance);
+  if (over === instance) over = undefined;
+  if (liveCharts.size > 0) return;
+
+  cancelAnimationFrame(frame);
+  document.removeEventListener('pointermove', onPointerMove);
+  document.removeEventListener('pointerleave', clear);
+  window.removeEventListener('blur', clear);
 }

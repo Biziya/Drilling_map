@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { EChartsOption } from 'echarts/types/dist/shared';
-import { dismiss, echarts, liveCharts } from './echarts';
+import { dismiss, echarts, registerChart, unregisterChart } from './echarts';
 
 function useChart(
   option: EChartsOption,
@@ -35,7 +35,7 @@ function useChart(
     });
     ro.observe(host.current);
 
-    liveCharts.set(chart.current, host.current);
+    registerChart(chart.current, host.current);
 
     // Kept as a cheap fast path; the document-level tracker above is
     // what actually guarantees a single tooltip.
@@ -55,7 +55,7 @@ function useChart(
     return () => {
       cancelAnimationFrame(frame);
       ro.disconnect();
-      liveCharts.delete(instance);
+      unregisterChart(instance);
       instance.dispose();
     };
   }, []);

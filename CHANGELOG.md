@@ -4,6 +4,15 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.6.0 - 2026-12-12
+
+- Drilling Details and Drilling by Rig: when the server cannot be reached,
+  the message now says "Unable to connect to the dashboard API." instead of
+  "Failed to fetch", and a request that gets no answer stops after 60 seconds
+  instead of loading forever.
+- The maps no longer run the dashboard's tooltip tracking on every pointer
+  move after a dashboard has been opened.
+
 ## 1.1.5.4 - 2026-12-12
 
 - No visible change. The dashboard charts are now one file each, and the
