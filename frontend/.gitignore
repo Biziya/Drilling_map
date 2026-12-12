@@ -27,6 +27,8 @@ dist-ssr
 WebExample.png
 .env
 
-# Build output and published packages
-# publish/
+# Build output and published packages. Build with
+# `npm run build -- --outDir publish` and copy the folder to IIS; it is
+# never committed.
+publish/
 publish.zip
