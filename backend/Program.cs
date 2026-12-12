@@ -29,6 +29,8 @@ builder.Services
     .ValidateOnStart();
 
 builder.Services.AddMemoryCache();
+// Singleton: it holds the per-map load locks that every request shares.
+builder.Services.AddSingleton<MapDataCache>();
 builder.Services.AddScoped<HoleRepository>();
 builder.Services.AddScoped<DrillingService>();
 

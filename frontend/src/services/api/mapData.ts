@@ -3,8 +3,16 @@ import { APP_CONFIG } from '../../config/app';
 import { isDrillholeApiRecord } from '../../types/drillhole';
 import type { DrillholeApiRecord } from '../../types/drillhole';
 
-/** Fetches one map's dataset, honouring an abort signal. */
-export type FetchDrillholeRecords = (signal?: AbortSignal) => Promise<DrillholeApiRecord[]>;
+export interface FetchOptions {
+  /**
+   * Skip the backend's few-minute cache and reload from the database. Only
+   * the Refresh button asks for this; page loads take the cached copy.
+   */
+  refresh?: boolean;
+}
+
+/** Fetches one map's dataset. */
+export type FetchDrillholeRecords = (options?: FetchOptions) => Promise<DrillholeApiRecord[]>;
 
 /**
  * Builds the fetcher for one map endpoint.
@@ -15,9 +23,8 @@ export type FetchDrillholeRecords = (signal?: AbortSignal) => Promise<DrillholeA
  * cost the user every other drillhole.
  */
 function createMapFetcher(path: string, subject: string, loadError: string): FetchDrillholeRecords {
-  return async (signal) => {
-    const response = await requestJson(apiUrl(path), {
-      signal,
+  return async ({ refresh = false } = {}) => {
+    const response = await requestJson(apiUrl(refresh ? `${path}?refresh=true` : path), {
       connectionErrorMessage: `Unable to connect to the ${subject} API.`,
       timeoutMs: APP_CONFIG.connection.requestTimeoutMs,
     });

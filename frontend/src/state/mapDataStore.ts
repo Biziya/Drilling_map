@@ -87,7 +87,8 @@ async function requestMapData(mapId: MapId, fetchRecords: FetchDrillholeRecords,
   update(mapId, { isFetching: true });
 
   try {
-    const records = await fetchRecords();
+    // A manual refresh must reach the database, not the backend's cache.
+    const records = await fetchRecords({ refresh: manual });
     if (!isCurrent()) return;
 
     update(mapId, { records, source: 'api', isFetching: false, failure: null });

@@ -4,6 +4,13 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.4.0 - 2026-12-12
+
+- Exploration Map and Techno Map load much faster after the first visit: the
+  server keeps the drillholes for 5 minutes instead of querying the database
+  every time. The Refresh button still fetches the latest data straight from
+  the database.
+
 ## 1.1.3.2 - 2026-12-12
 
 - No visible change. The Techno Map's automated checks for hovering,
