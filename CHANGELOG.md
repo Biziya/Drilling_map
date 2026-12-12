@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.5.2 - 2026-12-12
+
+- Drilling Details and Drilling by Rig: when a dashboard opens with nothing
+  cached on the server, its charts now share one database query instead of
+  each starting its own. The figures are unchanged.
+
 ## 1.1.5.1 - 2026-12-12
 
 - No visible change. The PNG/SVG map export now shares one frame (base map,

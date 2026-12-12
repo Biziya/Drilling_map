@@ -11,9 +11,9 @@ namespace Backend.Tests;
 /// <summary>
 /// Builds a DrillingService over fixed holes, with no database.
 ///
-/// HoleRepository caches each year under "holes:{year}". Filling that
-/// cache entry first means GetOrCreateAsync returns the fixture and never
-/// opens a SQL connection, so the service runs unchanged.
+/// HoleRepository caches each year under "holes:{year}" in QueryCache.
+/// Filling that cache entry first means the repository returns the fixture
+/// and never opens a SQL connection, so the service runs unchanged.
 /// </summary>
 internal static class Fixtures
 {
@@ -49,7 +49,7 @@ internal static class Fixtures
             configuration,
             Options.Create(Campaigns),
             Options.Create(new SourceTableOptions()),
-            cache,
+            new QueryCache(cache),
             NullLogger<HoleRepository>.Instance);
 
         return new DrillingService(repository, Options.Create(Campaigns));

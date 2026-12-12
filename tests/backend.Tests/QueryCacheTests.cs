@@ -3,9 +3,9 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace Backend.Tests;
 
-public class MapDataCacheTests
+public class QueryCacheTests
 {
-    private static MapDataCache NewCache() => new(new MemoryCache(new MemoryCacheOptions()));
+    private static QueryCache NewCache() => new(new MemoryCache(new MemoryCacheOptions()));
 
     [Fact]
     public async Task Serves_the_cached_copy_until_it_expires()
