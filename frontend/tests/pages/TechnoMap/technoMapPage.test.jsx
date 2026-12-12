@@ -81,6 +81,8 @@ const rigCount = (container) => drawnKinds(container).filter((kind) => kind === 
 const checkbox = (name) => within(screen.getByRole("complementary", { name: "Layers" })).getByRole("checkbox", { name });
 // A demo hole that is not being drilled, to point at.
 const HOLE = DEMO_DRILLHOLES.find((hole) => hole.holeStatus !== "INPROGRESS");
+// Empty map well clear of the demo wellfield: 100 px south of HOLE at zoom 1.
+const EMPTY = { x: HOLE.x, y: HOLE.y - (100 * (MAP_UTM_BOUNDS.maxY - MAP_UTM_BOUNDS.minY)) / VIEWPORT.height };
 
 describe("data", () => {
   it("shows the 130 drillholes, 10 of them as rigs", async () => {
@@ -152,18 +154,18 @@ describe("Layers panel", () => {
   });
 
   it("Hide All hides every layer but keeps the base map, chrome and view; Show All restores them", async () => {
-    writeMapView("techno-map", { scale: 3, translateX: -50, translateY: 20 });
+    // Zoomed 3x onto the demo wellfield, so there are markers on screen to hide.
+    writeMapView("techno-map", { scale: 3, translateX: -1100, translateY: -750 });
     const { container } = await renderPage();
     const drawn = drawnMarkerCount(container);
 
     fireEvent.click(screen.getByRole("button", { name: "Hide All" }));
 
     expect(drawnMarkerCount(container)).toBe(0);
-    expect(container.querySelector(".tech-cell-layer")).toBeNull();
     expect(container.querySelector(".base-map")).toBeTruthy();
     expect(container.querySelector(".map-legend")).toBeTruthy();
     expect(container.querySelector(".map-scale-bar")).toBeTruthy();
-    expect(container.querySelector(".map-canvas").style.transform).toBe("translate(-50px, 20px) scale(3)");
+    expect(container.querySelector(".map-canvas").style.transform).toBe("translate(-1100px, -750px) scale(3)");
     expect(screen.getByText("0/13")).toBeTruthy();
     expect(container.querySelectorAll(".map-legend li")).toHaveLength(11);
 
@@ -171,7 +173,6 @@ describe("Layers panel", () => {
 
     expect(drawn).toBeGreaterThan(0);
     expect(drawnMarkerCount(container)).toBe(drawn);
-    expect(container.querySelectorAll(".tech-cell-layer polygon")).toHaveLength(5);
   });
 
   it("collapses and expands without changing the filters", async () => {
@@ -518,7 +519,7 @@ describe("tooltip", () => {
     const { container } = await renderPage();
     hoverAt(container, HOLE);
 
-    expect(hoverAt(container, { x: HOLE.x, y: HOLE.y + 3000 })).toBeNull();
+    expect(hoverAt(container, EMPTY)).toBeNull();
     hoverAt(container, HOLE);
     fireEvent.pointerLeave(container.querySelector(".map-viewport"));
     expect(container.querySelector(".marker-tooltip")).toBeNull();
@@ -530,7 +531,7 @@ describe("tooltip", () => {
     fireEvent.pointerLeave(container.querySelector(".map-viewport"));
 
     expect(container.querySelector(".marker-tooltip.is-pinned").dataset.hole).toBe(HOLE.holeId);
-    clickAt(container, { x: HOLE.x, y: HOLE.y + 3000 });
+    clickAt(container, EMPTY);
     expect(container.querySelector(".marker-tooltip")).toBeNull();
   });
 

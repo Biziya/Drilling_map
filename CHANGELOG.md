@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.3.2 - 2026-12-12
+
+- No visible change. The Techno Map's automated checks for hovering,
+  clicking and hiding markers were fixed to match the real base map size, so
+  they protect the upcoming map clean-up.
+
 ## 1.1.3.1 - 2026-12-09
 
 - The sidebar has new icons for Exploration Map, Techno Map, Drilling Details
