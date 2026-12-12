@@ -1,5 +1,6 @@
 import { MAP_CONFIG, MAP_UTM_BOUNDS } from '../config/technoMapConfig';
 import { readDrillholeValue } from '../../../utils/drillholeFields';
+import { toFiniteNumber } from '../../../shared/map/projection';
 import type { DrillholeApiRecord } from '../../../types/drillhole';
 import type {
   MapBounds,
@@ -10,20 +11,13 @@ import type {
   UtmProjectable,
 } from '../../../types/map';
 
-/**
- * Converts an API value to a number, or rejects it. Null, undefined and ''
- * all coerce to 0, which would plot a hole at a real but wrong position.
- */
-function toFiniteNumber(value: unknown): number | null {
-  if (value === null || value === undefined || value === '') return null;
-
-  const number = Number(value);
-
-  return Number.isFinite(number) ? number : null;
-}
-
 function hasValidBounds({ minX, maxX, minY, maxY }: MapBounds): boolean {
   return [minX, maxX, minY, maxY].every(Number.isFinite) && maxX > minX && maxY > minY;
+}
+
+/** Projects every record onto a base map covering `bounds`, dropping the ones that cannot be placed. */
+export function projectRecords(records: readonly DrillholeApiRecord[], bounds?: MapBounds): ProjectedDrillhole[] {
+  return records.map((record) => convertUtmToMapPosition(record, bounds)).filter((drillhole) => drillhole !== null);
 }
 
 /**

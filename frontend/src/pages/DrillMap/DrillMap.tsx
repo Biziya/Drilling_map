@@ -27,8 +27,10 @@ import type { BaseMapId } from './config/drillMapConfig';
 import { HELP_SECTIONS } from './config/helpContent';
 import { useBaseMap } from './hooks/useBaseMap';
 import { useMapFilters } from './hooks/useMapFilters';
-import { projectRecords, useMapData } from './hooks/useMapData';
-import { useMapViewport } from './hooks/useMapViewport';
+import { projectRecords } from './utils/coordinates';
+import { useMapData } from '../../shared/map/hooks/useMapData';
+import { fetchDrillholeMap } from '../../services/api/mapData';
+import { useMapViewport } from '../../shared/map/hooks/useMapViewport';
 import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { EXPLORATION_FIELDS, TABLE_COLUMNS_STORAGE_KEY, TABLE_EXPORT_PREFIX } from './utils/explorationFields';
 import { buildFeatures, featureScreenPoint, featuresInRect, markerHalfSize, shownFeatures } from './utils/features';
@@ -64,7 +66,7 @@ const PAGE_STYLE: StyleWithCssVariables = { '--measure-color': MAP_CONFIG.measur
 
 /** Exploration Map: SEDIMENT/DEVELOP holes from /api/exploration-map. */
 function DrillMap() {
-  const { status, records, isFetching, failure, refresh } = useMapData();
+  const { status, records, isFetching, failure, refresh } = useMapData(MAP_ID, fetchDrillholeMap);
   const { baseMap, setBaseMap } = useBaseMap();
   const layout = baseMapLayout(baseMap);
   const { bounds } = layout;
@@ -115,11 +117,14 @@ function DrillMap() {
         setMeasurement((points) => addMeasurementPoint(points, point));
       }
       : undefined,
-    // A click on empty map unpins the tooltip.
-    onBackgroundTap: () => {
-      setPinnedKey(null);
-      setPinnedSiteId(null);
-    },
+    // A click on empty map unpins the tooltip. Markers and site icons handle
+    // their own clicks, and while measuring a click places a point instead.
+    onMapTap: isMeasuring
+      ? undefined
+      : () => {
+        setPinnedKey(null);
+        setPinnedSiteId(null);
+      },
   });
 
   const mapWidth = toPixels(renderedMapSize.width);

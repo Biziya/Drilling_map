@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { useMapViewport as useDrillViewport } from '../../src/pages/DrillMap/hooks/useMapViewport';
-import { useMapViewport as useTechnoViewport } from '../../src/pages/TechnoMap/hooks/useMapViewport';
+import { useMapViewport } from '../../src/shared/map/hooks/useMapViewport';
 import { MAP_SETTINGS as drillSettings } from '../../src/pages/DrillMap/config/drillMapConfig';
 import { MAP_SETTINGS as technoSettings } from '../../src/pages/TechnoMap/config/technoMapConfig';
 import { clearAllMapViews, writeMapView } from '../../src/state/mapViewStore';
@@ -51,8 +50,8 @@ const BOUNDS = { minX: 0, maxX: 10000, minY: 0, maxY: 7000 };
 const LIMIT = 200;
 
 describe.each([
-  ['DrillMap', useDrillViewport, drillSettings, 'exploration-map'],
-  ['TechnoMap', useTechnoViewport, technoSettings, 'techno-map'],
+  ['DrillMap', useMapViewport, drillSettings, 'exploration-map'],
+  ['TechnoMap', useMapViewport, technoSettings, 'techno-map'],
 ])('%s native wheel zoom', (_page, useViewport, settings, viewKey) => {
   const wheelFactor = 1 + settings.wheelZoomStep;
   const buttonFactor = 1 + settings.zoomStep;

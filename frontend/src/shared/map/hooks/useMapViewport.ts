@@ -1,6 +1,7 @@
-// Viewport behaviour for a map: sizing, drag-to-pan, wheel/button/double-click
-// zoom about a point, clicks on the map, fitting a box into view, and
-// persisting the view across page switches and browser refreshes.
+// Viewport behaviour for both maps: sizing, drag-to-pan, wheel/button/
+// double-click zoom about a point, clicks on the map, optionally fitting a box
+// into view, and keeping the view across page switches (and, with `persist`,
+// across browser refreshes).
 
 import { maxZoomForScaleBar, stepZoomDelta, wheelZoomDelta } from '../../../utils/mapWheel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -17,7 +18,7 @@ import {
   measuredMapSize,
   viewportToMapRatio,
   zoomView,
-} from '../../../shared/map/geometry';
+} from '../geometry';
 import { readStored, writeStored } from '../../../utils/storage';
 import { readMapView, writeMapView } from '../../../state/mapViewStore';
 import type { MapBounds, MapId, MapTransform, MapZoomSettings, Point, Size } from '../../../types/map';
@@ -67,9 +68,10 @@ function isStoredView(value: unknown): value is MapTransform {
 }
 
 /** The view left earlier this session, else the one stored before the last browser refresh. */
-function restoreView(key: MapId, fallback: MapTransform, settings: MapZoomSettings): MapTransform {
+function restoreView(key: MapId, fallback: MapTransform, settings: MapZoomSettings, persist: boolean): MapTransform {
   const inSession = readMapView(key, null);
   if (inSession) return inSession;
+  if (!persist) return fallback;
 
   const stored = readStored(`${key}:view`);
   if (!isStoredView(stored)) return fallback;
@@ -82,7 +84,8 @@ export interface TapModifiers {
 }
 
 export interface MapViewportOptions {
-  settings: MapZoomSettings & { fitPadding: number };
+  /** Zoom limits and steps; `fitPadding` (px) is only read when there is a `fitBox`. */
+  settings: MapZoomSettings & { fitPadding?: number };
   /** Key the view is persisted under, unique per map. */
   viewKey: MapId;
   /** Elements a drag must not start on (markers, controls), as a CSS selector. */
@@ -93,6 +96,11 @@ export interface MapViewportOptions {
   bounds: MapBounds;
   /** Box (map ratios) Reset fits into view; without one, Reset restores the initial view. */
   fitBox?: MapBounds | null;
+  /**
+   * Also keep the view across browser refreshes (localStorage), not only
+   * across page switches. The Techno Map does; the Exploration Map does not.
+   */
+  persist?: boolean;
   /**
    * Called with the map position (0-1 ratios) of a click that did not drag.
    * While set, double-click does not zoom, so two quick clicks stay two clicks.
@@ -113,6 +121,7 @@ export function useMapViewport({
   overlaySelector,
   bounds,
   fitBox = null,
+  persist = false,
   onMapClick,
   onMapTap,
 }: MapViewportOptions) {
@@ -127,7 +136,7 @@ export function useMapViewport({
 
   // Pointer and wheel events fire faster than React can usefully render, so
   // the live view sits in a ref and is committed to state once per frame.
-  const [restoredView] = useState(() => restoreView(viewKey, initialView, settings));
+  const [restoredView] = useState(() => restoreView(viewKey, initialView, settings, persist));
   const viewRef = useRef<MapTransform>(restoredView);
   const frameRef = useRef<number | null>(null);
   const [view, setView] = useState(restoredView);
@@ -147,15 +156,16 @@ export function useMapViewport({
   // is flushed on unmount.
   useEffect(() => {
     writeMapView(viewKey, view);
+    if (!persist) return undefined;
     const timer = window.setTimeout(() => writeStored(`${viewKey}:view`, view), STORE_DELAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [view, viewKey]);
+  }, [view, viewKey, persist]);
   useEffect(() => () => {
     if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
     writeMapView(viewKey, viewRef.current);
-    writeStored(`${viewKey}:view`, viewRef.current);
-  }, [viewKey]);
+    if (persist) writeStored(`${viewKey}:view`, viewRef.current);
+  }, [viewKey, persist]);
 
   const renderedMapSize = useMemo(() => computeRenderedMapSize(imageSize, viewportSize), [imageSize, viewportSize]);
   const mapOrigin = useMemo(() => computeMapOrigin(viewportSize, renderedMapSize), [viewportSize, renderedMapSize]);
@@ -290,7 +300,7 @@ export function useMapViewport({
       reset: () => {
         const mapSize = measuredMapSize(renderedMapSize);
         updateView(() => (fitBox && mapSize
-          ? fitView(fitBox, viewportSize, mapSize, limits, settings.fitPadding)
+          ? fitView(fitBox, viewportSize, mapSize, limits, settings.fitPadding ?? 0)
           : initialView));
       },
     },

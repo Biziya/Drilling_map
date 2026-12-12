@@ -28,11 +28,12 @@ import { MAP_CONFIG, MAP_ID, MAP_SETTINGS, SITE_FEATURE_LAYERS, baseMapLayout } 
 import type { BaseMapId } from './config/technoMapConfig';
 import { HELP_SECTIONS } from './config/helpContent';
 import { useBaseMap } from './hooks/useBaseMap';
-import { useMapData } from './hooks/useMapData';
+import { useMapData } from '../../shared/map/hooks/useMapData';
+import { fetchTechnoMap } from '../../services/api/mapData';
 import { useHexagonUpload } from './hooks/useHexagonUpload';
 import { useMapFilters } from './hooks/useMapFilters';
-import { useMapViewport } from './hooks/useMapViewport';
-import { drillholeExtent } from './utils/coordinates';
+import { useMapViewport } from '../../shared/map/hooks/useMapViewport';
+import { drillholeExtent, projectRecords } from './utils/coordinates';
 import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from './utils/exportMap';
@@ -84,7 +85,8 @@ function TechnoMap() {
   // The background's image and the UTM rectangle it covers: holes, grid, scale bar and measurement are all placed against these.
   const layout = baseMapLayout(baseMap);
   const { bounds } = layout;
-  const { status, drillholes, isFetching, failure, refresh } = useMapData(bounds);
+  const { status, records, isFetching, failure, refresh } = useMapData(MAP_ID, fetchTechnoMap);
+  const drillholes = useMemo(() => projectRecords(records, bounds), [records, bounds]);
   const { filters, setFilter, setAll } = useMapFilters();
   // A new upload turns the Hexagons layer on, so the user sees what they loaded.
   const showHexagons = useCallback(() => setFilter('hexagon', true), [setFilter]);
@@ -148,6 +150,8 @@ function TechnoMap() {
     dragIgnoreSelector: isPointerBusy ? OVERLAY_SELECTOR : DRAG_IGNORE_SELECTOR,
     overlaySelector: OVERLAY_SELECTOR,
     fitBox,
+    // The view survives a browser refresh (techno-map:view in localStorage).
+    persist: true,
     // While measuring, a press on a marker or a site icon is a press on the
     // map: it opens no popup, and the point snaps to the feature under it.
     onMapClick: isMeasuring
