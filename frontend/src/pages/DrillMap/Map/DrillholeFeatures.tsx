@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import DrillholeMarker from './DrillholeMarker';
 import { MAP_CONFIG } from '../config/drillMapConfig';
-import { attachDeviationOffsets } from '../utils/coordinates';
+import { attachDeviationOffsets } from '../../../shared/map/projection';
 import type { ExplorationFeature } from '../utils/features';
 
 const NO_KEYS: ReadonlySet<string> = new Set();

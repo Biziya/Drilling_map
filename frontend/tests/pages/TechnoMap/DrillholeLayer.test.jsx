@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import DrillholeLayer from "../../../src/pages/TechnoMap/Map/DrillholeLayer.jsx";
 import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { convertUtmToMapPosition } from "../../../src/pages/TechnoMap/utils/coordinates.js";
+import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { ALL_VISIBLE, selectShownFeatures } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
 import { buildMarkerFeatures } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
 import { markerSizeFor } from "../../../src/pages/TechnoMap/utils/markerShapes.js";
@@ -17,7 +17,7 @@ const VIEWPORT = { width: 1000, height: 700 };
 const FIT = { x: 0, y: 0, width: 1000, height: 700 };
 
 const featuresOf = (records) => selectShownFeatures(
-  buildMarkerFeatures(records.map((record) => convertUtmToMapPosition(asBackendRecord(record)))),
+  buildMarkerFeatures(records.map((record) => convertUtmToMapPosition(asBackendRecord(record), MAP_UTM_BOUNDS)), MAP_UTM_BOUNDS),
   ALL_VISIBLE,
 );
 

@@ -35,7 +35,7 @@ DrillMap/
 │  ├─ drillMapConfig.ts       the YAML typed as DrillMapConfig; MAP_ID, getGtRange, baseMapLayout
 │  └─ helpContent.tsx         what the ? help dialog lists: shortcuts and buttons
 └─ utils/                     pure functions
-   ├─ coordinates.ts          UTM → map %, deviation endpoints, pixel offsets
+   ├─ coordinates.ts          this map's deviation endpoint (azimuth + final deviation)
    ├─ markerKind.ts           this page's marker rules
    └─ exportMap.ts            PNG/SVG export of a dragged area of the map
 ```
@@ -44,7 +44,7 @@ Shared with the Techno Map in `src/shared/map/`, each taking its page's
 settings and base map bounds as arguments (never reading a page's config):
 
 - `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
-  `projection.ts` (UTM ↔ map ratio), `measurement.ts`, `scaleBar.ts`,
+  `projection.ts` (UTM → map position, records, extent, deviation pairing and pixel offsets), `measurement.ts`, `scaleBar.ts`,
   `coordinateGrid.ts` (white grid lines; labels in this page's `labelStyle`),
   `baseMapLayout.ts` (`createBaseMapLayouts`), `icons.tsx` (Refresh, Layers)
 - `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,
