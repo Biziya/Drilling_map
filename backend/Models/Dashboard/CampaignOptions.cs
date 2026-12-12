@@ -8,8 +8,9 @@ namespace Backend.Models.Dashboard;
 /// platform database is read-only to this application.
 ///
 /// If it outgrows config — several projects, revised mid-season targets,
-/// an audit trail — move it to a table in a database you own. Only
-/// DrillingService.TargetFor reads it.
+/// an audit trail — move it to a table in a database you own.
+/// DrillingService reads the targets and rules; HoleRepository reads the
+/// status and project filters.
 /// </summary>
 public sealed class CampaignOptions
 {
@@ -54,9 +55,10 @@ public sealed class CampaignOptions
 
     /// <summary>
     /// Which categories get a donut, in display order, and what each one
-    /// measures. The report showed four; the rules produce six, and the
-    /// remaining two (Ra-Grade and Other) stay in the data so the metres
-    /// and hole counts still reconcile — they simply have no donut.
+    /// measures. The report showed four; Other is configured as a fifth so
+    /// the donuts add up to the Holes drilled card. The rules produce six
+    /// categories: Ra-Grade has no donut but stays in the data, so the
+    /// metres and hole counts still reconcile.
     /// </summary>
     public List<DonutSpec> Donuts { get; init; } = [];
 }

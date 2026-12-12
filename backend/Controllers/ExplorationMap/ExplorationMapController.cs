@@ -10,7 +10,7 @@ namespace Backend.Controllers.ExplorationMap;
 [Tags("ExplorationMap")]
 public sealed class ExplorationMapController(
     ExplorationMapRepository repository,
-    MapDataCache cache) : ControllerBase
+    QueryCache cache) : ControllerBase
 {
     /// <param name="refresh">True skips the cached copy and reloads from the database.</param>
     /// <param name="cancellationToken">Cancels the request.</param>

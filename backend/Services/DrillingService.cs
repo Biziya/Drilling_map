@@ -32,7 +32,7 @@ public sealed class DrillingService(
     /// gap in the mapping is visible on the dashboard instead of showing
     /// up as missing metres.
     /// </summary>
-    public const string Unclassified = "Unclassified";
+    private const string Unclassified = "Unclassified";
 
     /// <summary>
     /// Assigns a hole to a purpose category, mirroring the model's
@@ -267,8 +267,9 @@ public sealed class DrillingService(
     }
 
     /// <summary>
-    /// The flat reference lines. Computed across the whole campaign
-    /// window and ignoring the week axis — that is what makes them flat.
+    /// The flat reference lines: one value each, over the campaign window,
+    /// narrowed to the weeks selected on the bar chart when there is a
+    /// selection (fromWeek/toWeek). One value per line is what makes them flat.
     ///
     /// PctCored is a RATIO OF SUMS over the campaign, not the mean of the
     /// weekly ratios. The two differ whenever weekly volumes vary, and
@@ -301,9 +302,9 @@ public sealed class DrillingService(
     }
 
     /// <summary>
-    /// The four donuts and their hole counts. Campaign-to-date totals:
-    /// these deliberately do not respond to the week axis, matching the
-    /// original Drilling Type Value Campaign measure.
+    /// The donuts and their hole counts: campaign-to-date totals per
+    /// category (Drilling Type Value Campaign), narrowed to the weeks
+    /// selected on the bar chart when there is a selection (fromWeek/toWeek).
     ///
     /// Every category is returned and the client binds each donut to the
     /// right one. In the original report the Techno donut was filtered to

@@ -1,6 +1,5 @@
 using Dapper;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 using Backend.Models.Dashboard;
 using Backend.Services;
@@ -21,7 +20,7 @@ public sealed class HoleRepository(
     IConfiguration configuration,
     IOptions<CampaignOptions> options,
     IOptions<SourceTableOptions> source,
-    IMemoryCache cache,
+    QueryCache cache,
     ILogger<HoleRepository> logger)
 {
     private readonly CampaignOptions _options = options.Value;
@@ -42,58 +41,52 @@ public sealed class HoleRepository(
             "username and password.");
 
     /// <summary>
-    /// The source refreshes at most daily, so five minutes is already far
-    /// fresher than the data. One database round trip per year per
-    /// window, shared by every endpoint.
+    /// A year's holes, from QueryCache (five minutes): one database round
+    /// trip per year, shared by every dashboard endpoint, even when a page's
+    /// five or six requests arrive together on a cold cache.
     /// </summary>
-    private static readonly TimeSpan CacheFor = TimeSpan.FromMinutes(5);
+    public Task<IReadOnlyList<Hole>> GetYearAsync(int year, CancellationToken ct)
+        => cache.GetAsync($"holes:{year}", refresh: false, token => LoadYearAsync(year, token), ct);
 
-    public async Task<IReadOnlyList<Hole>> GetYearAsync(int year, CancellationToken ct)
+    private async Task<IReadOnlyList<Hole>> LoadYearAsync(int year, CancellationToken ct)
     {
-        var cached = await cache.GetOrCreateAsync($"holes:{year}", async entry =>
-        {
-            entry.AbsoluteExpirationRelativeToNow = CacheFor;
+        var (from, to) = CampaignWeek.YearRange(year);
 
-            var (from, to) = CampaignWeek.YearRange(year);
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(ct);
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync(ct);
+        var rows = await connection.QueryAsync<Hole>(new CommandDefinition(
+            _sql,
+            new
+            {
+                from = from.ToDateTime(TimeOnly.MinValue),
+                to = to.ToDateTime(TimeOnly.MinValue),
+                statuses = _options.IncludeStatuses.Count == 0
+                    ? null
+                    : string.Join(',', _options.IncludeStatuses),
+                projects = _options.IncludeProjects.Count == 0
+                    ? null
+                    : string.Join(',', _options.IncludeProjects),
+            },
+            cancellationToken: ct));
 
-            var rows = await connection.QueryAsync<Hole>(new CommandDefinition(
-                _sql,
-                new
-                {
-                    from = from.ToDateTime(TimeOnly.MinValue),
-                    to = to.ToDateTime(TimeOnly.MinValue),
-                    statuses = _options.IncludeStatuses.Count == 0
-                        ? null
-                        : string.Join(',', _options.IncludeStatuses),
-                    projects = _options.IncludeProjects.Count == 0
-                        ? null
-                        : string.Join(',', _options.IncludeProjects),
-                },
-                cancellationToken: ct));
+        var list = rows.ToList();
 
-            var list = rows.ToList();
+        // When the API and a hand-run query disagree about row counts,
+        // the cause is usually the database or a configured filter.
+        logger.LogInformation(
+            "Loaded {Count} holes for {Year} from [{Database}] on {Server}. "
+            + "Status filter: {StatusFilter}. Project filter: {ProjectFilter}.",
+            list.Count,
+            year,
+            connection.Database,
+            connection.DataSource,
+            _options.IncludeStatuses.Count == 0
+                ? "(none)" : string.Join('/', _options.IncludeStatuses),
+            _options.IncludeProjects.Count == 0
+                ? "(none)" : string.Join('/', _options.IncludeProjects));
 
-            // When the API and a hand-run query disagree about row counts,
-            // the cause is usually the database or a configured filter.
-            logger.LogInformation(
-                "Loaded {Count} holes for {Year} from [{Database}] on {Server}. "
-                + "Status filter: {StatusFilter}. Project filter: {ProjectFilter}.",
-                list.Count,
-                year,
-                connection.Database,
-                connection.DataSource,
-                _options.IncludeStatuses.Count == 0
-                    ? "(none)" : string.Join('/', _options.IncludeStatuses),
-                _options.IncludeProjects.Count == 0
-                    ? "(none)" : string.Join('/', _options.IncludeProjects));
-
-            return (IReadOnlyList<Hole>)list;
-        });
-
-        return cached ?? [];
+        return list;
     }
 
     // Column aliases match the Hole property names so Dapper maps them

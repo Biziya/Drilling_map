@@ -2,30 +2,35 @@ using Backend.Services;
 
 namespace Backend.Models.Dashboard;
 
+/// <summary>
+/// One row of the drilling table. Read-only once loaded (init), because
+/// QueryCache hands the same instances to every request for five minutes:
+/// a change made by one request would show up in everyone's numbers.
+/// </summary>
 public sealed class Hole
 {
-    public string HoleId { get; set; } = string.Empty;
-    public string? RigNumber { get; set; }
-    public string? DrillPurpose { get; set; }
-    public string? HolePurpose { get; set; }
-    public string? HoleStatus { get; set; }
+    public string HoleId { get; init; } = string.Empty;
+    public string? RigNumber { get; init; }
+    public string? DrillPurpose { get; init; }
+    public string? HolePurpose { get; init; }
+    public string? HoleStatus { get; init; }
 
     /// <summary>
     /// NULL on destructive-only holes, which is most of them. The source
     /// stores NULL rather than 0, so never read this directly in
     /// arithmetic — use <see cref="Cored"/>.
     /// </summary>
-    public decimal? CoreLengthM { get; set; }
+    public decimal? CoreLengthM { get; init; }
 
-    public decimal? DestructiveLengthM { get; set; }
+    public decimal? DestructiveLengthM { get; init; }
 
     /// <summary>NULL when the hole was never cored. Must be skipped in
     /// averages, not treated as zero.</summary>
-    public decimal? TotalRecoveryPct { get; set; }
+    public decimal? TotalRecoveryPct { get; init; }
 
-    public decimal? DeviationMaxPct { get; set; }
+    public decimal? DeviationMaxPct { get; init; }
 
-    public DateTime StartingDate { get; set; }
+    public DateTime StartingDate { get; init; }
 
     // --- Derived -----------------------------------------------------
 

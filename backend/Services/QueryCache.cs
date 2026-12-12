@@ -4,17 +4,19 @@ using Microsoft.Extensions.Caching.Memory;
 namespace Backend.Services;
 
 /// <summary>
-/// Keeps each map's dataset for a few minutes. The map queries take about
-/// 5-15 seconds and the source refreshes at most daily, so re-running them
-/// on every page visit made each one wait for no new data.
+/// Keeps each query's result for a few minutes: the two map datasets
+/// ("map:exploration", "map:techno") and the dashboard's holes per year
+/// ("holes:{year}"). The queries take seconds and the source refreshes at
+/// most daily, so re-running them on every request only made people wait.
 ///
 /// Requests that arrive while a load is running wait for that load instead
-/// of starting their own query. A refresh (the map's Refresh button) always
-/// reloads and replaces the cached copy.
+/// of starting their own query: a dashboard page sends five or six at once.
+/// A refresh (the map's Refresh button) always reloads and replaces the
+/// cached copy.
 /// </summary>
-public sealed class MapDataCache(IMemoryCache cache)
+public sealed class QueryCache(IMemoryCache cache)
 {
-    /// <summary>Same as the dashboard's hole cache (HoleRepository).</summary>
+    /// <summary>The source refreshes at most daily, so five minutes is already far fresher than the data.</summary>
     public static readonly TimeSpan CacheFor = TimeSpan.FromMinutes(5);
 
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _loads = new();
