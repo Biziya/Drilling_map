@@ -4,6 +4,13 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.4.4 - 2026-12-12
+
+- No visible change. Panning, zooming, clicking on the map, loading the
+  drillholes and remembering the chosen base map and layers now use one shared
+  copy for both maps. As before, the Techno Map keeps its zoom after a browser
+  refresh and the Exploration Map starts from the full view.
+
 ## 1.1.4.3 - 2026-12-12
 
 - No visible change. The Refresh and Base map buttons, the scale bar, the

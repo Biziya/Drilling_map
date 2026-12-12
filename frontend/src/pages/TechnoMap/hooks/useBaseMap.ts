@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import { MAP_CONFIG, MAP_ID } from '../config/technoMapConfig';
 import type { BaseMapId } from '../config/technoMapConfig';
-import { readStored, writeStored } from '../../../utils/storage';
+import { useStoredState } from '../../../shared/map/hooks/useStoredState';
 
 /** Own key, so the Exploration Map's choice can never mix in. */
 export const BASE_MAP_STORAGE_KEY = `${MAP_ID}:base-map`;
@@ -15,9 +14,7 @@ export function parseBaseMap(value: unknown): BaseMapId {
 
 /** The background the map is drawn on, remembered across page switches and refreshes. */
 export function useBaseMap() {
-  const [baseMap, setBaseMap] = useState<BaseMapId>(() => parseBaseMap(readStored(BASE_MAP_STORAGE_KEY)));
-
-  useEffect(() => writeStored(BASE_MAP_STORAGE_KEY, baseMap), [baseMap]);
+  const [baseMap, setBaseMap] = useStoredState(BASE_MAP_STORAGE_KEY, parseBaseMap);
 
   return { baseMap, setBaseMap };
 }

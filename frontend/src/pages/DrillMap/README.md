@@ -17,27 +17,20 @@ DrillMap/
 ├─ DrillMap.tsx               composes the sections; header with refresh + count
 ├─ DrillMap.css               styles, every selector scoped under .drill-map-page
 ├─ Map/
-│  ├─ MapCanvas.tsx           transformed layer: base image + children
 │  ├─ CoordinateGrid.tsx      white grid base map: Easting/Northing lines + labels
 │  ├─ DrillholeFeatures.tsx   dedupe → markers + deviation lines
-│  ├─ DrillholeMarker.tsx     rig icon OR shape (never both) + tooltip
-│  ├─ MeasurementOverlay.tsx  the A–B measurement, in viewport pixels
-│  ├─ MapScaleBar.tsx         metre scale for the current zoom
-│  └─ MapStatus.tsx           small notice: loading / empty / no data / no base map
+│  └─ DrillholeMarker.tsx     rig icon OR shape (never both) + tooltip
 ├─ Legends/
 │  ├─ MapLegend.tsx           GT bands, redox, this page's marker symbols
 │  └─ MarkerSymbol.tsx        square/triangle shared by markers and legend
 ├─ Controls/
 │  ├─ MapControls.tsx         zoom in/out, reset, measure, screenshot (camera), zoom readout
-│  ├─ RefreshButton.tsx       header button: fetch fresh data
-│  ├─ BaseMapSwitcher.tsx     header menu right of Refresh: Redox / Geological / White Grid
 │  └─ icons.tsx               control icons, shared with the help dialog
 ├─ Tooltips/
 │  └─ DrillholeTooltip.tsx    the hole's details on hover, focus or click
 ├─ hooks/
 │  ├─ useBaseMap.ts           the selected base map, remembered in localStorage
-│  ├─ useMapData.ts           automatic loading → status, placeable records, refresh()
-│  └─ useMapViewport.ts       sizing, drag-pan, zoom, map clicks, view persistence
+│  └─ useMapFilters.ts        the Layers panel choices, remembered in localStorage
 ├─ config/
 │  ├─ drillMap.yaml           title, zoom, base maps, GT bands, colours, labels, legend
 │  ├─ drillMapConfig.ts       the YAML typed as DrillMapConfig; MAP_ID, getGtRange, baseMapLayout
@@ -49,9 +42,19 @@ DrillMap/
    └─ exportMap.ts            PNG/SVG export of a dragged area of the map
 ```
 
-Shared with the Techno Map: `src/shared/map/` (`geometry.ts` fit, transform,
-cursor-centred zoom, viewport ↔ map; `measurement.ts`; `scaleBar.ts`) and
-`src/utils/storage.ts`.
+Shared with the Techno Map in `src/shared/map/`, each taking its page's
+settings and base map bounds as arguments (never reading a page's config):
+
+- `geometry.ts` (fit, transform, cursor-centred zoom, viewport ↔ map),
+  `projection.ts` (UTM ↔ map ratio), `measurement.ts`, `scaleBar.ts`,
+  `icons.tsx` (Refresh, Layers)
+- `components/`: `MapCanvas`, `MapStatus`, `MapScaleBar`,
+  `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`
+- `hooks/`: `useMapData` (loading → status, placeable records, refresh),
+  `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
+  and refresh-proof view), `useMapFilters`, `useStoredState`
+
+and `src/utils/storage.ts`.
 
 ## Configuration
 
@@ -117,7 +120,7 @@ so a new toolbar button cannot ship undocumented. Icons come from
 
 ## Data loading (global infrastructure)
 
-`hooks/useMapData` reads the app-wide store `src/state/mapDataStore.ts`,
+`useMapData` (`src/shared/map/hooks`) reads the app-wide store `src/state/mapDataStore.ts`,
 which loads stale-while-revalidate:
 
 1. On first opening the page, the IndexedDB copy (if any) is drawn at once
