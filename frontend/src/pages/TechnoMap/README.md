@@ -57,7 +57,7 @@ TechnoMap/
    ├─ tableExport.ts          the table as shown → CSV text or .xlsx blob, file names
    ├─ xlsx.ts                 minimal .xlsx writer (stored ZIP + sheet XML), no dependency
    ├─ tooltipFields.ts        popup rows = table columns: label, formatting, sort kind
-   └─ exportMap.ts            PNG/SVG export of a dragged area of the map
+   └─ exportMap.ts            this map's export layers (hexagons, deviation lines, type markers)
 ```
 
 Shared with the Exploration Map in `src/shared/map/`, each taking its page's
@@ -71,6 +71,8 @@ settings and base map bounds as arguments (never reading a page's config):
   `MeasurementOverlay`, `RefreshButton`, `BaseMapSwitcher`, `CoordinateGrid`,
   `LayerPanel` (the panel; this page's `Controls/LayerPanel.tsx` sets its groups),
   `MapControls` (the toolbar: zoom, Reset, measure, area select, screenshot)
+- `exportMap.ts`: the PNG/SVG export frame (base map or white grid,
+  measurement, title, scale bar), image loading, PNG and download
 - `hooks/`: `useMapData` (loading → status, placeable records, refresh),
   `useMapViewport` (sizing, drag-pan, zoom, map clicks/taps, optional fit
   and refresh-proof view), `useMapFilters`, `useStoredState`
@@ -192,7 +194,7 @@ Drag a rectangle over the part of the map you want; anything smaller than
 the file, and *Cancel*, × or Esc leave screenshot mode without saving.
 Clicking the camera again also leaves it.
 
-`utils/exportMap.ts` builds one SVG of the whole viewport and crops it to the
+`utils/exportMap.ts`, on the shared `src/shared/map/exportMap.ts`, builds one SVG of the whole viewport and crops it to the
 dragged rectangle with the `viewBox`. The SVG holds the selected base map (the
 image embedded, or the white grid drawn as vectors), deviation lines, markers
 with the same features, shapes, sizes and colours as the canvas, the
