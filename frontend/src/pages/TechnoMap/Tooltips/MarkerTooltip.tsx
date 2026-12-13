@@ -1,7 +1,8 @@
 import DrillholeTooltip from './DrillholeTooltip';
 import { MAP_CONFIG } from '../config/technoMapConfig';
 import { markerHalfSize } from '../utils/markerLayer';
-import type { MarkerFeature, ScreenTransform } from '../utils/markerLayer';
+import type { MarkerFeature } from '../utils/markerLayer';
+import type { ScreenTransform } from '../../../shared/map/markerLayer';
 import { MapTooltip } from '../../../components/MapTooltip/MapTooltip';
 import { readDrillholeText } from '../../../utils/drillholeFields';
 import type { Size } from '../../../types/map';

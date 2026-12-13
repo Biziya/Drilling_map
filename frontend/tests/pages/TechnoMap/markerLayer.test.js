@@ -4,15 +4,17 @@ import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { mapRatioToViewport } from "../../../src/shared/map/geometry.js";
 import { ALL_VISIBLE, selectShownFeatures, setAllFilters } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
 import {
-  buildMarkerFeatures,
-  createHitIndex,
-  createSpriteSet,
+  createHitIndex as createLayerHitIndex,
+  createSpriteSet as createLayerSpriteSet,
   drawMarkerLayer,
   findMarkerAt,
   findMarkersInRect,
-  markerHalfSize,
   screenTransform,
-} from "../../../src/pages/TechnoMap/utils/markerLayer.js";
+} from "../../../src/shared/map/markerLayer.js";
+import { buildMarkerFeatures, markerHalfSize, TECHNO_MARKER_STYLE } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
+
+const createHitIndex = (features) => createLayerHitIndex(features, TECHNO_MARKER_STYLE);
+const createSpriteSet = (pixelRatio, rigIcon) => createLayerSpriteSet(pixelRatio, rigIcon, TECHNO_MARKER_STYLE);
 import { asBackendRecord } from "./backendRecord.js";
 import { buildPerfDataset } from "./perfDataset.js";
 

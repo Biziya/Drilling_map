@@ -1,17 +1,18 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { MAP_CONFIG } from '../config/technoMapConfig';
-import { createSpriteSet, drawMarkerLayer } from '../utils/markerLayer';
-import type { MarkerFeature, ScreenTransform } from '../utils/markerLayer';
+import { createSpriteSet, drawMarkerLayer } from '../markerLayer';
+import type { MarkerFeature, MarkerStyle, ScreenTransform } from '../markerLayer';
 import type { Size } from '../../../types/map';
 
 export interface DrillholeLayerProps {
   /** The features the filters let through. */
   features: readonly MarkerFeature[];
+  /** How the page's markers look. Keep it a stable (module-level) object: a new one rebuilds every sprite. */
+  style: MarkerStyle;
   /** Map ratio -> viewport px for the current view; null before the base map is measured. */
   transform: ScreenTransform | null;
   viewport: Size;
   deviationVisible: boolean;
-  /** Keys of the selected holes, ringed in green under their markers. */
+  /** Keys of the selected holes, ringed under their markers. */
   selected?: ReadonlySet<string>;
 }
 
@@ -22,12 +23,12 @@ export interface DrillholeLayerProps {
  * (markerLayer.ts findMarkerAt). `data-drawn` / `data-lines` / `data-selected`
  * report what the last frame drew (markers, deviation lines, selection rings).
  */
-function DrillholeLayer({ features, transform, viewport, deviationVisible, selected }: DrillholeLayerProps) {
+function DrillholeLayer({ features, style, transform, viewport, deviationVisible, selected }: DrillholeLayerProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // The rig sprite is made from the icon once it has loaded; until then rigs wait.
   const [rigIcon, setRigIcon] = useState<HTMLImageElement | null>(null);
   const pixelRatio = window.devicePixelRatio || 1;
-  const sprites = useMemo(() => createSpriteSet(pixelRatio, rigIcon), [pixelRatio, rigIcon]);
+  const sprites = useMemo(() => createSpriteSet(pixelRatio, rigIcon, style), [pixelRatio, rigIcon, style]);
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
@@ -56,7 +57,7 @@ function DrillholeLayer({ features, transform, viewport, deviationVisible, selec
         style={{ width: viewport.width, height: viewport.height }}
         aria-hidden="true"
       />
-      <img className="rig-sprite-source" src={MAP_CONFIG.rigIconSrc} alt="" onLoad={(event) => setRigIcon(event.currentTarget)} />
+      <img className="rig-sprite-source" src={style.rigIconSrc} alt="" onLoad={(event) => setRigIcon(event.currentTarget)} />
     </>
   );
 }

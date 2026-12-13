@@ -3,11 +3,11 @@
 // tests/setup/canvas.js; each sprite canvas carries its kind in data-sprite.
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import DrillholeLayer from "../../../src/pages/TechnoMap/Map/DrillholeLayer.jsx";
+import DrillholeLayer from "../../../src/shared/map/components/DrillholeLayer.jsx";
 import { MAP_CONFIG, MAP_UTM_BOUNDS } from "../../../src/pages/TechnoMap/config/technoMapConfig.js";
 import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { ALL_VISIBLE, selectShownFeatures } from "../../../src/pages/TechnoMap/utils/mapFilters.js";
-import { buildMarkerFeatures } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
+import { buildMarkerFeatures, TECHNO_MARKER_STYLE } from "../../../src/pages/TechnoMap/utils/markerLayer.js";
 import { markerSizeFor } from "../../../src/pages/TechnoMap/utils/markerShapes.js";
 import { asBackendRecord } from "./backendRecord.js";
 
@@ -23,7 +23,7 @@ const featuresOf = (records) => selectShownFeatures(
 
 function renderLayer(records, { transform = FIT, deviationVisible = true, rigLoaded = true } = {}) {
   const result = render(
-    <DrillholeLayer features={featuresOf(records)} transform={transform} viewport={VIEWPORT} deviationVisible={deviationVisible} />,
+    <DrillholeLayer features={featuresOf(records)} style={TECHNO_MARKER_STYLE} transform={transform} viewport={VIEWPORT} deviationVisible={deviationVisible} />,
   );
   if (rigLoaded) fireEvent.load(result.container.querySelector(".rig-sprite-source"));
   const canvas = result.container.querySelector("canvas.drillhole-layer");

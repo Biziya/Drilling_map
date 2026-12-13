@@ -9,7 +9,7 @@ import MapControls from './Controls/MapControls';
 import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
 import CoordinateGrid from '../../shared/map/components/CoordinateGrid';
-import DrillholeLayer from './Map/DrillholeLayer';
+import DrillholeLayer from '../../shared/map/components/DrillholeLayer';
 import HexagonOverlay from './Map/HexagonOverlay';
 import MapCanvas from '../../shared/map/components/MapCanvas';
 import MapScaleBar from '../../shared/map/components/MapScaleBar';
@@ -43,7 +43,8 @@ import type { HexCell } from './utils/hexagons';
 import { selectShownFeatures } from './utils/mapFilters';
 import { HIDDEN_COLUMNS_STORAGE_KEY, TABLE_COLUMNS } from './utils/selectionTable';
 import { TABLE_EXPORT_PREFIX } from './utils/tableExport';
-import { buildMarkerFeatures, createHitIndex, findMarkerAt, findMarkersInRect, screenTransform } from './utils/markerLayer';
+import { createHitIndex, findMarkerAt, findMarkersInRect, screenTransform } from '../../shared/map/markerLayer';
+import { buildMarkerFeatures, TECHNO_MARKER_STYLE } from './utils/markerLayer';
 import type { MarkerFeature } from './utils/markerLayer';
 import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
@@ -126,7 +127,7 @@ function TechnoMap() {
   // or zoom only redraws.
   const features = useMemo(() => buildMarkerFeatures(drillholes, bounds), [drillholes, bounds]);
   const shown = useMemo(() => selectShownFeatures(features, filters), [features, filters]);
-  const hitIndex = useMemo(() => createHitIndex(shown), [shown]);
+  const hitIndex = useMemo(() => createHitIndex(shown, TECHNO_MARKER_STYLE), [shown]);
   const shownByKey = useMemo(() => new Map(shown.map((feature) => [feature.key, feature])), [shown]);
   // Neither applies to a hole that is filtered out, or while measuring or area-selecting.
   const isPointerBusy = isSelecting || isMeasuring || isBoxSelecting;
@@ -343,6 +344,7 @@ function TechnoMap() {
           {!image.hasFailed && (
             <DrillholeLayer
               features={shown}
+              style={TECHNO_MARKER_STYLE}
               transform={transform}
               viewport={viewportSize}
               deviationVisible={filters['deviation-line'] && view.scale >= MAP_SETTINGS.deviationMinZoom}
