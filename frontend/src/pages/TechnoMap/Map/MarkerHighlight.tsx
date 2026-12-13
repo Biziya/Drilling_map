@@ -1,5 +1,6 @@
 import { markerHalfSize } from '../utils/markerLayer';
-import type { MarkerFeature, ScreenTransform } from '../utils/markerLayer';
+import type { MarkerFeature } from '../utils/markerLayer';
+import type { ScreenTransform } from '../../../shared/map/markerLayer';
 import type { StyleWithCssVariables } from '../../../types/map';
 
 export interface MarkerHighlightProps {

@@ -15,7 +15,8 @@ import { buildExportSvg, exportFileName as namedExport, isNearView, loadExportAs
 import type { ExportAssets, ExportFormat, ExportFrame } from '../../../shared/map/exportMap';
 import { selectShownFeatures } from './mapFilters';
 import type { MapFilters } from './mapFilters';
-import { buildMarkerFeatures, screenTransform } from './markerLayer';
+import { buildMarkerFeatures } from './markerLayer';
+import { screenTransform } from '../../../shared/map/markerLayer';
 import type { MarkerFeature } from './markerLayer';
 import { markerSizeFor, svgPointsFor } from './markerShapes';
 import type { MapTransform, Point, ProjectedDrillhole, Size, UtmCoordinates } from '../../../types/map';

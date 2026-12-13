@@ -4,6 +4,11 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.6.1 - 2026-12-13
+
+- No visible change. The Techno Map's canvas marker layer is now shared map
+  code, ready for the Exploration Map to draw its holes the same faster way.
+
 ## 1.1.6.0 - 2026-12-12
 
 - Drilling Details and Drilling by Rig: when the server cannot be reached,

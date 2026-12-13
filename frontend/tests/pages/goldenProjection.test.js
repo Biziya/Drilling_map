@@ -13,7 +13,7 @@ import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as geometry from "../../src/shared/map/geometry.js";
 import { convertUtmToMapPosition, utmToMapRatio } from "../../src/shared/map/projection.js";
-import { screenTransform } from "../../src/pages/TechnoMap/utils/markerLayer.js";
+import { screenTransform } from "../../src/shared/map/markerLayer.js";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
 
 // Natural sizes of the images in frontend/public (their SVG viewBox).
