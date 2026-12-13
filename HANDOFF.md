@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 2026-12-13, version 1.1.7.1, `main` at `8a5ae66` (PR #22 merged).
+Last updated 2026-12-13. Branch version 1.1.7.2, based on `main` at `8a5ae66` (PR #22 merged).
 
 ## Goal
 
@@ -26,6 +26,8 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 Phase 3 work is local to `codex/map-checks`. See [the production benchmark](frontend/tests/pages/map-benchmark.md) for the 5,000-row run. Both maps stayed below 50 ms in sampled interactions. The baseline passed lint, typecheck, build and 989 frontend and 74 backend tests. Existing Vite chunk size and NuGet advisory warnings remain.
 
+Exploration regression tests in `frontend/tests/pages/DrillMap/features.test.jsx` exercise filtering, 1,000 hit tests, 5,000 markers and deviation lines. All 991 frontend and 74 backend tests passed, including the unchanged golden projections. Lint, typecheck and both builds passed. The fixture has 149 rows without a Techno category, so 4,851 visible Techno holes is expected.
+
 Previously merged work follows.
 
 | PR | What |
@@ -48,11 +50,10 @@ Previously merged work follows.
 
 ## In progress
 
-Exploration Map regression coverage for the 5,000-hole fixture.
+Map review checklist proposal.
 
 ## Next steps
 
-2. Add Exploration coverage in `frontend/tests/pages/DrillMap/features.test.jsx` alongside the Techno checks in `frontend/tests/pages/TechnoMap/markerLayer.test.js` and `frontend/tests/pages/TechnoMap/selectionScale.test.jsx`. Keep browser timings separate from unit test timings. Verify `frontend/tests/pages/goldenProjection.test.js` without regenerating snapshots.
 3. Propose a short map review checklist. Broader ideas remain outside the current map scope pending separate approval. These include a local `check.ps1`, a `frontend/package.json` check script, a credential guard and correcting the stale no-backend-tests claim in `README.md`.
 4. **Optional, not started:**
    1. P3: response compression for the map API. First check whether IIS already compresses.
