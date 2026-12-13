@@ -2,14 +2,23 @@ using System.Security.Claims;
 using Backend.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 
 public class AccountTests
 {
-    private static AccountController Controller(ClaimsIdentity identity)
+    private static AccountController Controller(ClaimsIdentity identity, bool negotiate = false)
     {
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
         context.Request.Headers["REMOTE_USER"] = @"FAKE\someone";
-        return new AccountController { ControllerContext = new() { HttpContext = context } };
+        return new AccountController(new AccountAuthentication(negotiate)) { ControllerContext = new() { HttpContext = context } };
+    }
+
+    [Fact]
+    public void StandaloneServerChallengesAnonymousRequestsForWindowsCredentials()
+    {
+        var result = Controller(new ClaimsIdentity(), negotiate: true).Me().Result;
+        var challenge = Assert.IsType<ChallengeResult>(result);
+        Assert.Equal(NegotiateDefaults.AuthenticationScheme, Assert.Single(challenge.AuthenticationSchemes));
     }
 
     [Fact]

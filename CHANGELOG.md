@@ -4,6 +4,10 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.2.2.0 - 2026-12-13
+
+- The account card now signs you in with Windows when running the site locally on Windows.
+
 ## 1.2.1.0 - 2026-12-13
 
 - The account card now shows “Developer” as a temporary access level for everyone signed in. Your permissions stay the same.
