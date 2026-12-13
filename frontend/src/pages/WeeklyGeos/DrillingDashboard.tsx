@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import UserAccount from '../../components/UserAccount/UserAccount';
 import type { ReactElement, ReactNode } from 'react';
 import CumulativeChart from './components/charts/CumulativeChart';
 import RateChart from './components/charts/RateChart';
@@ -298,6 +299,7 @@ export default function DrillingDashboard({ dimension }: { dimension: Dimension 
             </button>
           )}
         </div>
+        <UserAccount />
       </header>
 
       <CampaignBanner

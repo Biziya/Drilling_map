@@ -8,6 +8,25 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 
 `GET /api/health` returns 200 without touching the database. The frontend polls it for the Online/Offline indicator in the sidebar.
 
+## Signed-in account
+
+`GET /api/me` reads the authenticated request identity supplied by the API host.
+IIS Windows Authentication must supply that identity to the **backend**. A sign-in
+on the frontend site alone does not identify the caller on a separate API.
+Anonymous requests, including standalone development runs without authentication,
+return 401. The endpoint ignores identity headers and uses neither SQL nor the query cache.
+
+When the frontend and API use different origins, set the backend environment variable
+`AccountFrontendOrigin` to the exact trusted frontend origin (scheme, host and optional
+port, without a path or trailing slash). Development defaults to `http://localhost:5173`.
+Same-origin hosting needs no setting. Confirm that the browser sends Windows credentials
+to the API and that the response has `Cache-Control: no-store`.
+
+The optional display name uses the authenticated display_name or given name and surname
+claims. Last verified uses the authenticated `auth_time` claim in Unix seconds.
+Windows identities often omit this claim. The card then shows “Unavailable” because
+the time a request reaches IIS cannot establish when the domain verified the user.
+
 ## Folder structure
 
 ```text

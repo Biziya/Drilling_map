@@ -333,6 +333,22 @@ describe("map pages", () => {
   });
 
   describe("manual refresh", () => {
+      it("keeps the signed-in account across map switches and refreshes", async () => {
+        const originalFetch = globalThis.fetch;
+        globalThis.fetch = vi.fn((url, options) => String(url).endsWith("/api/me")
+          ? Promise.resolve(Response.json({ username: "jsmith", account: "jsmith" }))
+          : originalFetch(url, options));
+        render(<App />);
+        for (const name of ["Exploration Map", "Techno Map"]) {
+          fireEvent.click(screen.getByRole("button", { name }));
+          await waitFor(() => expect(refreshButton().disabled).toBe(false));
+          fireEvent.click(refreshButton());
+          await waitFor(() => expect(refreshButton().disabled).toBe(false));
+          expect(screen.getByRole("button", { name: "User account" }).textContent).toBe("JS");
+        }
+        expect(fetch.mock.calls.filter(([url]) => String(url).endsWith("/api/me"))).toHaveLength(1);
+      });
+
     const refreshButton = () => screen.getByRole("button", { name: "Refresh map data" });
     const technoRequests = () => fetch.mock.calls.filter(([url]) => String(url).includes("/api/techno-map"));
 

@@ -1,5 +1,6 @@
 import MapScreenshot from '../../components/MapScreenshot/MapScreenshot';
 import HelpButton from '../../components/HelpDialog/HelpDialog';
+import UserAccount from '../../components/UserAccount/UserAccount';
 import BoxSelectOverlay from '../../components/BoxSelect/BoxSelectOverlay';
 import { DrillholeFields, MapTooltip } from '../../components/MapTooltip/MapTooltip';
 import SelectionTable from '../../components/SelectionTable/SelectionTable';
@@ -264,6 +265,7 @@ function DrillMap() {
           {/* Unique holes (duplicates merged): the same set the selection table draws from. */}
           <strong>{featuresByKey.size} drillholes</strong>
           <HelpButton title={MAP_CONFIG.title} sections={HELP_SECTIONS} />
+          <UserAccount />
         </div>
       </header>
 

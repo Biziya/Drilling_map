@@ -39,6 +39,15 @@ builder.Services.AddScoped<DrillingService>();
 
 builder.Services.AddCors(options =>
 {
+    options.AddPolicy("Account", policy =>
+    {
+        // Credentialed requests require an explicit frontend origin.
+        var origin = builder.Configuration["AccountFrontendOrigin"];
+        if (builder.Environment.IsDevelopment()) origin ??= "http://localhost:5173";
+        if (!string.IsNullOrWhiteSpace(origin))
+            policy.WithOrigins(origin).WithMethods("GET").AllowCredentials();
+    });
+
     options.AddPolicy("ReactFrontend", policy =>
     {
         policy
