@@ -1,0 +1,11 @@
+#!/bin/sh
+# Check only added lines so an existing credential can be removed without
+# blocking unrelated changes. Never print the matching line.
+#
+# Opt in once per clone:  git config core.hooksPath .githooks
+changes=$(git diff --cached --no-color --no-ext-diff -U0 -- ':(icase,glob)**/appsettings*.json') || exit 1
+if printf '%s\n' "$changes" | grep -iqE '^\+.*(password|pwd)[[:space:]]*=[[:space:]]*[^[:space:];"]|^\+.*"(password|pwd)"[[:space:]]*:[[:space:]]*"[^"]'; then
+  echo "pre-commit: this commit adds a password to an appsettings file." >&2
+  echo "Keep credentials outside Git. Use a local environment variable or .NET user secrets." >&2
+  exit 1
+fi

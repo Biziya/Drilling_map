@@ -34,7 +34,17 @@ npm run dev
 
 ## Checks
 
-From `frontend/`: `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. From `backend/`: `dotnet build`. The backend has no automated tests.
+Run every check before opening a PR, from the repo root:
+
+```powershell
+.\check.ps1
+```
+
+It runs `npm run check` in `frontend/` (lint, typecheck, tests, build), then `dotnet build` in `backend/` and `dotnet test tests/backend.Tests`, and stops at the first failure. Each step can also be run on its own.
+
+To opt in to the local password check, run `git config core.hooksPath .githooks` once per clone. This replaces the active hooks directory for this clone. The hook checks added lines in `appsettings*.json` for common nonempty `Password` and `Pwd` values in SQL connection strings and JSON fields. It cannot detect every secret. Keep credentials outside Git.
+
+Before a map change, read the [map review checklist](frontend/tests/pages/map-benchmark.md#proposed-map-review-checklist).
 
 ## Versioning
 

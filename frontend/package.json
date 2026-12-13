@@ -10,6 +10,7 @@
     "typecheck": "tsc -b --force",
     "lint": "eslint .",
     "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "version:bump": "node scripts/bump-version.mjs"
   },
   "dependencies": {
