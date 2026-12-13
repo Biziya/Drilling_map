@@ -1,5 +1,15 @@
 # Map interaction benchmark
 
+## Proposed map review checklist
+
+- [ ] Run the manual checks in [HANDOFF.md](../../../HANDOFF.md#how-to-runtest). Verify `goldenProjection.test.js` passes without updating its snapshots.
+- [ ] Check three known collars and deviation endpoints on each supported base map. Compare tooltip and exported positions after zoom and pan.
+- [ ] On both pages, exercise hover, pin, Ctrl+click, box selection, measurement, Hide/Show All and PNG/SVG export. Check Techno hexagon upload and Excel/CSV selection export.
+- [ ] Repeat the benchmark below after rendering changes. Investigate interactions at or above 50 ms and regressions against the same device and browser.
+- [ ] With network access, check cold load, cached navigation and manual refresh on both maps. Verify fresh data replaces cached rows and record usability time and API timings.
+
+## Production results
+
 On 2026-12-13, a local production build of 1.1.7.1 ran in isolated headless Chromium at 1280 × 720. Both map requests returned the same 5,000 rows from `TechnoMap/perfDataset.js` via a temporary loopback server. Exploration showed 5,000 holes. Techno showed 4,851 after its category rules. This fixture exercises density and omits GT readings.
 
 | Median time in ms | Exploration | Techno |
