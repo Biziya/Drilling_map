@@ -4,6 +4,11 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.7.2 - 2026-12-13
+
+- Added checks for filtering, tooltips and drawing 5,000 holes on the
+  Exploration Map. Map controls and hole positions stay the same.
+
 ## 1.1.7.1 - 2026-12-13
 
 - No visible change. The two maps now share one stylesheet for everything

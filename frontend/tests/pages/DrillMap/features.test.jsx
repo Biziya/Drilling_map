@@ -6,7 +6,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { MAP_CONFIG, MAP_UTM_BOUNDS, getGtRange } from "../../../src/pages/DrillMap/config/drillMapConfig.js";
-import { EXPLORATION_MARKER_STYLE, buildFeatures } from "../../../src/pages/DrillMap/utils/features.js";
+import { EXPLORATION_MARKER_STYLE, buildFeatures, shownFeatures } from "../../../src/pages/DrillMap/utils/features.js";
+import { setAllFilters } from "../../../src/pages/DrillMap/hooks/useMapFilters.js";
+import { createHitIndex, createSpriteSet, drawMarkerLayer, findMarkerAt } from "../../../src/shared/map/markerLayer.js";
+import { buildPerfDataset } from "../TechnoMap/perfDataset.js";
 import { convertUtmToMapPosition } from "../../../src/shared/map/projection.js";
 import { DrillholeFields } from "../../../src/components/MapTooltip/MapTooltip.jsx";
 import { EXPLORATION_FIELDS } from "../../../src/pages/DrillMap/utils/explorationFields.js";
@@ -127,6 +130,50 @@ describe("Exploration Map features", () => {
     expect(MAP_CONFIG.markerLabels).toEqual({
       rig: "Rig", producer: "Producer drillhole", injector: "Injector drillhole", drillhole: "Drillhole",
     });
+  });
+});
+
+// Match Techno's generous CPU limits on the stub canvas. Browser timings
+// include paint and frame scheduling and are measured separately.
+describe("Exploration Map with 5,000 holes", () => {
+  const records = buildPerfDataset().map((row) => convertUtmToMapPosition(row, MAP_UTM_BOUNDS));
+  const transform = { x: 0, y: 0, width: 1000, height: 700 };
+
+  it("builds the dataset once and excludes hidden producers from hover", () => {
+    const start = performance.now();
+    const features = buildFeatures(records, MAP_UTM_BOUNDS);
+    const built = performance.now();
+    const shown = shownFeatures(features, { ...setAllFilters(true), producer: false });
+    const index = createHitIndex(shown, EXPLORATION_MARKER_STYLE);
+    const indexed = performance.now();
+
+    expect(features).toHaveLength(5000);
+    expect(shown.length).toBeLessThan(features.length);
+    expect(shown).toEqual(features.filter(({ kind }) => kind !== "producer"));
+    expect(built - start).toBeLessThan(500);
+    expect(indexed - built).toBeLessThan(100);
+
+    const sample = shown.slice(0, 1000);
+    expect(sample).toHaveLength(1000);
+    const hover = performance.now();
+    const hits = sample.map(({ x, y }) =>
+      findMarkerAt(index, { x: x * transform.width, y: y * transform.height }, transform));
+    expect(performance.now() - hover).toBeLessThan(150);
+    expect(hits.map((hit) => hit?.key)).toEqual(sample.map(({ key }) => key));
+  });
+
+  it("draws every marker and deviation after Show All", () => {
+    const features = shownFeatures(buildFeatures(records, MAP_UTM_BOUNDS), setAllFilters(true));
+    const canvas = document.createElement("canvas");
+    const sprites = createSpriteSet(1, document.createElement("canvas"), EXPLORATION_MARKER_STYLE);
+    const context = canvas.getContext("2d");
+    const start = performance.now();
+    const drawn = drawMarkerLayer(context, { features, transform, viewport: transform, deviationVisible: true, sprites });
+
+    expect(performance.now() - start).toBeLessThan(150);
+    expect(drawn.markers).toBe(5000);
+    expect(drawn.lines).toBeGreaterThan(1000);
+    expect(drawn.lines).toBe(features.filter(({ end }) => end).length);
   });
 });
 
