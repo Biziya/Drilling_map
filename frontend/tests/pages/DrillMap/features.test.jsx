@@ -153,12 +153,13 @@ describe("Exploration Map with 5,000 holes", () => {
     expect(built - start).toBeLessThan(500);
     expect(indexed - built).toBeLessThan(100);
 
+    const sample = shown.slice(0, 1000);
+    expect(sample).toHaveLength(1000);
     const hover = performance.now();
-    const hits = shown.slice(0, 1000).map(({ x, y }) =>
+    const hits = sample.map(({ x, y }) =>
       findMarkerAt(index, { x: x * transform.width, y: y * transform.height }, transform));
     expect(performance.now() - hover).toBeLessThan(150);
-    expect(hits).toHaveLength(1000);
-    expect(hits.every((hit) => hit && hit.kind !== "producer")).toBe(true);
+    expect(hits.map((hit) => hit?.key)).toEqual(sample.map(({ key }) => key));
   });
 
   it("draws every marker and deviation after Show All", () => {
