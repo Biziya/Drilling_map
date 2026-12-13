@@ -47,24 +47,25 @@ Previously merged work follows.
 | #21 | Exploration Map draws holes on the canvas. With 5,000 holes: 248 page elements (was 15,233); panning 18 ms per frame (was 272 ms); Show All 33 ms (was 656 ms) |
 | #22 | One shared map stylesheet `shared/map/map.css` (scoped under `.map-page`); page CSS keeps only differences. Computed styles verified identical |
 
-**Verification history**
-- Claude reported 989 passing frontend tests and clean lint, typecheck and build checks. Backend tests were reported passing with four existing NU1902/NU1903 build warnings. No checks were rerun for this documentation-only handoff.
+The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loading-experiment) found no material startup gain. The first Techno switch slowed from 93 to 364 ms locally, so both maps remain eager.
 
 ## In progress
 
-Optional map performance assessment.
+All approved offline map tasks are complete. The branch is local and awaits review.
 
 ## Next steps
 
-Broader ideas remain outside the current map scope pending separate approval. These include a local `check.ps1`, a `frontend/package.json` check script, a credential guard and correcting the stale no-backend-tests claim in `README.md`.
-4. **Optional, not started:**
-   1. P3: response compression for the map API. First check whether IIS already compresses.
-   2. P7: lazy-load the Techno Map page. Measure first.
-5. **Owner decisions or manual work:**
-   1. Rotate the database password. It is committed in `backend/appsettings.json` and in git history. Never print it.
-   2. Check 3 known holes on each base map, on both maps.
-   3. When VPN access returns, measure cold, cached and manual refresh requests for both maps. Check first usable render against 2 seconds and API responses against 500 ms.
-   4. Leave the fixed 2026 in `backend/Repositories/ExplorationMap/ExplorationMap.sql` unless the owner approves a change.
+1. Have the database owner rotate the exposed credential.
+2. With VPN and reference data, perform the map review checklist and collect the measurements below.
+3. Review the branch and decide whether production results warrant any further performance work.
+
+## Blocked / questions
+
+- The database owner must rotate the password tracked in `backend/appsettings.json` and Git history. Never print it. No credentials were changed.
+- Three known collars per base map require trusted reference points and real data. Check Exploration on redox, geological and white grid, and Techno on geological and white grid. Golden projections passed offline.
+- Without VPN, production cold, cached and manual refresh timings remain unknown. Check first usable render under 2 seconds and each map response under 500 ms. Use a fresh profile to avoid synthetic cached data.
+- IIS compression is unverified. No local IIS server configuration was available. Inspect the deployed map responses for Content-Encoding and transfer size with compression accepted before considering a change. No IIS or API edits.
+- Keep the fixed 2026 in `backend/Repositories/ExplorationMap/ExplorationMap.sql` unless the owner approves a change. Broader scripts, credential guards and root README cleanup require separate scope approval.
 
 ## Decisions & gotchas
 
