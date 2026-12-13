@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-13. Branch version 1.1.7.2, based on `main` at `8a5ae66` (PR #22 merged).
+Last updated 2026-12-13. Branch version 1.1.7.3, based on `main` at `f285a36` (PR #23 merged).
 
 ## Goal
 
@@ -24,7 +24,9 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
-Phase 3 work is local to `codex/map-checks`. See [the production benchmark](frontend/tests/pages/map-benchmark.md) for the 5,000-row run. Both maps stayed below 50 ms in sampled interactions. The baseline passed lint, typecheck, build and 989 frontend and 74 backend tests. Existing Vite chunk size and NuGet advisory warnings remain.
+PR #23 merged the Phase 3 map checks. See [the production benchmark](frontend/tests/pages/map-benchmark.md) for the 5,000-row run. Both maps stayed below 50 ms in sampled interactions. Existing Vite chunk size and NuGet advisory warnings remain.
+
+The approved local tooling on `tooling/local-checks` includes the root PowerShell runner, frontend check command, README instructions and opt-in settings password check. The runner passed lint, typecheck, both builds, 991 frontend tests and 74 backend tests. A simulated frontend failure stopped the runner and restored the original directory. Six isolated Git hook cases passed. The hook is disabled by default and cannot remove existing credentials.
 
 Exploration regression tests in `frontend/tests/pages/DrillMap/features.test.jsx` exercise filtering, 1,000 hit tests, 5,000 markers and deviation lines. All 991 frontend and 74 backend tests passed, including the unchanged golden projections. Lint, typecheck and both builds passed. The fixture has 149 rows without a Techno category, so 4,851 visible Techno holes is expected.
 
@@ -53,7 +55,7 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-All approved offline map tasks are complete. The branch is local and awaits review.
+All approved offline tasks are complete. Local tooling awaits publication and review.
 
 ## Next steps
 
@@ -67,7 +69,7 @@ All approved offline map tasks are complete. The branch is local and awaits revi
 - Three known collars per base map require trusted reference points and real data. Check Exploration on redox, geological and white grid, and Techno on geological and white grid. Golden projections passed offline.
 - Without VPN, production cold, cached and manual refresh timings remain unknown. Check first usable render under 2 seconds and each map response under 500 ms. Use a fresh profile to avoid synthetic cached data.
 - IIS compression is unverified. No local IIS server configuration was available. Inspect the deployed map responses for Content-Encoding and transfer size with compression accepted before considering a change. No IIS or API edits.
-- Keep the fixed 2026 in `backend/Repositories/ExplorationMap/ExplorationMap.sql` unless the owner approves a change. Broader scripts, credential guards and root README cleanup require separate scope approval.
+- Keep the fixed 2026 in `backend/Repositories/ExplorationMap/ExplorationMap.sql` unless the owner approves a change.
 
 ## Decisions & gotchas
 
@@ -95,6 +97,8 @@ All approved offline map tasks are complete. The branch is local and awaits revi
 - **Workflow** Update `HANDOFF.md` and commit each completed step with a clear message. Use one change per PR and let the owner merge. For website changes follow `VERSIONING.md`, run the appropriate version bump from `frontend/` and fill in the root `CHANGELOG.md` entry.
 
 ## How to run/test
+
+After installing dependencies, run `.\check.ps1` from the repository root for all checks or `npm run check` from `frontend/` for just the frontend. See the [README](README.md#checks) for optional hook setup.
 
 Frontend, from `frontend/`:
 
