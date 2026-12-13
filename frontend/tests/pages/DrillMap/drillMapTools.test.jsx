@@ -19,6 +19,9 @@ import { clearMapData } from "../../../src/state/mapDataStore.js";
 import { clearToasts } from "../../../src/components/Toast/toastStore.js";
 import { DATASET_IDS, clearCachedDataset } from "../../../src/services/cache/drillholeCache.js";
 import { parseSiteFeatures } from "../../../src/services/siteFeatures/siteFeatures.js";
+import {
+  EXPLORATION_PAGE, clickAt, ctrlClickAt, drawnKinds, drawnMarkerCount, hoverAt, loadMapImages, screenPointOf, selectedRingCount,
+} from "../TechnoMap/canvasMap.js";
 import { load } from "js-yaml";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -64,16 +67,20 @@ afterEach(() => {
 
 async function renderLoaded() {
   const result = render(<><DrillMap /><ToastContainer /></>);
-  await waitFor(() => expect(result.container.querySelectorAll(".drillhole-marker")).toHaveLength(RECORDS.length));
-  const image = result.container.querySelector(".base-map");
-  Object.defineProperty(image, "naturalWidth", { value: 1191 });
-  Object.defineProperty(image, "naturalHeight", { value: 842 });
-  await act(async () => fireEvent.load(image));
+  await waitFor(() => expect(screen.getByText(`${RECORDS.length} drillholes`)).toBeTruthy());
+  await loadMapImages(result.container);
+  expect(drawnMarkerCount(result.container)).toBe(RECORDS.length);
 
   return result;
 }
 
 const viewport = (container) => container.querySelector(".map-viewport");
+/** A hole's UTM position by id. */
+const utmOf = (holeId) => {
+  const { x, y } = RECORDS.find((record) => record.holeId === holeId);
+
+  return { x, y };
+};
 const press = (target, release, x, y) => {
   fireEvent.pointerDown(target, { button: 0, pointerId: 1, clientX: x, clientY: y });
   fireEvent.pointerUp(release, { button: 0, pointerId: 1, clientX: x, clientY: y });
@@ -185,9 +192,11 @@ describe("Exploration Map measurement", () => {
     const { container } = await renderLoaded();
     fireEvent.click(screen.getByRole("button", { name: "Measure distance" }));
 
-    press(container.querySelector(".drillhole-marker"), viewport(container), 200, 300);
+    const at = screenPointOf(utmOf("P-1"), EXPLORATION_PAGE);
+    press(viewport(container), viewport(container), at.x, at.y);
 
     expect(ends(container)).toBe(1);
+    expect(container.querySelector(".marker-tooltip")).toBeNull();
     expect(viewport(container).className).toContain("is-measuring");
   });
 
@@ -268,12 +277,11 @@ describe("Exploration Map measurement", () => {
     press(viewport(container), viewport(container), 200, 300);
 
     fireEvent.click(ruler);
-    const marker = container.querySelector(".drillhole-marker");
-    fireEvent.click(marker);
+    clickAt(container, utmOf("P-1"), EXPLORATION_PAGE);
 
     expect(container.querySelector(".measurement-layer")).toBeNull();
     expect(viewport(container).className).not.toContain("is-measuring");
-    expect(marker.className).toContain("is-pinned");
+    expect(container.querySelector(".marker-highlight.is-pinned")).toBeTruthy();
     expect(container.querySelector(".marker-tooltip.is-pinned")).toBeTruthy();
   });
 });
@@ -312,7 +320,10 @@ describe("Exploration Map base maps", () => {
   beforeEach(() => localStorage.clear());
 
   const image = (container) => container.querySelector(".base-map");
-  const markerPositions = (container) => [...container.querySelectorAll(".drillhole-feature")].map((feature) => feature.getAttribute("style"));
+  // The centre of every marker the last frame stamped, in drawing order (rings left out).
+  const markerPositions = (container) => container.querySelector("canvas.drillhole-layer").__calls
+    .filter(([name, sprite]) => name === "drawImage" && !sprite.dataset.sprite.startsWith("ring:"))
+    .map(([, , x, y, w, h]) => ({ x: x + w / 2, y: y + h / 2 }));
   const choose = (name) => {
     fireEvent.click(screen.getByRole("button", { name: "Base map" }));
     fireEvent.click(screen.getByRole("menuitemradio", { name }));
@@ -341,9 +352,16 @@ describe("Exploration Map base maps", () => {
     expect(image(container).getAttribute("src")).toBe(geological.imageSrc);
     expect(image(container).getAttribute("src")).not.toBe("/base-map3.svg");
     expect(ends(container)).toBe(0);
-    const expected = RECORDS.map((record) => convertUtmToMapPosition(record, geological.bounds));
-    expect(markerPositions(container)).toEqual(expected.map(({ xPercent, yPercent }) => `left: ${xPercent}%; top: ${yPercent}%;`));
-    expect(markerPositions(container)).not.toEqual(onRedox);
+    // Both images are 1191 x 842 here, so only the corners move the holes.
+    // RECORDS are in drawing order (the rig, R-1, is last); stamps snap to whole px.
+    const expected = RECORDS.map((record) => screenPointOf(record, { ...EXPLORATION_PAGE, bounds: geological.bounds }));
+    const placed = markerPositions(container);
+    expect(placed).toHaveLength(RECORDS.length);
+    placed.forEach((point, index) => {
+      expect(Math.abs(point.x - expected[index].x)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(point.y - expected[index].y)).toBeLessThanOrEqual(0.5);
+    });
+    expect(placed).not.toEqual(onRedox);
   });
 
   it("resets the view once the newly chosen image has loaded", async () => {
@@ -388,8 +406,8 @@ describe("help", () => {
 });
 
 describe("Exploration Map Layers panel", () => {
-  const markerIds = (container) => [...container.querySelectorAll(".drillhole-marker")]
-    .map((marker) => marker.getAttribute("aria-label").split(" ").find((word) => /-\d/.test(word)));
+  // P-1 is the triangle, S-1 the square, R-1 the rig.
+  const drawnShapes = (container) => drawnKinds(container).map((sprite) => sprite.split(":")[0]);
 
   it("hides producers, drillholes and drill rigs, fades them in the legend, and remembers the choice", async () => {
     const { container } = await renderLoaded();
@@ -399,22 +417,22 @@ describe("Exploration Map Layers panel", () => {
       .toEqual(["Producer", "Drillhole", "Drill Rig", "Deviation line", "Pilot Factory", "Mud Pit"]);
 
     fireEvent.click(within(panel).getByRole("checkbox", { name: "Producer" }));
-    expect(markerIds(container).sort()).toEqual(["R-1,", "S-1,"]);
+    expect(drawnShapes(container)).toEqual(["square", "rig"]);
     const legendRow = within(container.querySelector(".map-legend")).getByText("Producer").closest("li");
     expect(legendRow.className).toContain("is-hidden");
 
     fireEvent.click(within(panel).getByRole("checkbox", { name: "Drill Rig" }));
-    expect(markerIds(container)).toEqual(["S-1,"]);
+    expect(drawnShapes(container)).toEqual(["square"]);
     expect(JSON.parse(localStorage.getItem("exploration-map:filters"))).toMatchObject({ producer: false, rig: false, drillhole: true });
 
     fireEvent.click(within(panel).getByRole("checkbox", { name: "Deviation line" }));
     expect(within(container.querySelector(".map-legend__features")).getByText("Deviation line").closest("li").className).toContain("is-hidden");
     fireEvent.click(within(panel).getByRole("button", { name: "Hide All" }));
-    expect(container.querySelectorAll(".drillhole-marker")).toHaveLength(0);
+    expect(drawnMarkerCount(container)).toBe(0);
     // GT and Redox are a key only: they stay, never faded.
     expect(container.querySelectorAll(".map-legend__gt li.is-hidden, .map-legend__redox li.is-hidden")).toHaveLength(0);
     fireEvent.click(within(panel).getByRole("button", { name: "Show All" }));
-    expect(container.querySelectorAll(".drillhole-marker")).toHaveLength(RECORDS.length);
+    expect(drawnMarkerCount(container)).toBe(RECORDS.length);
   });
 
   it("turns the pilot factory and the mud pit on and off independently", async () => {
@@ -463,7 +481,7 @@ describe("Exploration Map area select and table", () => {
     expect(headers).toEqual(["Hole ID", "Hole Purpose", "Hole Status", "X (m)", "Y (m)", "Z (m)", "Coordinate Type", "Year", "Campaign", "GT", "Max Depth (m)", "Azimuth", "Final Deviation (m)"]);
     // The hidden rig is not picked up.
     expect([...table.querySelectorAll("tbody tr[data-key]")].map((row) => row.querySelector("td:nth-child(2)").textContent).sort()).toEqual(["P-1", "S-1"]);
-    expect(container.querySelectorAll(".drillhole-marker.is-selected")).toHaveLength(2);
+    expect(selectedRingCount(container)).toBe(2);
 
     fireEvent.click(within(table).getByRole("button", { name: "Clear selection" }));
     expect(screen.queryByRole("region", { name: "Selected drillholes" })).toBeNull();
@@ -485,34 +503,31 @@ describe("Exploration Map area select and table", () => {
 });
 
 describe("Exploration Map tooltip", () => {
-  const markerFor = (container, id) => [...container.querySelectorAll(".drillhole-marker")]
-    .find((node) => node.getAttribute("aria-label").includes(id));
-
   it("shows one floating tooltip on hover and pins it on click until Esc", async () => {
     const { container } = await renderLoaded();
-    const marker = markerFor(container, "P-1");
 
-    fireEvent.pointerEnter(marker);
-    const tooltip = container.querySelector(".marker-tooltip");
+    const tooltip = hoverAt(container, utmOf("P-1"), EXPLORATION_PAGE);
     expect(tooltip.getAttribute("data-hole")).toBe("P-1");
     expect(tooltip.className).toContain("drillhole-marker--producer");
     expect(tooltip.querySelector("strong").textContent).toBe("P-1");
     expect(tooltip.querySelectorAll(".drillhole-tooltip__fields dt")).toHaveLength(13);
-    fireEvent.pointerLeave(marker);
+    expect(container.querySelector(".marker-highlight.is-hovered")).toBeTruthy();
+    fireEvent.pointerLeave(viewport(container));
     expect(container.querySelector(".marker-tooltip")).toBeNull();
 
-    fireEvent.click(marker);
+    clickAt(container, utmOf("P-1"), EXPLORATION_PAGE);
     expect(container.querySelector(".marker-tooltip.is-pinned")).toBeTruthy();
-    expect(marker.className).toContain("is-pinned");
+    expect(container.querySelector(".marker-highlight.is-pinned")).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(container.querySelector(".marker-tooltip")).toBeNull();
   });
 
   it("adds a hole to the selection with Ctrl+click", async () => {
     const { container } = await renderLoaded();
-    fireEvent.click(markerFor(container, "S-1"), { ctrlKey: true });
+    ctrlClickAt(container, utmOf("S-1"), EXPLORATION_PAGE);
 
     expect(screen.getByRole("region", { name: "Selected drillholes" })).toBeTruthy();
-    expect(markerFor(container, "S-1").className).toContain("is-selected");
+    expect(selectedRingCount(container)).toBe(1);
+    expect(container.querySelector(".marker-tooltip")).toBeNull();
   });
 });

@@ -4,6 +4,16 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.7.0 - 2026-12-13
+
+- Exploration Map: panning, zooming and showing or hiding layers are now as
+  smooth as on the Techno Map, even with thousands of holes. The holes are
+  drawn the same way the Techno Map draws them, so they look, sit and colour
+  the same as before.
+- Exploration Map: hovering or clicking a hole works as on the Techno Map. The
+  pointer turns into a hand over a hole, and the hovered or pinned hole gets a
+  ring. Holes can no longer be reached one by one with the Tab key.
+
 ## 1.1.6.1 - 2026-12-13
 
 - No visible change. The Techno Map's canvas marker layer is now shared map

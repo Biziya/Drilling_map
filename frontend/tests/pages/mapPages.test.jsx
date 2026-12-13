@@ -5,7 +5,7 @@ import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../../src/App.jsx";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
-import { drawnKinds, drawnMarkerCount, hoverAt, loadMapImages, mockViewportBox } from "./TechnoMap/canvasMap.js";
+import { EXPLORATION_PAGE, drawnKinds, drawnMarkerCount, hoverAt, loadMapImages, mockViewportBox } from "./TechnoMap/canvasMap.js";
 import DrillMap from "../../src/pages/DrillMap/DrillMap.jsx";
 import TechnoMap from "../../src/pages/TechnoMap/TechnoMap.jsx";
 import { clearAllMapViews, readMapView, writeMapView } from "../../src/state/mapViewStore.js";
@@ -85,6 +85,13 @@ const technoTooltipFor = (container, holeId, records = RECORDS) => {
   return hoverAt(container, { x: record.x, y: record.y });
 };
 
+/** The same on the Exploration Map. */
+const explorationTooltipFor = (container, holeId) => {
+  const record = RECORDS.find((entry) => entry.holeId === holeId);
+
+  return hoverAt(container, { x: record.x, y: record.y }, EXPLORATION_PAGE);
+};
+
 describe("map pages", () => {
   describe("titles", () => {
     it("titles the browser tab and the sidebar brand Drilling Map", async () => {
@@ -146,52 +153,27 @@ describe("map pages", () => {
   });
 
   describe("Exploration Map markers", () => {
-    const explMarkerClass = (container, holeId) => [
-      ...container.querySelectorAll(".drillhole-marker"),
-    ].find((node) => node.getAttribute("aria-label").includes(holeId)).className;
-
     it("applies the documented priority", async () => {
-      const { container } = await renderPage(DrillMap);
+      const { container } = await renderTechnoMap(DrillMap);
 
-      expect(explMarkerClass(container, "P-1")).toContain("drillhole-marker--producer");
-      expect(explMarkerClass(container, "I-1")).toContain("drillhole-marker--injector");
-      expect(explMarkerClass(container, "R-1")).toContain("drillhole-marker--rig");
-      expect(explMarkerClass(container, "S-1")).toContain("drillhole-marker--drillhole");
+      expect(explorationTooltipFor(container, "P-1").className).toContain("drillhole-marker--producer");
+      expect(explorationTooltipFor(container, "I-1").className).toContain("drillhole-marker--injector");
+      expect(explorationTooltipFor(container, "R-1").className).toContain("drillhole-marker--rig");
+      expect(explorationTooltipFor(container, "S-1").className).toContain("drillhole-marker--drillhole");
     });
 
-    it("draws a triangle, a square and a rig icon", async () => {
-      const { container } = await renderPage(DrillMap);
+    // Shape by purpose, colour by GT band; the rig icon last, on top.
+    it("draws triangles and squares in their GT colours, and the rig icon", async () => {
+      const { container } = await renderTechnoMap(DrillMap);
 
-      expect(container.querySelector(".marker-symbol--triangle")).toBeTruthy();
-      expect(container.querySelector(".marker-symbol--square")).toBeTruthy();
-      expect(container.querySelector(".rig-marker-icon").getAttribute("src"))
-        .toBe("/rig.svg");
-    });
-
-    // "Never display both the rig and drillhole marker for the same drillhole."
-    it("gives the in-progress producer a rig and no triangle beneath it", async () => {
-      const { container } = await renderPage(DrillMap);
-      const rig = [...container.querySelectorAll(".drillhole-marker")]
-        .find((node) => node.getAttribute("aria-label").includes("R-1"));
-
-      expect(rig.querySelector(".rig-marker-icon")).toBeTruthy();
-      expect(rig.querySelector(".marker-symbol")).toBeNull();
+      expect(drawnKinds(container)).toEqual(["triangle:#22c55e", "square:#38bdf8", "square:#facc15", "square:#22c55e", "rig"]);
+      expect(container.querySelector(".rig-sprite-source").getAttribute("src")).toBe("/rig.svg");
     });
 
     it("shows HoleStatus in the tooltip", async () => {
-      // The one floating tooltip is placed in viewport px: it needs a laid-out
-      // viewport and a loaded base map.
-      mockViewportBox();
-      const { container } = await renderPage(DrillMap);
-      const image = container.querySelector(".drill-map-page .base-map");
-      Object.defineProperty(image, "naturalWidth", { value: 1191 });
-      Object.defineProperty(image, "naturalHeight", { value: 842 });
-      await act(async () => fireEvent.load(image));
-      const marker = [...container.querySelectorAll(".drillhole-marker")]
-        .find((node) => node.getAttribute("aria-label").includes("I-1"));
-      fireEvent.pointerEnter(marker);
+      const { container } = await renderTechnoMap(DrillMap);
 
-      expect(container.querySelector(".marker-tooltip .drillhole-tooltip").textContent)
+      expect(explorationTooltipFor(container, "I-1").querySelector(".drillhole-tooltip").textContent)
         .toContain("Hole StatusVALIDATED");
     });
   });
@@ -233,13 +215,12 @@ describe("map pages", () => {
         text: () => Promise.resolve(JSON.stringify(withDuplicate)),
       }));
 
-      const { container } = await renderPage(DrillMap);
-      const markers = [...container.querySelectorAll(".drillhole-marker")]
-        .filter((node) => node.getAttribute("aria-label").includes("P-1"));
+      const { container } = await renderTechnoMap(DrillMap);
 
-      expect(markers).toHaveLength(1);
-      expect(markers[0].querySelector(".rig-marker-icon")).toBeTruthy();
-      expect(markers[0].querySelector(".marker-symbol")).toBeNull();
+      // Five holes, P-1 among them once, and drawn as a rig with no triangle beneath it.
+      expect(drawnMarkerCount(container)).toBe(RECORDS.length);
+      expect(explorationTooltipFor(container, "P-1").className).toContain("drillhole-marker--rig");
+      expect(drawnKinds(container).filter((kind) => kind.startsWith("triangle"))).toHaveLength(0);
     });
   });
 
@@ -324,7 +305,7 @@ describe("map pages", () => {
 
       expect((await screen.findByRole("alert")).textContent).toContain(MAP_DATA_MESSAGES.failed);
       expect(container.querySelector(".map-state--unavailable")).toBeTruthy();
-      expect(container.querySelectorAll(".drillhole-marker")).toHaveLength(0);
+      expect(drawnMarkerCount(container)).toBe(0);
       expect(screen.getByRole("button", { name: "Refresh map data" }).disabled).toBe(false);
     });
 
@@ -338,7 +319,7 @@ describe("map pages", () => {
 
     it("does not refetch when switching back to a loaded page", async () => {
       render(<App />);
-      await waitFor(() => expect(document.querySelectorAll(".drillhole-marker").length).toBeGreaterThan(0));
+      await waitFor(() => expect(screen.getByText(`${RECORDS.length} drillholes`)).toBeTruthy());
       const mapRequests = () => fetch.mock.calls.filter(([url]) => String(url).includes("/api/exploration-map"));
       expect(mapRequests()).toHaveLength(1);
 
@@ -347,7 +328,7 @@ describe("map pages", () => {
       await act(async () => {});
 
       expect(mapRequests()).toHaveLength(1);
-      expect(document.querySelectorAll(".drillhole-marker").length).toBeGreaterThan(0);
+      expect(screen.getByText(`${RECORDS.length} drillholes`)).toBeTruthy();
     });
   });
 

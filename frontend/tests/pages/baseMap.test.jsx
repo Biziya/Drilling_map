@@ -199,7 +199,6 @@ describe.each(PAGES)("$name base map", ({
       localStorage.setItem(key, JSON.stringify("geological"));
       writeMapView(mapId, { scale: 1.8, translateX: -120, translateY: -40 });
       const { container } = await renderPage(Page);
-      const before = [...container.querySelectorAll(".drillhole-marker")].map((marker) => marker.parentElement.getAttribute("style"));
       const canvasStyle = container.querySelector(".map-canvas").getAttribute("style");
 
       choose("White Grid Map");
@@ -209,7 +208,6 @@ describe.each(PAGES)("$name base map", ({
       expect(container.querySelector(".coordinate-grid")).not.toBeNull();
       expect(container.querySelector(".coordinate-grid").nextElementSibling.classList.contains("map-canvas")).toBe(true);
       expect(container.querySelector(".map-canvas").getAttribute("style")).toBe(canvasStyle);
-      expect([...container.querySelectorAll(".drillhole-marker")].map((marker) => marker.parentElement.getAttribute("style"))).toEqual(before);
       expect(readMapView(mapId, null)).toEqual({ scale: 1.8, translateX: -120, translateY: -40 });
 
       choose(imageLabel);

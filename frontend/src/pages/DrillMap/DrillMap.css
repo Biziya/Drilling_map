@@ -1,7 +1,6 @@
 /* DrillMap styles, scoped under .drill-map-page so they cannot reach the other
-   map page. Plain CSS (not utilities) where rules read the runtime
-   --inverse-map-scale and --status-color variables or need pseudo-elements
-   and clip paths. */
+   map page. Plain CSS (not utilities) where rules read runtime variables
+   (--status-color, --marker-half) or need pseudo-elements and clip paths. */
 
 
 /* Floating map controls, as on the Techno Map: one inset from the map edges,
@@ -128,90 +127,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-.drill-map-page .drillhole-feature {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-
-.drill-map-page .deviation-line-vector {
+/* Markers and deviation lines: one viewport-sized canvas above the base map
+   (shared/map/markerLayer.ts). It takes no pointer events; the page hit-tests instead. */
+.drill-map-page .drillhole-layer {
   position: absolute;
   top: 0;
   left: 0;
-  z-index: 1;
-  display: block;
-  overflow: visible;
+  z-index: 3;
   pointer-events: none;
 }
 
-.drill-map-page .deviation-line-vector line {
-  stroke: #ff0000;
-  stroke-width: var(--inverse-map-scale, 1);
-  stroke-linecap: round;
-}
+/* Only the rig sprite's source image: loaded, never shown. */
+.drill-map-page .rig-sprite-source { display: none; }
 
-.drill-map-page .drillhole-marker {
+.drill-map-page .map-viewport.is-over-marker:not(.is-dragging) { cursor: pointer; }
+
+/* A ring around a marker (shared/map/components/MarkerHighlight): blue while
+   hovered, green while pinned. Selected holes are ringed on the canvas. */
+.drill-map-page .marker-highlight {
   position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  cursor: pointer;
-  transform: scale(var(--inverse-map-scale, 1)) translate(-50%, -50%);
-  transform-origin: 0 0;
-}
-
-.drill-map-page .drillhole-marker:hover { z-index: 20; }
-
-/* Rings around a marker: blue while hovered, green while pinned or selected. */
-.drill-map-page .drillhole-marker::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 22px;
-  height: 22px;
+  z-index: 9;
+  width: calc(2 * var(--marker-half, 8px) + 8px);
+  height: calc(2 * var(--marker-half, 8px) + 8px);
   border: 2px solid #fff;
   border-radius: 50%;
   box-shadow: 0 0 0 2.5px var(--ring-color), 0 1px 6px rgba(0, 0, 0, .35);
-  content: '';
   transform: translate(-50%, -50%);
   pointer-events: none;
-  visibility: hidden;
 }
 
-.drill-map-page .drillhole-marker--rig::after { width: 34px; height: 34px; }
-.drill-map-page .drillhole-marker:hover::after { --ring-color: var(--hover-color); visibility: visible; }
-.drill-map-page .drillhole-marker.is-selected::after,
-.drill-map-page .drillhole-marker.is-pinned::after { --ring-color: var(--pinned-color); visibility: visible; }
-.drill-map-page .drillhole-marker.is-selected,
-.drill-map-page .drillhole-marker.is-pinned { z-index: 15; }
-.drill-map-page .map-viewport.is-measuring .drillhole-marker::after,
-.drill-map-page .map-viewport.is-selecting .drillhole-marker::after { visibility: hidden; }
-
-.drill-map-page .drillhole-marker--rig {
-  width: 32px;
-  height: 32px;
-}
-
-.drill-map-page .rig-marker-icon {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5));
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.drill-map-page .drillhole-marker:focus-visible .marker-symbol {
-  outline: 3px solid rgba(255, 255, 255, .95);
-  box-shadow: 0 0 0 5px #1d4ed8;
-}
+.drill-map-page .marker-highlight.is-hovered { --ring-color: var(--hover-color); }
+.drill-map-page .marker-highlight.is-pinned { --ring-color: var(--pinned-color); }
 
 .drill-map-page .marker-symbol {
   position: absolute;
@@ -315,7 +261,6 @@
 
 /* While measuring, presses fall through markers to the map, and no tooltip
    shows, so any point can be picked, a marker's position included. */
-.drill-map-page .map-viewport.is-measuring .drillhole-marker { pointer-events: none; }
 
 .drill-map-page .measurement-layer {
   position: absolute;
