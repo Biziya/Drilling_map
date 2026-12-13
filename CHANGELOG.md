@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.1.7.1 - 2026-12-13
+
+- No visible change. The two maps now share one stylesheet for everything
+  they style the same way, so a change to the header, toolbar, panels or scale
+  bar is made once for both.
+
 ## 1.1.7.0 - 2026-12-13
 
 - Exploration Map: panning, zooming and showing or hiding layers are now as

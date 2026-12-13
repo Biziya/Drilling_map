@@ -49,6 +49,8 @@ import type { MarkerFeature } from './utils/markerLayer';
 import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
 import type { Point, StyleWithCssVariables, UtmCoordinates } from '../../types/map';
+// The shared map styles first, so this page's own rules can follow them.
+import '../../shared/map/map.css';
 import './TechnoMap.css';
 
 /**
@@ -300,7 +302,7 @@ function TechnoMap() {
   };
 
   return (
-    <section className="techno-map-page" style={PAGE_STYLE}>
+    <section className="map-page techno-map-page" style={PAGE_STYLE}>
       <header className="map-header">
         <div className="map-header__title">
           <h1>{MAP_CONFIG.title}</h1>

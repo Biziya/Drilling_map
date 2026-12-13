@@ -44,6 +44,8 @@ import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
 import { readDrillholeText } from '../../utils/drillholeFields';
 import type { Point, StyleWithCssVariables, UtmCoordinates } from '../../types/map';
+// The shared map styles first, so this page's own rules can follow them.
+import '../../shared/map/map.css';
 import './DrillMap.css';
 
 /**
@@ -253,7 +255,7 @@ function DrillMap() {
   const tooltipHoleId = tooltipFeature ? readDrillholeText(tooltipFeature.drillhole, 'holeId') ?? 'unidentified hole' : '';
 
   return (
-    <section className="drill-map-page" style={PAGE_STYLE}>
+    <section className="map-page drill-map-page" style={PAGE_STYLE}>
       <header className="map-header">
         <h1>{MAP_CONFIG.title}</h1>
         <div className="mb-[3px] flex shrink-0 items-center gap-2">
