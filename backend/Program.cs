@@ -4,6 +4,7 @@ using Backend.Repositories.TechnoMap;
 using Backend.Repositories.Dashboard;
 using Backend.Models.Dashboard;
 using Backend.Services;
+using Backend.Controllers;
 using Dapper;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,13 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
+
+// Only /api/me challenges the browser. IIS handles Windows authentication in production.
+var negotiate = builder.Configuration.GetValue<bool?>("AccountNegotiate")
+    ?? (OperatingSystem.IsWindows() && builder.Environment.IsDevelopment());
+builder.Services.AddSingleton(new AccountAuthentication(negotiate));
+if (negotiate)
+    builder.Services.AddAuthentication().AddNegotiate();
 
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
@@ -73,6 +81,8 @@ if (app.Environment.IsDevelopment())
     });
 }
 app.UseCors("ReactFrontend");
+if (negotiate)
+    app.UseAuthentication();
 
 // Liveness probe for the frontend's Online/Offline indicator. Deliberately
 // does not touch the database: it answers "is the API up?".

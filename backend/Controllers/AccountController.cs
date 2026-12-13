@@ -1,20 +1,27 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
+public sealed record AccountAuthentication(bool Negotiate);
+
 [ApiController]
 [Route("api/me")]
 [EnableCors("Account")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AccountController : ControllerBase
+public sealed class AccountController(AccountAuthentication authentication) : ControllerBase
 {
     [HttpGet]
     public ActionResult<AccountInfo> Me()
     {
-        if (User.Identity is not ClaimsIdentity { IsAuthenticated: true } identity ||
-            string.IsNullOrWhiteSpace(identity.Name))
+        if (User.Identity is not ClaimsIdentity { IsAuthenticated: true } identity)
+        {
+            if (authentication.Negotiate) return Challenge(NegotiateDefaults.AuthenticationScheme);
+            return Unauthorized();
+        }
+        if (string.IsNullOrWhiteSpace(identity.Name))
             return Unauthorized();
 
         var account = identity.Name;

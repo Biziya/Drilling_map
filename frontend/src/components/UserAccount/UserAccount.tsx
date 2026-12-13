@@ -100,6 +100,8 @@ export default function UserAccount() {
               <dl>
                 <dt>Account</dt><dd title={user.account}>{user.account}</dd>
                 <dt>Domain</dt><dd title={user.domain ?? undefined}>{user.domain || 'Unavailable'}</dd>
+                {/* Display only until the backend supplies access levels. */}
+                <dt>Access level</dt><dd>Developer</dd>
                 <dt>Last verified</dt><dd>{verifiedTime(user.lastVerified)}</dd>
               </dl>
             </>

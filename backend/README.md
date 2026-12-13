@@ -10,11 +10,17 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 
 ## Signed-in account
 
-`GET /api/me` reads the authenticated request identity supplied by the API host.
-IIS Windows Authentication must supply that identity to the **backend**. A sign-in
-on the frontend site alone does not identify the caller on a separate API.
-Anonymous requests, including standalone development runs without authentication,
-return 401. The endpoint ignores identity headers and uses neither SQL nor the query cache.
+`GET /api/me` uses the authenticated request identity and ignores caller-supplied identity headers.
+On Windows in Development, standalone Kestrel challenges anonymous account requests
+with `401 WWW-Authenticate: Negotiate`. A browser that supports integrated Windows
+authentication then sends the Windows sign-in response. No other endpoint requires sign-in.
+Run the API with the http launch profile and open `http://localhost:5173`.
+Restart the API after changing authentication settings, then click Retry in the card.
+
+Production keeps host-managed authentication by default. IIS Windows Authentication
+must supply the identity to the **backend**. For standalone Windows Kestrel hosting,
+set `AccountNegotiate=true` only when clients connect directly to Kestrel.
+Set it to `false` to leave authentication to the host in Development as well.
 
 When the frontend and API use different origins, set the backend environment variable
 `AccountFrontendOrigin` to the exact trusted frontend origin (scheme, host and optional
