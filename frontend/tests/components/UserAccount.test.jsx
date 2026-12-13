@@ -23,6 +23,7 @@ it('loads once, displays local details, toggles and restores focus', async () =>
   expect(document.activeElement).toBe(screen.getByRole('dialog'));
   expect(screen.getByTitle(user.account).textContent).toBe(user.account);
   expect(screen.getByText('BDOM')).toBeTruthy();
+  expect(screen.getByText('Access level').nextElementSibling.textContent).toBe('Developer');
   expect(screen.getByText('11/5/2026, 9:54:10 PM')).toBeTruthy();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(document.activeElement).toBe(button());
@@ -42,6 +43,7 @@ it('allows retry after an anonymous response and prefers display initials', asyn
   await waitFor(() => expect(button().getAttribute('aria-busy')).toBe('false'));
   fireEvent.click(button());
   expect(screen.getByText('Unable to load user information')).toBeTruthy();
+  expect(screen.queryByText('Developer')).toBeNull();
   fireEvent.click(screen.getByText('Retry'));
   await screen.findByText('Unavailable');
   expect(button().textContent).toBe('JS');
