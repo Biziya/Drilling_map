@@ -30,6 +30,8 @@ Exploration regression tests in `frontend/tests/pages/DrillMap/features.test.jsx
 
 The [proposed map review checklist](frontend/tests/pages/map-benchmark.md#proposed-map-review-checklist) covers both maps and the manual checks still needed on real data.
 
+Local branch review tightened the Exploration hover assertion. All 1,000 sampled marker centres must resolve to the expected feature keys after hiding producers. The full checks passed again, with existing warnings unchanged.
+
 Previously merged work follows.
 
 | PR | What |
@@ -57,7 +59,7 @@ All approved offline map tasks are complete. The branch is local and awaits revi
 
 1. Have the database owner rotate the exposed credential.
 2. With VPN and reference data, perform the map review checklist and collect the measurements below.
-3. Review the branch and decide whether production results warrant any further performance work.
+3. Decide whether production measurements warrant any further performance work.
 
 ## Blocked / questions
 
