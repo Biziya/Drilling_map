@@ -128,6 +128,23 @@ describe("page config independence", () => {
   });
 });
 
+// The map styles both map pages share. Both pages carry .map-page next to
+// their own root class; Weekly Geos does not, so none of it reaches the dashboard.
+describe("shared map stylesheet", () => {
+  const css = readFileSync(resolve(PAGES_DIR, "../shared/map/map.css"), "utf8");
+
+  it("scopes every selector under .map-page", () => {
+    const selectors = styleRuleSelectors(css);
+
+    expect(selectors.length).toBeGreaterThan(50);
+    expect(selectors.filter((selector) => !/^\.map-page(?![\w-])/.test(selector))).toEqual([]);
+  });
+
+  it.each(PAGES.map(({ rootClass }) => rootClass))("never mentions .%s", (rootClass) => {
+    expect(styleRuleSelectors(css).join("\n")).not.toContain(rootClass);
+  });
+});
+
 describe.each(PAGES)("$name source independence", ({ name, rootClass, css, minFiles }) => {
   const pageDir = join(PAGES_DIR, name);
   const files = sourceFiles(pageDir);
@@ -162,7 +179,9 @@ describe.each(PAGES)("$name source independence", ({ name, rootClass, css, minFi
     const selectors = styleRuleSelectors(readFileSync(join(pageDir, css), "utf8"));
     const scoped = new RegExp(`^\\.${rootClass}(?![\\w-])`);
 
-    expect(selectors.length).toBeGreaterThan(10);
+    // A few rules at least, so a parser that finds nothing cannot pass. The
+    // map pages keep only what differs; the rest is in shared/map/map.css.
+    expect(selectors.length).toBeGreaterThan(5);
     expect(selectors.filter((selector) => !scoped.test(selector))).toEqual([]);
   });
 
