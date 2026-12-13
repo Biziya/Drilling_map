@@ -22,7 +22,11 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 **Scope now:** only the two maps. The owner said not to touch the dashboards (Drilling Details, Drilling by Rig) any more.
 
-## Done (all merged to `main`)
+## Done
+
+Phase 3 work is local to `codex/map-checks`. See [the production benchmark](frontend/tests/pages/map-benchmark.md) for the 5,000-row run. Both maps stayed below 50 ms in sampled interactions. The baseline passed lint, typecheck, build and 989 frontend and 74 backend tests. Existing Vite chunk size and NuGet advisory warnings remain.
+
+Previously merged work follows.
 
 | PR | What |
 |---|---|
@@ -41,17 +45,13 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 **Verification history**
 - Claude reported 989 passing frontend tests and clean lint, typecheck and build checks. Backend tests were reported passing with four existing NU1902/NU1903 build warnings. No checks were rerun for this documentation-only handoff.
-- PR #21 compared a production baseline with a development build. A single layer toggle still measured 50–100 ms on both development pages. The under-50 ms target needs a comparable production run.
 
 ## In progress
 
-Claude stopped on `docs/handoff` after committing this document at `ab25bed`. The checkpoint found no pending edits. The canvas and CSS changes are already on main in `frontend/src/shared/map/markerLayer.ts`, `frontend/src/shared/map/components/DrillholeLayer.tsx` and `frontend/src/shared/map/map.css`.
-
-One Phase 3 proposal remains pending approval. No implementation has started. Wait for the owner's **go** before editing code.
+Exploration Map regression coverage for the 5,000-hole fixture.
 
 ## Next steps
 
-1. After approval, benchmark both maps offline with the same production build, browser, viewport and 5,000-hole fixture from `frontend/tests/pages/TechnoMap/perfDataset.js`. Record filter toggle, Hide/Show All, tooltip and pan timings. Use a separate browser profile.
 2. Add Exploration coverage in `frontend/tests/pages/DrillMap/features.test.jsx` alongside the Techno checks in `frontend/tests/pages/TechnoMap/markerLayer.test.js` and `frontend/tests/pages/TechnoMap/selectionScale.test.jsx`. Keep browser timings separate from unit test timings. Verify `frontend/tests/pages/goldenProjection.test.js` without regenerating snapshots.
 3. Propose a short map review checklist. Broader ideas remain outside the current map scope pending separate approval. These include a local `check.ps1`, a `frontend/package.json` check script, a credential guard and correcting the stale no-backend-tests claim in `README.md`.
 4. **Optional, not started:**
