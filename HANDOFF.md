@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-13. Branch `codex/user-account` version 1.2.0.0, based on `main` at `593147d` (PR #24 merged).
+Last updated 2026-12-13. Branch `codex/account-access-level` version 1.2.1.0, based on `main` at `58d8c70` (PR #25 merged).
 
 ## Goal
 
@@ -23,6 +23,11 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 **Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
+
+Commit `27c8241` shows Developer in the shared account card for every signed-in user.
+This temporary frontend label grants no permissions. Replace it when the backend supplies roles.
+Lint, typecheck, frontend build and 994 tests passed. A running API locked the Debug executable,
+so the backend build and 77 tests were verified in Release without stopping it.
 
 Commit `cc62be5` added the shared avatar and keyboard-accessible account card in
 `frontend/src/components/UserAccount/` and `GET /api/me` in
