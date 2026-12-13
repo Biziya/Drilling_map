@@ -28,6 +28,8 @@ Phase 3 work is local to `codex/map-checks`. See [the production benchmark](fron
 
 Exploration regression tests in `frontend/tests/pages/DrillMap/features.test.jsx` exercise filtering, 1,000 hit tests, 5,000 markers and deviation lines. All 991 frontend and 74 backend tests passed, including the unchanged golden projections. Lint, typecheck and both builds passed. The fixture has 149 rows without a Techno category, so 4,851 visible Techno holes is expected.
 
+The [proposed map review checklist](frontend/tests/pages/map-benchmark.md#proposed-map-review-checklist) covers both maps and the manual checks still needed on real data.
+
 Previously merged work follows.
 
 | PR | What |
@@ -50,11 +52,11 @@ Previously merged work follows.
 
 ## In progress
 
-Map review checklist proposal.
+Optional map performance assessment.
 
 ## Next steps
 
-3. Propose a short map review checklist. Broader ideas remain outside the current map scope pending separate approval. These include a local `check.ps1`, a `frontend/package.json` check script, a credential guard and correcting the stale no-backend-tests claim in `README.md`.
+Broader ideas remain outside the current map scope pending separate approval. These include a local `check.ps1`, a `frontend/package.json` check script, a credential guard and correcting the stale no-backend-tests claim in `README.md`.
 4. **Optional, not started:**
    1. P3: response compression for the map API. First check whether IIS already compresses.
    2. P7: lazy-load the Techno Map page. Measure first.
