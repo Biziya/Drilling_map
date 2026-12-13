@@ -111,6 +111,7 @@ describe("Weekly Geos navigation", () => {
 
     // Lazily loaded, so it is a tick behind the click.
     expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "User account" }).closest("header")).toBeTruthy();
     await waitForDashboard();
   });
 

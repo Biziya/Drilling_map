@@ -1,5 +1,6 @@
 import MapScreenshot from '../../components/MapScreenshot/MapScreenshot';
 import HelpButton from '../../components/HelpDialog/HelpDialog';
+import UserAccount from '../../components/UserAccount/UserAccount';
 import type { CaptureRect } from '../../components/MapScreenshot/MapScreenshot';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, SyntheticEvent } from 'react';
@@ -313,6 +314,7 @@ function TechnoMap() {
           {/* Unique holes a filter can show: the same set the selection table draws from. */}
           <strong>{featuresByKey.size} drillholes</strong>
           <HelpButton title={MAP_CONFIG.title} sections={HELP_SECTIONS} />
+          <UserAccount />
         </div>
       </header>
 

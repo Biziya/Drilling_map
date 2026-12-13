@@ -360,6 +360,11 @@
   .map-page .map-header strong { display: none; }
 }
 
+@media (max-width: 440px) {
+  .map-page .map-header { flex-wrap: wrap; gap: 6px; }
+  .map-page .map-header > :last-child { margin-left: auto; }
+}
+
 @media (max-height: 700px) {
   .map-page {
     gap: 7px;

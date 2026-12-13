@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-13. Branch version 1.1.7.3, based on `main` at `f285a36` (PR #23 merged).
+Last updated 2026-12-13. Branch `codex/user-account` version 1.2.0.0, based on `main` at `593147d` (PR #24 merged).
 
 ## Goal
 
@@ -20,9 +20,17 @@ The current work is a quality, simplification and performance review done in pha
 
 The full report and ranked plan live outside the repo, in the Claude Code plan file `pasted-content-id-7dd8-drilling-moonlit-popcorn.md`.
 
-**Scope now:** only the two maps. The owner said not to touch the dashboards (Drilling Details, Drilling by Rig) any more.
+**Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
+
+Commit `cc62be5` added the shared avatar and keyboard-accessible account card in
+`frontend/src/components/UserAccount/` and `GET /api/me` in
+`backend/Controllers/AccountController.cs`. App state keeps the account across navigation
+and refreshes. The full checks passed with 994 frontend and 77 backend tests and the
+existing warnings. Local Kestrel returned 401 with no-store and limited credentialed
+CORS to the configured origin. Browser checks used a synthetic identity for the
+success path, including long values at 375px and navigation through all four pages.
 
 PR #23 merged the Phase 3 map checks. See [the production benchmark](frontend/tests/pages/map-benchmark.md) for the 5,000-row run. Both maps stayed below 50 ms in sampled interactions. Existing Vite chunk size and NuGet advisory warnings remain.
 
@@ -55,13 +63,14 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-All approved offline tasks are complete. Local tooling awaits publication and review.
+Account changes are committed locally. Live IIS Windows identity verification is pending.
 
 ## Next steps
 
-1. Have the database owner rotate the exposed credential.
-2. With VPN and reference data, perform the map review checklist and collect the measurements below.
-3. Decide whether production measurements warrant any further performance work.
+1. Verify the Windows account on IIS following [backend account setup](backend/README.md#signed-in-account). For a separate API origin, configure AccountFrontendOrigin. Check the identity after navigation and map refresh. Missing auth_time displays Unavailable.
+2. Have the database owner rotate the exposed credential.
+3. With VPN and reference data, perform the map review checklist and collect the measurements below.
+4. Decide whether production measurements warrant any further performance work.
 
 ## Blocked / questions
 

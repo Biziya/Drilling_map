@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar/Sidebar";
+import { AccountContext, useAccount } from "./components/UserAccount/account";
 import ToastContainer from "./components/Toast/ToastContainer";
 import NewYearGreeting from "./components/NewYearGreeting/NewYearGreeting";
 import {
@@ -20,6 +21,7 @@ import type { AppPageId } from "./config/app";
 const WeeklyGeos = lazy(() => import("./pages/WeeklyGeos/WeeklyGeos"));
 
 function App() {
+  const account = useAccount();
   const [activePage, setActivePage] = useState<AppPageId>("drill-map");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   // The Data Team's New Year greeting: once per browser, Nov 12 – Dec 31.
@@ -52,20 +54,22 @@ function App() {
         onToggle={() => setIsSidebarCollapsed((current) => !current)}
       />
 
-      <main className="min-h-0 min-w-0 overflow-hidden">
-        {activePage === "drill-map" && <DrillMap />}
-        {activePage === "techno-map" && <TechnoMap />}
-        {(activePage === "drilling-details" ||
-          activePage === "drilling-by-rigs") && (
-          <Suspense
-            fallback={<p className="p-6 text-muted">Loading dashboard…</p>}
-          >
-            <WeeklyGeos
-              dimension={activePage === "drilling-by-rigs" ? "rig" : "category"}
-            />
-          </Suspense>
-        )}
-      </main>
+      <AccountContext value={account}>
+        <main className="min-h-0 min-w-0 overflow-hidden">
+          {activePage === "drill-map" && <DrillMap />}
+          {activePage === "techno-map" && <TechnoMap />}
+          {(activePage === "drilling-details" ||
+            activePage === "drilling-by-rigs") && (
+            <Suspense
+              fallback={<p className="p-6 text-muted">Loading dashboard…</p>}
+            >
+              <WeeklyGeos
+                dimension={activePage === "drilling-by-rigs" ? "rig" : "category"}
+              />
+            </Suspense>
+          )}
+        </main>
+      </AccountContext>
 
       <ToastContainer />
       <NewYearGreeting open={isGreetingOpen} onClose={closeGreeting} />

@@ -1,0 +1,51 @@
+.account-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: white;
+  background: #2ecc71;
+  font-size: 13px;
+  font-weight: 700;
+}
+button.account-avatar { cursor: pointer; }
+.account-avatar[data-loaded="false"] { background: var(--color-line); color: var(--color-muted); }
+button.account-avatar:hover { filter: brightness(.93); }
+.account-avatar:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+.account-card {
+  position: fixed;
+  z-index: 10000;
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--ui-shadow);
+  font-size: 13px;
+}
+.account-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.account-card .account-avatar { width: 56px; height: 56px; font-size: 20px; }
+.account-card dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 8px;
+  border-top: 1px solid var(--color-line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.account-card dt { color: var(--color-muted); }
+.account-card dd { text-align: right; }
+.account-card [title] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.account-card button { display: block; color: var(--color-brand); cursor: pointer; text-decoration: underline; margin-top: 8px; }
