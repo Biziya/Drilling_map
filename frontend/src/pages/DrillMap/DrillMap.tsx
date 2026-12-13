@@ -4,20 +4,21 @@ import BoxSelectOverlay from '../../components/BoxSelect/BoxSelectOverlay';
 import { DrillholeFields, MapTooltip } from '../../components/MapTooltip/MapTooltip';
 import SelectionTable from '../../components/SelectionTable/SelectionTable';
 import SiteFeatureOverlay from '../../components/SiteFeatureOverlay/SiteFeatureOverlay';
-import { SITE_ICON_CLASS, SNAP_SLOP, siteFeatureSnapTargets, siteOutlinesVisible } from '../../components/SiteFeatureOverlay/siteFeatureLayout';
+import { SITE_ICON_CLASS, siteFeatureSnapTargets, siteOutlinesVisible } from '../../components/SiteFeatureOverlay/siteFeatureLayout';
 import { snapPoint } from '../../utils/snapPoint';
 import { useSiteFeatures } from '../../services/siteFeatures/useSiteFeatures';
 import { visibleSiteFeatures } from '../../services/siteFeatures/siteFeatures';
 import type { CaptureRect } from '../../components/MapScreenshot/MapScreenshot';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { SyntheticEvent } from 'react';
+import type { PointerEvent as ReactPointerEvent, SyntheticEvent } from 'react';
 import BaseMapSwitcher from '../../shared/map/components/BaseMapSwitcher';
 import LayerPanel from './Controls/LayerPanel';
 import MapControls from '../../shared/map/components/MapControls';
 import RefreshButton from '../../shared/map/components/RefreshButton';
 import MapLegend from './Legends/MapLegend';
 import CoordinateGrid from '../../shared/map/components/CoordinateGrid';
-import DrillholeFeatures from './Map/DrillholeFeatures';
+import DrillholeLayer from '../../shared/map/components/DrillholeLayer';
+import MarkerHighlight from '../../shared/map/components/MarkerHighlight';
 import MapCanvas from '../../shared/map/components/MapCanvas';
 import MapScaleBar from '../../shared/map/components/MapScaleBar';
 import MapStatus from '../../shared/map/components/MapStatus';
@@ -33,7 +34,9 @@ import { fetchDrillholeMap } from '../../services/api/mapData';
 import { useMapViewport } from '../../shared/map/hooks/useMapViewport';
 import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { EXPLORATION_FIELDS, TABLE_COLUMNS_STORAGE_KEY, TABLE_EXPORT_PREFIX } from './utils/explorationFields';
-import { buildFeatures, featureScreenPoint, featuresInRect, markerHalfSize, shownFeatures } from './utils/features';
+import { EXPLORATION_MARKER_STYLE, buildFeatures, markerHalfSize, shownFeatures } from './utils/features';
+import type { ExplorationFeature } from './utils/features';
+import { createHitIndex, findMarkerAt, findMarkersInRect, screenTransform } from '../../shared/map/markerLayer';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from '../../shared/map/exportMap';
 import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
@@ -49,8 +52,8 @@ import './DrillMap.css';
  * map zooming.
  */
 const OVERLAY_SELECTOR = '.map-toolbar, .map-layers, .map-legend, .marker-tooltip.is-pinned';
-/** Drags starting on these pan nothing: they are clicks on a marker or a control. */
-const DRAG_IGNORE_SELECTOR = `.drillhole-marker, .${SITE_ICON_CLASS}, ${OVERLAY_SELECTOR}`;
+/** Drags starting on these pan nothing: they are clicks on a site icon or a control. */
+const DRAG_IGNORE_SELECTOR = `.${SITE_ICON_CLASS}, ${OVERLAY_SELECTOR}`;
 
 const NO_SELECTION: ReadonlySet<string> = new Set();
 
@@ -93,6 +96,7 @@ function DrillMap() {
 
   const features = useMemo(() => buildFeatures(drillholes, bounds), [drillholes, bounds]);
   const shown = useMemo(() => shownFeatures(features, filters), [features, filters]);
+  const hitIndex = useMemo(() => createHitIndex(shown, EXPLORATION_MARKER_STYLE), [shown]);
   const shownByKey = useMemo(() => new Map(shown.map((feature) => [feature.key, feature])), [shown]);
   const featuresByKey = useMemo(() => new Map(features.map((feature) => [feature.key, feature])), [features]);
   // The table lists every selected hole, whatever the layer filters.
@@ -117,20 +121,28 @@ function DrillMap() {
         setMeasurement((points) => addMeasurementPoint(points, point));
       }
       : undefined,
-    // A click on empty map unpins the tooltip. Markers and site icons handle
-    // their own clicks, and while measuring a click places a point instead.
-    onMapTap: isMeasuring
-      ? undefined
-      : () => {
-        setPinnedKey(null);
-        setPinnedSiteId(null);
-      },
+    // A click pins the hole's tooltip (one at a time); a click on the pinned
+    // hole, or on empty map, unpins it. Ctrl+click adds the hole to the
+    // selection, or takes it out; Ctrl+click on empty map does nothing.
+    // While measuring a click places a point instead.
+    onMapTap: (point, { additive }) => {
+      if (isMeasuring || !transform) return;
+      const key = findMarkerAt(hitIndex, point, transform)?.key ?? null;
+      if (additive) {
+        if (key) setSelectedKeys((current) => toggleKey(current, key));
+        return;
+      }
+      // One popup at a time: any plain click closes the site popup.
+      setPinnedSiteId(null);
+      setPinnedKey((current) => (key === current ? null : key));
+    },
   });
 
   const mapWidth = toPixels(renderedMapSize.width);
   const mapSize = useMemo(() => measuredMapSize(renderedMapSize), [renderedMapSize]);
+  const transform = useMemo(() => (mapSize ? screenTransform(view, mapOrigin, mapSize) : null), [view, mapOrigin, mapSize]);
   const viewportState = `${isDragging ? ' is-dragging' : ''}${isViewZoomed(view, MAP_SETTINGS.minZoom) ? ' is-zoomed' : ''}`
-    + `${isMeasuring ? ' is-measuring' : ''}${isBoxSelecting ? ' is-box-selecting' : ''}`;
+    + `${isMeasuring ? ' is-measuring' : ''}${hovered && !isMeasuring ? ' is-over-marker' : ''}${isBoxSelecting ? ' is-box-selecting' : ''}`;
 
   // Esc unpins the tooltip.
   useEffect(() => {
@@ -159,33 +171,32 @@ function DrillMap() {
   // (icons are drawn on top, so they win), else where the press landed.
   const measurementPointAt = (ratio: Point): UtmCoordinates => {
     const landed = mapRatioToUtm(ratio, bounds);
-    if (!mapSize) return landed;
-    const holes = shown.map((feature) => ({
-      at: featureScreenPoint(feature, view, mapOrigin, mapSize),
-      radius: markerHalfSize(feature.kind) + SNAP_SLOP,
-      utm: mapRatioToUtm({ x: feature.drillhole.xPercent / 100, y: feature.drillhole.yPercent / 100 }, bounds),
-    }));
+    if (!mapSize || !transform) return landed;
     const point = mapRatioToViewport(ratio, view, mapOrigin, mapSize);
+    const site = snapPoint(point, [siteFeatureSnapTargets(siteFeatures, siteToViewport)]);
+    if (site) return site;
+    const hole = findMarkerAt(hitIndex, point, transform);
 
-    return snapPoint(point, [siteFeatureSnapTargets(siteFeatures, siteToViewport), holes]) ?? landed;
+    return hole ? mapRatioToUtm({ x: hole.x, y: hole.y }, bounds) : landed;
   };
 
-  const handleHover = useCallback((key: string | null) => setHoveredKey((current) => (current === key ? current : key)), []);
-  // A click pins the hole's tooltip (one at a time), a second click unpins it;
-  // Ctrl+click adds the hole to the selection, or takes it out.
-  const handleActivate = useCallback((key: string, additive: boolean) => {
-    if (additive) {
-      setSelectedKeys((current) => toggleKey(current, key));
-    } else {
-      setPinnedSiteId(null);
-      setPinnedKey((current) => (current === key ? null : key));
+  const handlePointerMove = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    // A site icon sits above the markers, so a hole under it is not "hovered".
+    const overOverlay = event.target instanceof Element && event.target.closest(DRAG_IGNORE_SELECTOR);
+    let hit: ExplorationFeature | null = null;
+    if (!isPointerBusy && event.buttons === 0 && !overOverlay && transform) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      hit = findMarkerAt(hitIndex, { x: event.clientX - rect.left, y: event.clientY - rect.top }, transform);
     }
-  }, []);
+    // A key, so the page re-renders only when the hole under the pointer changes.
+    const key = hit?.key ?? null;
+    setHoveredKey((current) => (current === key ? current : key));
+  }, [hitIndex, isPointerBusy, transform]);
 
   const exitBoxSelect = useCallback(() => setIsBoxSelecting(false), []);
   const handleBoxSelect = useCallback((rect: CaptureRect) => {
-    if (!mapSize) return;
-    const inside = featuresInRect(shown, rect, view, mapOrigin, mapSize);
+    if (!transform) return;
+    const inside = findMarkersInRect(shown, rect, transform);
     if (!inside.length) return;
     setSelectedKeys((current) => {
       const next = new Set(current);
@@ -193,7 +204,7 @@ function DrillMap() {
 
       return next.size === current.size ? current : next;
     });
-  }, [shown, view, mapOrigin, mapSize]);
+  }, [shown, transform]);
   const togglePinned = useCallback((key: string) => setPinnedKey((current) => (current === key ? null : key)), []);
   const removeSelected = useCallback((key: string) => setSelectedKeys((current) => toggleKey(current, key)), []);
   const clearSelection = useCallback(() => setSelectedKeys(NO_SELECTION), []);
@@ -259,6 +270,10 @@ function DrillMap() {
           ref={viewportRef}
           className={`map-viewport${viewportState}${isSelecting ? ' is-selecting' : ''}`}
           {...viewportHandlers}
+          onPointerMove={(event) => {
+            viewportHandlers.onPointerMove(event);
+            handlePointerMove(event);
+          }}
           onPointerLeave={() => setHoveredKey(null)}
         >
           {/* Only the background changes with the base map; the view and every feature stay put. */}
@@ -272,24 +287,27 @@ function DrillMap() {
             onImageLoad={handleImageLoad}
             onImageError={image.onError}
             showImage={layout.src !== null}
-          >
-            {!image.hasFailed && (
-              <DrillholeFeatures
-                features={shown}
-                deviationVisible={filters['deviation-line'] && view.scale >= MAP_SETTINGS.deviationMinZoom}
-                mapWidth={mapWidth}
-                mapHeight={toPixels(renderedMapSize.height)}
-                selectedKeys={isSelecting || isMeasuring ? NO_SELECTION : selectedKeys}
-                pinnedKey={pinned?.key ?? null}
-                onHover={handleHover}
-                onActivate={handleActivate}
-              />
-            )}
-          </MapCanvas>
+          />
 
-          {tooltipFeature && mapSize && !isDragging && (
+          {!image.hasFailed && (
+            <DrillholeLayer
+              features={shown}
+              style={EXPLORATION_MARKER_STYLE}
+              transform={transform}
+              viewport={viewportSize}
+              deviationVisible={filters['deviation-line'] && view.scale >= MAP_SETTINGS.deviationMinZoom}
+              selected={isSelecting || isMeasuring ? NO_SELECTION : selectedKeys}
+            />
+          )}
+          {/* Rings: green on the pinned marker, blue on a different hovered one (selected rings are on the canvas). */}
+          {pinned && transform && <MarkerHighlight feature={pinned} style={EXPLORATION_MARKER_STYLE} transform={transform} state="pinned" />}
+          {hovered && hovered !== pinned && transform && (
+            <MarkerHighlight feature={hovered} style={EXPLORATION_MARKER_STYLE} transform={transform} state="hovered" />
+          )}
+
+          {tooltipFeature && transform && !isDragging && (
             <MapTooltip
-              at={featureScreenPoint(tooltipFeature, view, mapOrigin, mapSize)}
+              at={{ x: transform.x + tooltipFeature.x * transform.width, y: transform.y + tooltipFeature.y * transform.height }}
               markerHalf={markerHalfSize(tooltipFeature.kind)}
               viewport={viewportSize}
               isPinned={tooltipFeature === pinned && tooltipFeature !== hovered}

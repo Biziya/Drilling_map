@@ -55,14 +55,12 @@ export function snapToDevicePixels(point: Point, ratio = globalThis.devicePixelR
 /**
  * Inline style for the canvas. `translate(...) scale(...)` order is
  * load-bearing: cursor-centred zoom is computed against this composition.
- * `--inverse-map-scale` lets markers cancel the scale and keep their size.
  */
 export function buildCanvasTransformStyle(view: MapTransform, renderedMapSize: RenderedMapSize) {
   const { x, y } = snapToDevicePixels({ x: view.translateX, y: view.translateY });
 
   return {
     ...renderedMapSize,
-    '--inverse-map-scale': 1 / view.scale,
     transform: `translate(${x}px, ${y}px) scale(${view.scale})`,
   };
 }

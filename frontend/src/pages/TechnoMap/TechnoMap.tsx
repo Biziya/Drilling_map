@@ -15,7 +15,7 @@ import MapCanvas from '../../shared/map/components/MapCanvas';
 import MapScaleBar from '../../shared/map/components/MapScaleBar';
 import MapStatus from '../../shared/map/components/MapStatus';
 import MeasurementOverlay from '../../shared/map/components/MeasurementOverlay';
-import MarkerHighlight from './Map/MarkerHighlight';
+import MarkerHighlight from '../../shared/map/components/MarkerHighlight';
 import BoxSelectOverlay from '../../components/BoxSelect/BoxSelectOverlay';
 import SelectionTable from '../../components/SelectionTable/SelectionTable';
 import SiteFeatureOverlay from '../../components/SiteFeatureOverlay/SiteFeatureOverlay';
@@ -352,8 +352,8 @@ function TechnoMap() {
             />
           )}
           {/* Rings: green on the pinned marker, blue on a different hovered one (selected rings are on the canvas). */}
-          {pinned && transform && <MarkerHighlight feature={pinned} transform={transform} state="pinned" />}
-          {hovered && hovered !== pinned && transform && <MarkerHighlight feature={hovered} transform={transform} state="hovered" />}
+          {pinned && transform && <MarkerHighlight feature={pinned} style={TECHNO_MARKER_STYLE} transform={transform} state="pinned" />}
+          {hovered && hovered !== pinned && transform && <MarkerHighlight feature={hovered} style={TECHNO_MARKER_STYLE} transform={transform} state="hovered" />}
           {tooltipFeature && transform && !isDragging && (
             <MarkerTooltip
               feature={tooltipFeature}

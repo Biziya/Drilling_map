@@ -112,7 +112,7 @@ describe.each(PAGES)("%s map geometry", (_page, {
   });
 
   describe("buildCanvasTransformStyle", () => {
-    it("emits the transform and the inverse-scale custom property", () => {
+    it("emits the size and the transform", () => {
       const style = buildCanvasTransformStyle(
         { scale: 4, translateX: 10, translateY: 20 },
         { width: 300, height: 200 },
@@ -120,7 +120,6 @@ describe.each(PAGES)("%s map geometry", (_page, {
 
       expect(style.width).toBe(300);
       expect(style.height).toBe(200);
-      expect(style["--inverse-map-scale"]).toBe(0.25);
       expect(style.transform).toBe("translate(10px, 20px) scale(4)");
     });
 

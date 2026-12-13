@@ -1,6 +1,6 @@
 /* TechnoMap styles, scoped under .techno-map-page so they cannot reach the other
    map page. Plain CSS (not utilities) where rules read the runtime
-   --inverse-map-scale and --status-color variables or need pseudo-elements
+   --status-color variable or need pseudo-elements
    and clip paths. */
 
 

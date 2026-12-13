@@ -110,14 +110,6 @@ export interface ProjectedDrillholeFeature {
   endpoint: MapCoordinates | null;
 }
 
-/** A drillhole ready to render, with its deviation as a pixel offset. */
-export interface DrillholeFeature {
-  drillhole: ProjectedDrillhole;
-  key: string;
-  /** Offset from the collar to the deviation endpoint, in CSS pixels. */
-  deviation: Point | null;
-}
-
 /**
  * Pairs each already-projected drillhole with its deviation endpoint, projected
  * onto the same base map (`bounds`). The key reads every spelling of holeId so
@@ -137,24 +129,4 @@ export function projectDrillholes(
       endpoint: endpoint ? convertUtmToMapPosition(endpoint, bounds) : null,
     };
   });
-}
-
-/**
- * Converts each endpoint into a pixel offset from its collar. Null before the
- * map has been measured, since a zero-sized map collapses every line.
- */
-export function attachDeviationOffsets(
-  projected: readonly ProjectedDrillholeFeature[],
-  { mapWidth, mapHeight }: { mapWidth: number; mapHeight: number },
-): DrillholeFeature[] {
-  return projected.map(({ drillhole, key, endpoint }) => ({
-    drillhole,
-    key,
-    deviation: endpoint && mapWidth > 0 && mapHeight > 0
-      ? {
-        x: ((endpoint.xPercent - drillhole.xPercent) / 100) * mapWidth,
-        y: ((endpoint.yPercent - drillhole.yPercent) / 100) * mapHeight,
-      }
-      : null,
-  }));
 }

@@ -10,22 +10,20 @@ alike today but are expected to diverge, so a change here never changes the
 other page. Only global infrastructure is shared: API plumbing
 (`services/api`), the IndexedDB cache (`services/cache`), the data and view
 stores (`state/`), the screenshot overlay (`components/MapScreenshot`), the
-help dialog, toasts, types and generic field/number utilities.
+help dialog, toasts, types and generic field/number utilities, plus the map
+building blocks in `src/shared/map` (projection, viewport, controls, and the
+canvas marker layer that draws the holes). Those take every page-specific
+value as an argument, so this page still decides how its map looks.
 
 ```
 DrillMap/
 ├─ DrillMap.tsx               composes the sections; header with refresh + count
 ├─ DrillMap.css               styles, every selector scoped under .drill-map-page
-├─ Map/
-│  ├─ DrillholeFeatures.tsx   dedupe → markers + deviation lines
-│  └─ DrillholeMarker.tsx     rig icon OR shape (never both) + tooltip
 ├─ Legends/
 │  ├─ MapLegend.tsx           GT bands, redox, this page's marker symbols
-│  └─ MarkerSymbol.tsx        square/triangle shared by markers and legend
+│  └─ MarkerSymbol.tsx        the legend's square/triangle
 ├─ Controls/
 │  └─ LayerPanel.tsx          the Layers panel's groups and symbols for this map
-├─ Tooltips/
-│  └─ DrillholeTooltip.tsx    the hole's details on hover, focus or click
 ├─ hooks/
 │  ├─ useBaseMap.ts           the selected base map, remembered in localStorage
 │  └─ useMapFilters.ts        the Layers panel choices, remembered in localStorage
@@ -35,6 +33,7 @@ DrillMap/
 │  └─ helpContent.tsx         what the ? help dialog lists: shortcuts and buttons
 └─ utils/                     pure functions
    ├─ coordinates.ts          this map's deviation endpoint (azimuth + final deviation)
+   ├─ features.ts             holes → canvas features; the marker sprites (shape + GT colour, rig)
    ├─ markerKind.ts           this page's marker rules
    └─ exportMap.ts            this map's export layers (GT markers, deviation lines, north arrow on)
 ```

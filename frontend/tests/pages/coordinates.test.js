@@ -4,7 +4,7 @@ import * as drillCoordinates from "../../src/pages/DrillMap/utils/coordinates.js
 import * as technoCoordinates from "../../src/pages/TechnoMap/utils/coordinates.js";
 import * as drillConfig from "../../src/pages/DrillMap/config/drillMapConfig.js";
 import * as technoConfig from "../../src/pages/TechnoMap/config/technoMapConfig.js";
-import { attachDeviationOffsets, convertUtmToMapPosition } from "../../src/shared/map/projection.js";
+import { convertUtmToMapPosition } from "../../src/shared/map/projection.js";
 import { asBackendRecord } from "./TechnoMap/backendRecord.js";
 
 // The Techno Map API sends the deviation endpoint itself (deviationEndX/Y,
@@ -207,52 +207,6 @@ describe.each(PAGES)("%s coordinates", (_page, {
     });
   });
 
-  describe("attachDeviationOffsets", () => {
-    const projected = [{
-      drillhole: { xPercent: 10, yPercent: 10 },
-      key: "A-0",
-      endpoint: { xPercent: 20, yPercent: 30 },
-    }];
-
-    it("converts a percentage delta into pixel offsets", () => {
-      const [feature] = attachDeviationOffsets(projected, { mapWidth: 1000, mapHeight: 500 });
-
-      expect(feature.deviation).toEqual({ x: 100, y: 100 });
-    });
-
-    it("produces a negative offset when the endpoint is up-left", () => {
-      const upLeft = [{ ...projected[0], endpoint: { xPercent: 5, yPercent: 5 } }];
-      const [feature] = attachDeviationOffsets(upLeft, { mapWidth: 1000, mapHeight: 1000 });
-
-      expect(feature.deviation.x).toBeLessThan(0);
-      expect(feature.deviation.y).toBeLessThan(0);
-    });
-
-    it("returns a null deviation before the map has been measured", () => {
-      const [feature] = attachDeviationOffsets(projected, { mapWidth: 0, mapHeight: 0 });
-
-      expect(feature.deviation).toBeNull();
-    });
-
-    it("returns a null deviation when there is no endpoint", () => {
-      const none = [{ ...projected[0], endpoint: null }];
-      const [feature] = attachDeviationOffsets(none, { mapWidth: 1000, mapHeight: 500 });
-
-      expect(feature.deviation).toBeNull();
-    });
-
-    it("carries key and drillhole through unchanged", () => {
-      const [feature] = attachDeviationOffsets(projected, { mapWidth: 100, mapHeight: 100 });
-
-      expect(feature.key).toBe("A-0");
-      expect(feature.drillhole).toBe(projected[0].drillhole);
-    });
-
-    it("handles an empty list", () => {
-      expect(attachDeviationOffsets([], { mapWidth: 100, mapHeight: 100 })).toEqual([]);
-    });
-  });
-
   // Formerly the Exploration/Techno "deviation parity" suite. Running it for
   // both pages' copies keeps them in step: direction of every compass
   // quadrant, projection, and pixel offsets.
@@ -310,21 +264,21 @@ describe.each(PAGES)("%s coordinates", (_page, {
       });
     });
 
-    // The offsets are what the SVG actually draws, so this is the assertion that
-    // catches a direction or origin mismatch.
+    // Collar -> endpoint in map px is the line the canvas draws, so this is the
+    // assertion that catches a direction or origin mismatch.
     describe("pixel offsets", () => {
       // projectDrillholes only projects the ENDPOINT; the holes handed to it are
       // already projected by useMapData, so they are pre-projected here too.
       // convertUtmToMapPosition reads only lower-case x/y, so the PascalCase
       // hole is normalised for the collar the same way the API mapper would.
       const offsets = new Map(
-        attachDeviationOffsets(
-          projectDrillholes(
-            HOLES.map((hole) => convertUtmToMapPosition({ ...toApi(hole), x: read(hole, "x"), y: read(hole, "y") }, MAP_UTM_BOUNDS)),
-            MAP_UTM_BOUNDS,
-          ),
-          MAP,
-        ).map(({ drillhole, deviation }) => [drillhole.holeId, deviation]),
+        projectDrillholes(
+          HOLES.map((hole) => convertUtmToMapPosition({ ...toApi(hole), x: read(hole, "x"), y: read(hole, "y") }, MAP_UTM_BOUNDS)),
+          MAP_UTM_BOUNDS,
+        ).map(({ drillhole, endpoint }) => [drillhole.holeId, endpoint && {
+          x: ((endpoint.xPercent - drillhole.xPercent) / 100) * MAP.mapWidth,
+          y: ((endpoint.yPercent - drillhole.yPercent) / 100) * MAP.mapHeight,
+        }]),
       );
 
       it("points a due-north hole up the map and a due-east hole right", () => {
