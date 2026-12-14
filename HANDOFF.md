@@ -24,6 +24,11 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
+Commit `4fefe1c` uses the native arrow on drillholes and map controls. Open and
+closed hands keep a 1 px black outline at both densities. The crosshair stays
+2 px. The old arrow and pointing-hand SVGs remain unreferenced. Chrome and Edge
+passed 72 switches. Both builds, lint, typecheck and all 1,083 tests passed.
+
 Commit `ea431a3` rounds the open, gripping and pointing hands at both densities.
 The 24 px size, hotspots and map behavior are unchanged. Chrome previewed all
 three designs. Edge decoded all six assets with opaque pixels at the hotspots.
