@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-13. Branch `codex/account-access-level` version 1.2.2.0, based on `main` at `58d8c70` (PR #25 merged).
+Last updated 2026-12-14. Branch `codex/map-cursors` version 1.2.3.0, based on `main` at `ad96c0d` (PR #26 merged).
 
 ## Goal
 
@@ -23,6 +23,14 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 **Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
+
+Commit `e3f1613` centralizes both maps' cursors in `frontend/src/shared/map/mapCursor.ts`
+and `frontend/src/shared/map/cursors/`. The selection rectangle is an SVG with a
+6/4 dash pattern. Selection, projection and hit tests are unchanged. See the
+[cursor audit](frontend/tests/pages/map-cursors.md). The export tests now run
+delayed URL cleanup before restoring mocks. Lint, typecheck, both builds,
+1,003 frontend and 78 backend tests passed. Headless Windows Chrome and Edge
+passed 120 tool cycles in total and exact crosshair pixel checks at both densities.
 
 Commit `aa649a9` fixed local Windows sign-in. Kestrel returned 401 without a challenge
 even while health returned 200. Windows Development now negotiates the caller's identity
@@ -75,7 +83,7 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-Account changes are committed locally. Live IIS Windows identity verification is pending.
+Cursor work is committed locally. Live Windows pointer and IIS identity checks remain.
 
 ## Next steps
 
@@ -85,6 +93,8 @@ Account changes are committed locally. Live IIS Windows identity verification is
 4. Decide whether production measurements warrant any further performance work.
 
 ## Blocked / questions
+
+- Browser screenshots omit OS cursors. Check live hotspots and native fallback at 100% and 200% Windows scaling. Visual previews used synthetic terrain because the app has no satellite layer.
 
 - The database owner must rotate the password tracked in `backend/appsettings.json` and Git history. Never print it. No credentials were changed.
 - Three known collars per base map require trusted reference points and real data. Check Exploration on redox, geological and white grid, and Techno on geological and white grid. Golden projections passed offline.
