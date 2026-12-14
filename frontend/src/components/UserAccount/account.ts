@@ -10,6 +10,7 @@ import { clearAllMapViews } from '../../state/mapViewStore';
 import { clearToasts } from '../Toast/toastStore';
 
 interface IdentityResponse {
+  openAccess?: boolean;
   isAuthenticated: boolean;
   hasAccess: boolean;
   user: Session & { windowsIdentity: string; isActive: boolean };
@@ -27,6 +28,16 @@ export const AccountContext = createContext<AccountState | null>(null);
 
 function parse(data: IdentityResponse): Session {
   const { user, roles, permissions, authenticatedAt } = data;
+  if (data.openAccess === true && data.hasAccess === true && Array.isArray(permissions) &&
+      permissions.includes('data.read') && Array.isArray(roles)) {
+    const guest = !data.isAuthenticated || !user;
+    return {
+      id: 0, openAccess: true, guest, roles, permissions, interval: 900000,
+      username: guest ? 'Guest' : user.username, domain: guest ? '' : user.domain,
+      account: guest ? '' : user.windowsIdentity, displayName: user?.displayName,
+      lastVerified: authenticatedAt ?? '',
+    };
+  }
   if (data.isAuthenticated !== true || data.hasAccess !== true || user?.isActive !== true ||
       !Number.isSafeInteger(user.id) || user.id < 1 || !user.username?.trim() ||
       !user.windowsIdentity?.trim() || !user.domain?.trim() ||
@@ -59,7 +70,7 @@ export function useAccount(): AccountState {
       const old = currentScope();
       if (!user || old?.id !== user.id || old.offline !== offline || old.persist !== persist ||
           previous?.user?.permissions.join() !== user.permissions.join()) {
-        changeScope(user ? { id: user.id, offline, persist } : undefined);
+        changeScope(user ? { id: user.id, offline, persist, openAccess: user.openAccess === true } : undefined);
         clearMapData();
         clearAllMapViews();
         clearToasts();
@@ -129,7 +140,7 @@ export function useAccount(): AccountState {
           invalidate();
           publish('authenticating');
         }
-        const persist = await remember(user, data.offlineAccessAllowed ? data.offlineGrant : undefined);
+        const persist = await remember(user, !user.openAccess && data.offlineAccessAllowed ? data.offlineGrant : undefined);
         if (valid()) {
           publish('authenticated', user, persist);
           if (changed) void authorize('account-changed');

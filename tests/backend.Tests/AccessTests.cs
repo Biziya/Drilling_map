@@ -13,6 +13,38 @@ public class AccessTests
     ], "Windows"));
 
     [Fact]
+    public async Task OpenModeAllowsAnonymousDataAndActionsWithoutSql()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Authentication:Mode"] = "Open",
+            ["Authentication:Groups:Viewer:Members:0"] = @"domain\jane"
+        }).Build();
+        var access = AccountAuthentication.From(config, false);
+        var ctx = new DefaultHttpContext();
+        ctx.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new RequirePermissionAttribute("data.read")), "map"));
+        var reached = false;
+        await new AccessGate(_ => { reached = true; return Task.CompletedTask; })
+            .InvokeAsync(ctx, new AccessStore(config), access);
+        Assert.True(reached);
+        var controller = new AuthenticationController(new AccessStore(config), config, access)
+        {
+            ControllerContext = new() { HttpContext = ctx }
+        };
+        var guest = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(await controller.Me());
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(guest.Value);
+        Assert.True(json.GetProperty("openAccess").GetBoolean());
+        Assert.False(json.GetProperty("isAuthenticated").GetBoolean());
+        ctx.User = Principal;
+        var signedIn = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(await controller.Me());
+        json = System.Text.Json.JsonSerializer.SerializeToElement(signedIn.Value);
+        Assert.Equal("Viewer", json.GetProperty("roles")[0].GetString());
+        ctx.Request.Headers["X-Drilling-Action"] = "1";
+        ctx.Request.Headers["X-Access-User"] = "0";
+        Assert.IsType<Microsoft.AspNetCore.Mvc.NoContentResult>(await controller.ActionRequest("export-table"));
+    }
+
+    [Fact]
     public void RequiresTrustedIdentityAndSid()
     {
         Assert.Null(WindowsAccount.Read(new ClaimsPrincipal()));
@@ -92,7 +124,7 @@ public class AccessTests
             Identity = WindowsAccount.Read(Principal)!
         };
         var ctx = new DefaultHttpContext { User = Principal };
-        var controller = new AuthenticationController(store, new ConfigurationBuilder().Build())
+        var controller = new AuthenticationController(store, new ConfigurationBuilder().Build(), new(false))
         {
             ControllerContext = new() { HttpContext = ctx }
         };

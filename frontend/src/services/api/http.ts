@@ -85,7 +85,7 @@ export async function requestJson(
     const scope = currentScope();
     if (scope?.offline) throw new TypeError('Offline');
     const headers: Record<string, string> = { Accept: 'application/json' };
-    if (scope) headers['X-Access-User'] = String(scope.id);
+    if (scope && !scope.openAccess) headers['X-Access-User'] = String(scope.id);
     const response = await fetch(url, { method: 'GET', credentials: 'include', headers, signal: controller.signal });
     rejected(response.status, scope);
     if (scope && scope !== currentScope()) throw new TypeError('Account changed');

@@ -5,6 +5,7 @@ import { currentScope, rejected } from './session';
 export async function authorize(action: 'export-table' | 'export-map' | 'import-hexagons' | 'offline-restored' | 'offline-expired' | 'offline-started' | 'account-changed') {
   const scope = currentScope();
   if (!scope || scope.offline) return false;
+  if (scope.openAccess) return action === 'export-table' || action === 'export-map' || action === 'import-hexagons';
   try {
     const response = await fetch(apiUrl('/api/auth/actions/' + action), {
       method: 'POST', credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000),

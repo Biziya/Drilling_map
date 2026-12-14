@@ -15,10 +15,9 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-var negotiate = builder.Configuration.GetValue<bool?>("AccountNegotiate")
-    ?? (OperatingSystem.IsWindows() && builder.Environment.IsDevelopment());
-builder.Services.AddSingleton(new AccountAuthentication(negotiate));
-if (negotiate)
+var access = AccountAuthentication.From(builder.Configuration, builder.Environment.IsDevelopment());
+builder.Services.AddSingleton(access);
+if (access.Negotiate)
     builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Negotiate.NegotiateDefaults.AuthenticationScheme).AddNegotiate();
 else
     builder.Services.AddAuthentication();
@@ -49,7 +48,10 @@ builder.Services.AddSingleton<QueryCache>();
 builder.Services.AddScoped<HoleRepository>();
 builder.Services.AddScoped<DrillingService>();
 
-builder.Services.AddCors(options =>
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddCors();
+builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>()
+    .Configure<IHttpContextAccessor>((options, requests) =>
 {
     options.AddPolicy("Account", policy =>
     {
@@ -57,7 +59,15 @@ builder.Services.AddCors(options =>
         var origin = builder.Configuration["AccountFrontendOrigin"];
         if (builder.Environment.IsDevelopment()) origin ??= "http://localhost:5173";
         if (!string.IsNullOrWhiteSpace(origin))
-            policy.WithOrigins(origin).WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
+            policy.WithOrigins(origin);
+        else if (access.Open)
+        {
+            // Internal IIS frontend on the API host's standard web port.
+            policy.SetIsOriginAllowed(value => Uri.TryCreate(value, UriKind.Absolute, out var site)
+                && site.Scheme is "http" or "https" && site.IsDefaultPort
+                && string.Equals(site.Host, requests.HttpContext?.Request.Host.Host, StringComparison.OrdinalIgnoreCase));
+        }
+        policy.WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
     });
 });
 
@@ -76,7 +86,7 @@ if (app.Environment.IsDevelopment())
         options.DocumentTitle = "Drilling Maps API";
     });
 }
-if (!app.Environment.IsDevelopment())
+if (!app.Environment.IsDevelopment() && !access.Open)
 {
     app.UseHsts();
     app.Use(async (context, next) =>

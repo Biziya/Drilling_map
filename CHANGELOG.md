@@ -6,8 +6,8 @@ entry for the people using the site: what they can now do, or what got fixed.
 
 ## 1.3.0.0 - 2026-12-14
 
-- Drilling Map checks your Windows account before opening and shows your assigned roles. Export and hexagon import require permission.
-- On approved single-user devices, previously saved maps can open read-only during a network outage. The app rechecks access when you reconnect.
+- Everyone on the internal site can use both maps and dashboards, export selections and import hexagons. The account card shows Guest when a Windows account is unavailable.
+- Restricted access and signed offline maps are available for a future rollout. They are off by default.
 
 ## 1.2.3.0 - 2026-12-14
 

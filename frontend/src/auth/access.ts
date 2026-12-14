@@ -6,7 +6,7 @@ export function useAuth() {
   const user = state?.user;
   return {
     user, status: state?.status, refreshIdentity: state?.retry,
-    isAuthenticated: state?.status === 'authenticated', isOffline: state?.status === 'offline',
+    isAuthenticated: state?.status === 'authenticated' && !user?.guest, isOffline: state?.status === 'offline',
     hasAccess: !!user, hasPermission: (permission: string) => !!user?.permissions.includes(permission),
     hasRole: (role: string) => !!user?.roles.includes(role),
   };

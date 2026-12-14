@@ -5,7 +5,15 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
-public sealed record AccountAuthentication(bool Negotiate);
+public sealed record AccountAuthentication(bool Negotiate, bool Open = false)
+{
+    public static AccountAuthentication From(IConfiguration config, bool development)
+    {
+        var open = string.Equals(config["Authentication:Mode"], "Open", StringComparison.OrdinalIgnoreCase);
+        var negotiate = config.GetValue<bool?>("AccountNegotiate") ?? (OperatingSystem.IsWindows() && development);
+        return new(negotiate, open);
+    }
+}
 
 [ApiController]
 [Backend.Access.RequirePermission("data.read")]

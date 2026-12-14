@@ -142,3 +142,20 @@ it('locks an already mounted page on a rejected data request', async () => {
   await screen.findByText(/Windows sign-in required/);
   expect(nav()).toBeNull();
 });
+
+it('lets guests navigate all pages and use the map tools in explicit open mode', async () => {
+  vi.stubGlobal('fetch', vi.fn(async url => url.endsWith('/auth/me')
+    ? Response.json({ openAccess: true, isAuthenticated: false, hasAccess: true, user: null, roles: [],
+      permissions: ['data.read', 'data.export', 'data.upload'] })
+    : Response.json([])));
+  render(<App />);
+  await screen.findByRole('navigation');
+  expect(screen.getByText('Drilling Details')).toBeTruthy();
+  expect(screen.getByText('Drilling by Rig')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Techno Map' }));
+  expect(screen.getByLabelText('Upload hexagons from Excel')).toBeTruthy();
+  expect(screen.getByLabelText('Screenshot map')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('User account'));
+  expect(screen.getByText('Open access')).toBeTruthy();
+  expect(currentScope().persist).toBe(false);
+});

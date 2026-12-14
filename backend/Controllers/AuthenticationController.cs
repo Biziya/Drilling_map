@@ -22,11 +22,33 @@ public sealed record OfflineGrant(string Payload, string Signature)
 [ApiController]
 [Backend.Access.RequirePermission("data.read")]
 [Route("api/auth")]
-public sealed class AuthenticationController(IAccessStore store, IConfiguration config) : ControllerBase
+public sealed class AuthenticationController(IAccessStore store, IConfiguration config, AccountAuthentication access) : ControllerBase
 {
+    private IActionResult OpenAccount()
+    {
+        var identity = WindowsAccount.Read(User);
+        var groups = config.GetSection("Authentication:Groups").GetChildren()
+            .Where(group => identity != null && (group.GetSection("Members").Get<string[]>() ?? [])
+                .Contains(identity.Account, StringComparer.OrdinalIgnoreCase))
+            .Select(group => group.Key).ToArray();
+        return Ok(new
+        {
+            openAccess = true, hasAccess = true, isAuthenticated = identity != null,
+            user = identity == null ? null : new
+            {
+                username = identity.Username, domain = identity.Domain, windowsIdentity = identity.Account,
+                displayName = User.FindFirst("display_name")?.Value
+            },
+            roles = groups, permissions = new[] { "data.read", "data.upload", "data.export" },
+            authenticatedAt = identity == null ? (DateTimeOffset?)null : DateTimeOffset.UtcNow,
+            offlineAccessAllowed = false
+        });
+    }
+
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {
+        if (access.Open) return OpenAccount();
         var user = store.User;
         var identity = store.Identity;
         var profile = store.Profile;
@@ -75,6 +97,7 @@ public sealed class AuthenticationController(IAccessStore store, IConfiguration 
             _ => null
         };
         if (required == null) return Problem(statusCode: 400);
+        if (access.Open) return NoContent();
         var allowed = store.User.Can(required);
         var clientReport = required == "data.read";
         await store.Audit(actionName, !allowed ? "Denied" : clientReport ? "Client reported" : "Authorized");

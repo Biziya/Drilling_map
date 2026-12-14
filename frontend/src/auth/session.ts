@@ -3,6 +3,8 @@ export type Status = 'initializing' | 'authenticating' | 'authenticated' | 'offl
 
 export interface Session {
   id: number;
+  openAccess?: boolean;
+  guest?: boolean;
   username: string;
   account: string;
   domain: string;
@@ -21,7 +23,7 @@ export interface Session {
 
 // Non-React request and storage code uses the current provider's scope.
 // Only a managed profile with an approved grant may persist datasets.
-export interface Scope { id: number; offline: boolean; persist: boolean }
+export interface Scope { openAccess?: boolean; id: number; offline: boolean; persist: boolean }
 let scope: Scope | undefined;
 export function currentScope() { return scope; }
 let clearDashboard: (() => void) | undefined;
