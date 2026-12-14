@@ -6,6 +6,7 @@ using Backend.Models.Dashboard;
 using Backend.Services;
 using Backend.Controllers;
 using Dapper;
+using Backend.Access;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,12 +15,15 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-// Only /api/me challenges the browser. IIS handles Windows authentication in production.
 var negotiate = builder.Configuration.GetValue<bool?>("AccountNegotiate")
     ?? (OperatingSystem.IsWindows() && builder.Environment.IsDevelopment());
 builder.Services.AddSingleton(new AccountAuthentication(negotiate));
 if (negotiate)
-    builder.Services.AddAuthentication().AddNegotiate();
+    builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Negotiate.NegotiateDefaults.AuthenticationScheme).AddNegotiate();
+else
+    builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<AccessStore>();
 
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
@@ -53,16 +57,10 @@ builder.Services.AddCors(options =>
         var origin = builder.Configuration["AccountFrontendOrigin"];
         if (builder.Environment.IsDevelopment()) origin ??= "http://localhost:5173";
         if (!string.IsNullOrWhiteSpace(origin))
-            policy.WithOrigins(origin).WithMethods("GET").AllowCredentials();
+            policy.WithOrigins(origin).WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
     });
 
-    options.AddPolicy("ReactFrontend", policy =>
-    {
-        policy
-            .AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
+
 });
 
 var app = builder.Build();
@@ -80,13 +78,33 @@ if (app.Environment.IsDevelopment())
         options.DocumentTitle = "Drilling Maps API";
     });
 }
-app.UseCors("ReactFrontend");
-if (negotiate)
-    app.UseAuthentication();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.Use(async (context, next) =>
+    {
+        if (!context.Request.IsHttps) { context.Response.StatusCode = 400; return; }
+        await next();
+    });
+}
+app.UseRouting();
+app.UseCors("Account");
+app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    try { await next(); }
+    catch (Exception error) when (!context.Response.HasStarted && !context.RequestAborted.IsCancellationRequested)
+    {
+        app.Logger.LogError("Request failed ({ErrorType})", error.GetType().Name);
+        await AccessGate.Failure(context, error);
+    }
+});
+app.UseMiddleware<AccessGate>();
+app.UseAuthorization();
 
 // Liveness probe for the frontend's Online/Offline indicator. Deliberately
 // does not touch the database: it answers "is the API up?".
-app.MapGet("/api/health", () => Results.Ok());
+app.MapGet("/api/health", () => Results.Ok()).AllowAnonymous();
 
 app.MapControllers();
 
