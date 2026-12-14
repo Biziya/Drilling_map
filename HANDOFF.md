@@ -24,13 +24,16 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
-Commit `e3f1613` centralizes both maps' cursors in `frontend/src/shared/map/mapCursor.ts`
-and `frontend/src/shared/map/cursors/`. The selection rectangle is an SVG with a
-6/4 dash pattern. Selection, projection and hit tests are unchanged. See the
+Commits `e3f1613` and `7fe5830` centralize both maps' cursors in `frontend/src/shared/map/mapCursor.ts`
+and `frontend/src/shared/map/cursors/`. Navigation shows an open hand at every zoom
+and a closed hand during pan. Active precision buttons and their overlays show
+the crosshair immediately. Escape exits the ruler too. The original green dashed
+selection rectangle is restored. Selection, projection and hit tests are unchanged. See the
 [cursor audit](frontend/tests/pages/map-cursors.md). The export tests now run
 delayed URL cleanup before restoring mocks. Lint, typecheck, both builds,
-1,003 frontend and 78 backend tests passed. Headless Windows Chrome and Edge
-passed 120 tool cycles in total and exact crosshair pixel checks at both densities.
+1,005 frontend and 78 backend tests passed. Headless Windows Chrome and Edge
+passed 72 tool cycles after the fix and rendered a 151 by 108 px green rectangle
+on both maps. These checks cover computed cursor styles, not the OS pointer.
 
 Commit `aa649a9` fixed local Windows sign-in. Kestrel returned 401 without a challenge
 even while health returned 200. Windows Development now negotiates the caller's identity
