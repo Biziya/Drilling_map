@@ -24,6 +24,11 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
+Commit `ea431a3` rounds the open, gripping and pointing hands at both densities.
+The 24 px size, hotspots and map behavior are unchanged. Chrome previewed all
+three designs. Edge decoded all six assets with opaque pixels at the hotspots.
+Both builds, lint, typecheck, 1,005 frontend tests and 78 backend tests passed.
+
 Commits `e3f1613` and `7fe5830` centralize both maps' cursors in `frontend/src/shared/map/mapCursor.ts`
 and `frontend/src/shared/map/cursors/`. Navigation shows an open hand at every zoom
 and a closed hand during pan. Active precision buttons and their overlays show
