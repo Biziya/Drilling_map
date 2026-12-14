@@ -5,11 +5,17 @@ using Microsoft.Data.SqlClient;
 
 namespace Backend.Access;
 
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public sealed class RequirePermissionAttribute(string name) : Attribute
+{
+    public string Name { get; } = name;
+}
+
 // Run before every controller, including the legacy account endpoint.
 // Health is the only endpoint with anonymous metadata.
 public sealed class AccessGate(RequestDelegate next)
 {
-    public async Task InvokeAsync(HttpContext context, AccessStore store, AccountAuthentication auth)
+    public async Task InvokeAsync(HttpContext context, IAccessStore store, AccountAuthentication auth)
     {
         if (context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Authorization.IAllowAnonymous>() != null)
         {
@@ -33,7 +39,8 @@ public sealed class AccessGate(RequestDelegate next)
         {
             var user = await store.Lookup();
             if (user != null) store.User = user;
-            if (user?.Can("data.read") != true)
+            var required = context.GetEndpoint()?.Metadata.GetMetadata<RequirePermissionAttribute>();
+            if (required == null || user?.Can(required.Name) != true)
             {
                 await store.Audit("Access", "Denied");
                 await Error(context, 403, "Access denied");

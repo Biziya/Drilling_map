@@ -23,7 +23,7 @@ if (negotiate)
 else
     builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
-builder.Services.AddScoped<AccessStore>();
+builder.Services.AddScoped<IAccessStore, AccessStore>();
 
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
@@ -59,8 +59,6 @@ builder.Services.AddCors(options =>
         if (!string.IsNullOrWhiteSpace(origin))
             policy.WithOrigins(origin).WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
     });
-
-
 });
 
 var app = builder.Build();

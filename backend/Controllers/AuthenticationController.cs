@@ -20,8 +20,9 @@ public sealed record OfflineGrant(string Payload, string Signature)
 }
 
 [ApiController]
+[Backend.Access.RequirePermission("data.read")]
 [Route("api/auth")]
-public sealed class AuthenticationController(AccessStore store, IConfiguration config) : ControllerBase
+public sealed class AuthenticationController(IAccessStore store, IConfiguration config) : ControllerBase
 {
     [HttpGet("me")]
     public async Task<IActionResult> Me()
@@ -70,12 +71,13 @@ public sealed class AuthenticationController(AccessStore store, IConfiguration c
         {
             "export-map" or "export-table" => "data.export",
             "import-hexagons" => "data.upload",
-            "offline-restored" or "offline-expired" => "data.read",
+            "offline-restored" or "offline-expired" or "offline-started" or "account-changed" => "data.read",
             _ => null
         };
         if (required == null) return Problem(statusCode: 400);
         var allowed = store.User.Can(required);
-        await store.Audit(actionName, allowed ? "Authorized" : "Denied");
+        var clientReport = required == "data.read";
+        await store.Audit(actionName, !allowed ? "Denied" : clientReport ? "Client reported" : "Authorized");
         if (!allowed) return Problem(statusCode: 403);
         return NoContent();
     }

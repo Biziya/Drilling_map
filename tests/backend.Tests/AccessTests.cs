@@ -47,6 +47,68 @@ public class AccessTests
         Assert.Equal("no-store", ctx.Response.Headers.CacheControl);
     }
 
+    private sealed class FixtureStore(AccessUser? user) : IAccessStore
+    {
+        public WindowsAccount Identity { get; set; } = null!;
+        public AccessUser User { get; set; } = null!;
+        public DirectoryProfile? Profile => null;
+        public string? Event { get; private set; }
+        public Task<AccessUser?> Lookup() => Task.FromResult(user);
+        public Task Audit(string action, string result, bool login = false)
+        {
+            Event = action + "/" + result;
+            return Task.CompletedTask;
+        }
+    }
+
+    [Theory]
+    [InlineData(false, true, null, 403)]
+    [InlineData(true, false, null, 403)]
+    [InlineData(true, true, "9", 409)]
+    [InlineData(true, true, "7", 200)]
+    public async Task ProtectedEndpointChecksIdentityOnEveryRequest(bool known, bool enabled, string? expected, int status)
+    {
+        var ctx = new DefaultHttpContext { User = Principal };
+        ctx.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new RequirePermissionAttribute("data.read")), "test"));
+        if (expected != null) ctx.Request.Headers["X-Access-User"] = expected;
+        var store = new FixtureStore(known ? new AccessUser
+        {
+            Id = 7, IsActive = enabled, HasAccess = true, Permissions = ["data.read"]
+        } : null);
+        var reached = false;
+        await new AccessGate(_ => { reached = true; return Task.CompletedTask; }).InvokeAsync(ctx, store, new(false));
+        Assert.Equal(status, ctx.Response.StatusCode);
+        Assert.Equal(status == 200, reached);
+        Assert.Equal("jane", store.Identity.Username);
+        if (!reached) Assert.NotNull(store.Event);
+    }
+
+    [Fact]
+    public async Task OptionalDirectoryOutageDoesNotBlockAuthorizedUsersAndActionsFailClosed()
+    {
+        var store = new FixtureStore(null)
+        {
+            User = new AccessUser { Id = 7, HasAccess = true, IsActive = true, Permissions = ["data.read"] },
+            Identity = WindowsAccount.Read(Principal)!
+        };
+        var ctx = new DefaultHttpContext { User = Principal };
+        var controller = new AuthenticationController(store, new ConfigurationBuilder().Build())
+        {
+            ControllerContext = new() { HttpContext = ctx }
+        };
+        Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(await controller.Me());
+        Assert.Equal("Authentication/Success", store.Event);
+        await controller.ActionRequest("export-table");
+        Assert.Equal("Authentication/Success", store.Event);
+        ctx.Request.Headers["X-Drilling-Action"] = "1";
+        ctx.Request.Headers["X-Access-User"] = "7";
+        await controller.ActionRequest("export-table");
+        Assert.Equal("export-table/Denied", store.Event);
+        store.User.Permissions = ["data.read", "data.upload"];
+        await controller.ActionRequest("import-hexagons");
+        Assert.Equal("import-hexagons/Authorized", store.Event);
+    }
+
     [Fact]
     public void GrantIsSignedAndRestrictedToMapReads()
     {

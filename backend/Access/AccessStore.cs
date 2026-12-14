@@ -33,7 +33,16 @@ public sealed class AccessUser
 }
 
 // Separate application database. The drilling connection is read-only.
-public sealed class AccessStore(IConfiguration config)
+public interface IAccessStore
+{
+    WindowsAccount Identity { get; set; }
+    AccessUser User { get; set; }
+    DirectoryProfile? Profile { get; }
+    Task<AccessUser?> Lookup();
+    Task Audit(string action, string result, bool login = false);
+}
+
+public sealed class AccessStore(IConfiguration config) : IAccessStore
 {
     public WindowsAccount Identity { get; set; } = null!;
     public DirectoryProfile? Profile { get; private set; }
@@ -57,13 +66,13 @@ public sealed class AccessStore(IConfiguration config)
         using var db = Connection();
         using var result = await db.QueryMultipleAsync("""
             SELECT Id, IsActive, HasAccess, OfflineAccessAllowed, DisplayName, Department, Email
-            FROM access.Users WHERE WindowsSid = @Sid;
+            FROM [access].Users WHERE WindowsSid = @Sid;
             SELECT DISTINCT r.Name AS RoleName, p.Name AS PermissionName
-            FROM access.Users u
-            JOIN access.UserRoles ur ON ur.UserId = u.Id
-            JOIN access.Roles r ON r.Id = ur.RoleId AND r.IsActive = 1
-            JOIN access.RolePermissions rp ON rp.RoleId = r.Id
-            JOIN access.Permissions p ON p.Id = rp.PermissionId
+            FROM [access].Users u
+            JOIN [access].UserRoles ur ON ur.UserId = u.Id
+            JOIN [access].Roles r ON r.Id = ur.RoleId AND r.IsActive = 1
+            JOIN [access].RolePermissions rp ON rp.RoleId = r.Id
+            JOIN [access].Permissions p ON p.Id = rp.PermissionId
             WHERE u.WindowsSid = @Sid;
             """, new { Identity.Sid });
         var user = await result.ReadSingleOrDefaultAsync<AccessUser>();
@@ -78,9 +87,9 @@ public sealed class AccessStore(IConfiguration config)
     {
         using var db = Connection();
         await db.ExecuteAsync("""
-            INSERT access.AuditLogs(UserId, WindowsIdentity, Action, Result)
+            INSERT [access].AuditLogs(UserId, WindowsIdentity, Action, Result)
             VALUES (@Id, @Account, @action, @result);
-            IF @login = 1 UPDATE access.Users SET LastLoginAt = SYSUTCDATETIME() WHERE Id = @Id;
+            IF @login = 1 UPDATE [access].Users SET LastLoginAt = SYSUTCDATETIME() WHERE Id = @Id;
             """, new { Id = User?.Id, Account = Identity?.Account, action, result, login });
     }
 }

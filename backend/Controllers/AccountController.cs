@@ -8,6 +8,7 @@ namespace Backend.Controllers;
 public sealed record AccountAuthentication(bool Negotiate);
 
 [ApiController]
+[Backend.Access.RequirePermission("data.read")]
 [Route("api/me")]
 [EnableCors("Account")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
