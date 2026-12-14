@@ -4,6 +4,10 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.2.3.0 - 2026-12-14
+
+- Both maps now use a solid black crosshair for measuring, selecting holes and cropping screenshots. Area selection has a black dashed outline and a light fill.
+
 ## 1.2.2.0 - 2026-12-13
 
 - The account card now signs you in with Windows when running the site locally on Windows.

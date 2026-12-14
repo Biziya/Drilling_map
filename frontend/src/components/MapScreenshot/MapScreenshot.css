@@ -3,7 +3,6 @@
   inset: 0;
   z-index: 60;
   overflow: hidden;
-  cursor: crosshair;
   touch-action: none;
   background: var(--color-overlay-soft);
 }
@@ -26,7 +25,6 @@
   pointer-events: none;
 }
 .map-viewport.is-selecting .map-toolbar { z-index: 61; }
-.map-screenshot.is-finalized { cursor: default; }
 .map-screenshot__dialog {
   position: fixed;
   margin: 0;
@@ -62,7 +60,6 @@
   padding: 8px 10px;
   border: 1px solid var(--color-line);
   border-radius: 6px;
-  cursor: pointer;
 }
 .map-screenshot__dialog label:hover { background: var(--color-control-hover); }
 .map-screenshot__dialog label:has(input:checked) {
@@ -79,7 +76,6 @@
   background: var(--color-paper);
   color: var(--color-ink);
   font-weight: 600;
-  cursor: pointer;
 }
 .map-screenshot__dialog button:hover { background: var(--color-control-hover); }
 .map-screenshot__dialog button:active { background: var(--color-control-selected); }

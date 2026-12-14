@@ -46,6 +46,7 @@ import { showToast } from '../../components/Toast/toastStore';
 import { readDrillholeText } from '../../utils/drillholeFields';
 import type { Point, StyleWithCssVariables, UtmCoordinates } from '../../types/map';
 // The shared map styles first, so this page's own rules can follow them.
+import { mapCursor } from '../../shared/map/mapCursor';
 import '../../shared/map/map.css';
 import './DrillMap.css';
 
@@ -144,8 +145,6 @@ function DrillMap() {
   const mapWidth = toPixels(renderedMapSize.width);
   const mapSize = useMemo(() => measuredMapSize(renderedMapSize), [renderedMapSize]);
   const transform = useMemo(() => (mapSize ? screenTransform(view, mapOrigin, mapSize) : null), [view, mapOrigin, mapSize]);
-  const viewportState = `${isDragging ? ' is-dragging' : ''}${isViewZoomed(view, MAP_SETTINGS.minZoom) ? ' is-zoomed' : ''}`
-    + `${isMeasuring ? ' is-measuring' : ''}${hovered && !isMeasuring ? ' is-over-marker' : ''}${isBoxSelecting ? ' is-box-selecting' : ''}`;
 
   // Esc unpins the tooltip.
   useEffect(() => {
@@ -272,7 +271,11 @@ function DrillMap() {
       <div className={`map-panel${selectedFeatures.length > 0 ? ' has-selection' : ''}`}>
         <div
           ref={viewportRef}
-          className={`map-viewport${viewportState}${isSelecting ? ' is-selecting' : ''}`}
+          className={isSelecting ? 'map-viewport is-selecting' : 'map-viewport'}
+          data-cursor={mapCursor({
+            isSelecting, isBoxSelecting, isDragging, isMeasuring,
+            overMarker: Boolean(hovered), zoomed: isViewZoomed(view, MAP_SETTINGS.minZoom), loading: status === 'loading',
+          })}
           {...viewportHandlers}
           onPointerMove={(event) => {
             viewportHandlers.onPointerMove(event);

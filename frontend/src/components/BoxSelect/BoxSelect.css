@@ -1,18 +1,18 @@
-/* Rectangle select tool. Shared by both maps; page variables (--pinned-color, --selection-offset) fall back when unset. */
-
 /* Rectangle select tool (Map/BoxSelectOverlay): covers the map so a drag
    draws a box; under the floating panels, so they stay usable. */
 .box-select {
   position: absolute;
   inset: 0;
   z-index: 20;
-  cursor: crosshair;
   touch-action: none;
 }
 .box-select__rect {
   position: absolute;
-  border: 1.5px dashed var(--pinned-color, #16a34a);
-  background: color-mix(in srgb, var(--pinned-color, #16a34a) 12%, transparent);
+  overflow: visible;
+  stroke: #000;
+  stroke-width: 1.5px;
+  stroke-dasharray: 6 4;
+  fill: rgba(0, 0, 0, 0.08);
   pointer-events: none;
 }
 .box-select__hint {

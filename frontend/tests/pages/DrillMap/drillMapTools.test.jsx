@@ -197,7 +197,7 @@ describe("Exploration Map measurement", () => {
 
     expect(ends(container)).toBe(1);
     expect(container.querySelector(".marker-tooltip")).toBeNull();
-    expect(viewport(container).className).toContain("is-measuring");
+    expect(viewport(container).dataset.cursor).toBe("crosshair");
   });
 
   it("pans on drag without placing a point", async () => {
@@ -280,7 +280,7 @@ describe("Exploration Map measurement", () => {
     clickAt(container, utmOf("P-1"), EXPLORATION_PAGE);
 
     expect(container.querySelector(".measurement-layer")).toBeNull();
-    expect(viewport(container).className).not.toContain("is-measuring");
+    expect(viewport(container).dataset.cursor).not.toBe("crosshair");
     expect(container.querySelector(".marker-highlight.is-pinned")).toBeTruthy();
     expect(container.querySelector(".marker-tooltip.is-pinned")).toBeTruthy();
   });
@@ -466,6 +466,8 @@ describe("Exploration Map area select and table", () => {
     const overlay = screen.getByLabelText("Area selection");
     fireEvent.pointerDown(overlay, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
     fireEvent.pointerMove(overlay, { pointerId: 1, clientX: 1000, clientY: 700 });
+    expect(overlay.closest(".map-viewport").dataset.cursor).toBe("crosshair");
+    expect(overlay.querySelector(".box-select__rect rect")).toBeTruthy();
     fireEvent.pointerUp(overlay, { pointerId: 1, clientX: 1000, clientY: 700 });
   };
 

@@ -10,7 +10,7 @@ import { MAP_SETTINGS as technoSettings } from '../../src/pages/TechnoMap/config
 import { ALL_VISIBLE } from '../../src/pages/TechnoMap/utils/mapFilters';
 import { computeScaleBar } from '../../src/shared/map/scaleBar';
 
-afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 // The Exploration Map export takes the selected base map's image and corners;
 // the Techno Map ignores both.
@@ -66,6 +66,7 @@ describe.each([
   });
 
   it('downloads only the selected PNG at 2x and releases temporary URLs', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: () => Promise.resolve(new Blob(['<svg/>'])) })));
     vi.stubGlobal('Image', class { decode() { return Promise.resolve(); } });
     const create = vi.fn(() => 'blob:capture'), revoke = vi.fn();
@@ -88,9 +89,12 @@ describe.each([
     expect(downloads[0]).toMatch(new RegExp(`^${page}_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}\\.png$`));
     // The rasterisation URL is revoked immediately; download URL has a short delay.
     expect(revoke).toHaveBeenCalledWith('blob:capture');
+    vi.runOnlyPendingTimers();
+    expect(revoke).toHaveBeenCalledTimes(2);
   });
 
   it('downloads a cropped standalone SVG without rasterizing the vector elements', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: () => Promise.resolve(new Blob(['<svg/>'])) })));
     const blobs = [];
     vi.stubGlobal('URL', { createObjectURL: vi.fn(blob => { blobs.push(blob); return 'blob:svg'; }), revokeObjectURL: vi.fn() });
@@ -118,6 +122,8 @@ describe.each([
     expect(doc.querySelector('path')).toBeTruthy();
     expect(doc.querySelector('image').getAttribute('href')).toMatch(/^data:/);
     expect(rasterise).not.toHaveBeenCalled();
+    vi.runOnlyPendingTimers();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:svg');
   });
 });
 

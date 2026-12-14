@@ -98,7 +98,6 @@
   background: var(--color-paper);
   box-shadow: 0 8px 24px rgba(15, 31, 21, .16);
   font-size: .72rem;
-  cursor: auto;
 }
 
 .techno-map-page .hexagon-upload p { margin: 0; }
@@ -146,7 +145,6 @@
   background: var(--color-paper);
   font-size: .68rem;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .techno-map-page .hexagon-upload .hexagon-upload__choose { border-color: var(--color-brand); color: var(--color-on-primary); background: var(--color-brand); }
@@ -164,7 +162,7 @@
 
 .techno-map-page .hexagon-upload .hexagon-upload__remove svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .techno-map-page .hexagon-upload .hexagon-upload__remove:hover { border-color: var(--color-error); color: var(--color-error); background: color-mix(in srgb, var(--color-error) 8%, var(--color-paper)); }
-.techno-map-page .hexagon-upload button:disabled { opacity: .6; cursor: wait; }
+.techno-map-page .hexagon-upload button:disabled { opacity: .6; }
 .techno-map-page .hexagon-upload button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 1px; }
 
 .techno-map-page .map-controls .map-controls__icon[aria-expanded='true'] { color: var(--color-on-primary); background: var(--color-brand); }
@@ -189,5 +187,4 @@
   background: var(--ui-floating-surface);
   box-shadow: var(--ui-shadow);
   backdrop-filter: blur(8px);
-  cursor: auto;
 }

@@ -72,7 +72,9 @@ export default function BoxSelectOverlay({ onSelect, onExit }: BoxSelectOverlayP
       onLostPointerCapture={() => { drag.current = null; setRect(null); }}
     >
       {!rect && <span className="box-select__hint" role="status">Drag to select drillholes · Esc to exit</span>}
-      {rect && <div className="box-select__rect" style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }} />}
+      {rect && <svg className="box-select__rect" aria-hidden="true" style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}>
+        <rect width="100%" height="100%" />
+      </svg>}
     </div>
   );
 }

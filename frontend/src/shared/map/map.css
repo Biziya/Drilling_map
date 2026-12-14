@@ -1,3 +1,5 @@
+@import './cursors/mapCursor.css';
+
 /* The map styles both pages share word for word: the header, viewport, base
    map, floating panels, toolbar, scale bar, measurement and the canvas marker
    layer. Scoped under .map-page, the class both map pages carry next to their
@@ -86,9 +88,6 @@
   user-select: none;
 }
 
-.map-page .map-viewport.is-zoomed { cursor: grab; }
-.map-page .map-viewport.is-dragging { cursor: grabbing; }
-
 .map-page .map-canvas {
   position: relative;
   flex: 0 0 auto;
@@ -137,8 +136,6 @@
 
 /* Only the rig sprite's source image: loaded, never shown. */
 .map-page .rig-sprite-source { display: none; }
-
-.map-page .map-viewport.is-over-marker:not(.is-dragging) { cursor: pointer; }
 
 /* A ring around a marker (shared/map/components/MarkerHighlight): blue while
    hovered, green while pinned. Selected holes are ringed on the canvas. */
@@ -205,12 +202,11 @@
   background: transparent;
   font-size: 1.25rem;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .map-page .map-controls button:hover:not(:disabled) { background: var(--color-control-hover); }
 .map-page .map-controls button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -3px; }
-.map-page .map-controls button:disabled { color: var(--color-disabled); cursor: not-allowed; }
+.map-page .map-controls button:disabled { color: var(--color-disabled); }
 .map-page .map-controls .map-controls__reset { padding: 0 11px; font-size: .72rem; }
 
 .map-page .map-controls .map-controls__icon {
@@ -222,11 +218,7 @@
 .map-page .map-controls .map-controls__icon:last-of-type { border-right: 0; }
 .map-page .map-controls .map-controls__icon svg { width: 18px; height: 18px; }
 
-.map-page .map-controls .map-controls__icon[aria-busy='true'] { cursor: wait; }
-
 /* Distance measurement, drawn in viewport pixels above the map. */
-.map-page .map-viewport.is-measuring { cursor: crosshair; }
-.map-page .map-viewport.is-measuring.is-dragging { cursor: grabbing; }
 
 /* While measuring, presses fall through markers to the map, and no tooltip
    shows, so any point can be picked, a marker's position included. */
@@ -394,7 +386,6 @@
   font-size: .76rem;
   font-weight: 700;
   text-align: left;
-  cursor: pointer;
 }
 
 .map-page .map-layers__header:hover { background: var(--color-control-hover); }
@@ -449,7 +440,6 @@
   border-radius: 6px;
   color: var(--color-muted);
   font-size: .72rem;
-  cursor: pointer;
 }
 
 .map-page .map-layers__item:hover { background: var(--color-control-hover); }
@@ -460,7 +450,6 @@
   height: 14px;
   margin: 0;
   accent-color: var(--color-brand);
-  cursor: pointer;
 }
 
 .map-page .map-layers__label { font-weight: 650; }
@@ -484,7 +473,6 @@
   background: var(--color-paper);
   font-size: .7rem;
   font-weight: 600;
-  cursor: pointer;
 }
 
 .map-page .map-layers__footer button:hover { background: var(--color-control-hover); }
