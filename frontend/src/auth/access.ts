@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { AccountContext } from '../components/UserAccount/account';
+
 export function useAuth() {
   const state = useContext(AccountContext);
   const user = state?.user;
@@ -10,4 +11,3 @@ export function useAuth() {
     hasRole: (role: string) => !!user?.roles.includes(role),
   };
 }
-
