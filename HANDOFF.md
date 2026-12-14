@@ -24,6 +24,12 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
+Commit `27a00b1` supersedes the native arrow choice. Both maps use only the
+white arrow, open hand, grip and black crosshair. Shared controls and portals
+receive the arrow only while a map is open. Unused cursor files remain on disk.
+Chrome and Edge checks found no visible index-finger cursor in the tested states.
+Lint, typecheck, both builds and all 1,083 tests passed.
+
 Commit `4fefe1c` uses the native arrow on drillholes and map controls. Open and
 closed hands keep a 1 px black outline at both densities. The crosshair stays
 2 px. The old arrow and pointing-hand SVGs remain unreferenced. Chrome and Edge
