@@ -8,11 +8,8 @@
 }
 .box-select__rect {
   position: absolute;
-  overflow: visible;
-  stroke: #000;
-  stroke-width: 1.5px;
-  stroke-dasharray: 6 4;
-  fill: rgba(0, 0, 0, 0.08);
+  border: 1.5px dashed var(--pinned-color, #16a34a);
+  background: color-mix(in srgb, var(--pinned-color, #16a34a) 12%, transparent);
   pointer-events: none;
 }
 .box-select__hint {

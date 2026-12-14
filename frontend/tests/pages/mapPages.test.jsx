@@ -68,6 +68,35 @@ async function renderPage(Page) {
   return result;
 }
 
+describe.each([{ Page: DrillMap }, { Page: TechnoMap }])("$Page.name cursor transitions", ({ Page }) => {
+  it("grips on press and releases on pointer up, cancel or capture loss", async () => {
+    const { container } = await renderPage(Page);
+    const map = container.querySelector(".map-viewport");
+    expect(map.dataset.cursor).toBe("grab");
+    for (const finish of [fireEvent.pointerUp, fireEvent.pointerCancel, fireEvent.lostPointerCapture]) {
+      fireEvent.pointerDown(map, { pointerId: 1, button: 0, clientX: 10, clientY: 20 });
+      expect(map.dataset.cursor).toBe("grabbing");
+      fireEvent.pointerMove(map, { pointerId: 1, buttons: 1, clientX: 80, clientY: 70 });
+      expect(map.dataset.cursor).toBe("grabbing");
+      finish(map, { pointerId: 1 });
+      expect(map.dataset.cursor).toBe("grab");
+    }
+  });
+
+  it("switches precision tools and exits with Escape without a pointer move", async () => {
+    const { container } = await renderPage(Page);
+    const map = container.querySelector(".map-viewport");
+    for (const name of ["Measure distance", "Select drillholes by area", "Screenshot map"]) {
+      const button = screen.getByRole("button", { name });
+      fireEvent.click(button);
+      expect(map.dataset.cursor).toBe("crosshair");
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(button.getAttribute("aria-pressed")).toBe("false");
+      expect(map.dataset.cursor).toBe("grab");
+    }
+  });
+});
+
 // The Techno Map draws markers on a canvas, which needs a laid-out viewport
 // and a loaded base map; a hole is inspected by hovering it (canvasMap.js).
 async function renderTechnoMap(Page = TechnoMap) {

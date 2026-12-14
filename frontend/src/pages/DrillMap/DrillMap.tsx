@@ -40,7 +40,7 @@ import type { ExplorationFeature } from './utils/features';
 import { createHitIndex, findMarkerAt, findMarkersInRect, screenTransform } from '../../shared/map/markerLayer';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from '../../shared/map/exportMap';
-import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
+import { buildCanvasTransformStyle, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
 import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
 import { readDrillholeText } from '../../utils/drillholeFields';
@@ -274,7 +274,7 @@ function DrillMap() {
           className={isSelecting ? 'map-viewport is-selecting' : 'map-viewport'}
           data-cursor={mapCursor({
             isSelecting, isBoxSelecting, isDragging, isMeasuring,
-            overMarker: Boolean(hovered), zoomed: isViewZoomed(view, MAP_SETTINGS.minZoom), loading: status === 'loading',
+            overMarker: Boolean(hovered),
           })}
           {...viewportHandlers}
           onPointerMove={(event) => {

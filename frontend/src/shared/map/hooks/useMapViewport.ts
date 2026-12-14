@@ -284,7 +284,7 @@ export function useMapViewport({
     /** The current zoom limit (scale bar at minScaleBarMeters), for the + button. */
     maxZoom,
     isDragging,
-    viewportHandlers: { ...handlers, onPointerCancel: handlers.onPointerUp },
+    viewportHandlers: { ...handlers, onPointerCancel: handlers.onPointerUp, onLostPointerCapture: handlers.onPointerUp },
     image: {
       hasFailed: imageFailed,
       onLoad: (event: SyntheticEvent<HTMLImageElement>) => {

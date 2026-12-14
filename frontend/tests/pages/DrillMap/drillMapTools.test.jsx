@@ -467,7 +467,7 @@ describe("Exploration Map area select and table", () => {
     fireEvent.pointerDown(overlay, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
     fireEvent.pointerMove(overlay, { pointerId: 1, clientX: 1000, clientY: 700 });
     expect(overlay.closest(".map-viewport").dataset.cursor).toBe("crosshair");
-    expect(overlay.querySelector(".box-select__rect rect")).toBeTruthy();
+    expect(overlay.querySelector(".box-select__rect").style.width).toBe("1000px");
     fireEvent.pointerUp(overlay, { pointerId: 1, clientX: 1000, clientY: 700 });
   };
 

@@ -13,7 +13,7 @@ includes white-filled hands and arrows with visible borders.
 
 | Tool / state | Baseline file and line | Mechanism and old appearance | White? | New cursor |
 |---|---|---|---|---|
-| Idle, reset, initial zoom | shared/map/map.css:80–89 | Inherited auto, usually arrow | Sometimes | Arrow |
+| Idle, reset, initial zoom | shared/map/map.css:80–89 | Inherited auto, usually arrow | Sometimes | Open hand |
 | Zoomed, wheel or button zoom | shared/map/map.css:89 | Zoom class, native open hand | Sometimes | Grab |
 | Pan drag, including ruler pan | shared/map/map.css:90,229 | Drag class, closed hand | Sometimes | Grabbing |
 | Drillhole hover, identify, Ctrl+click | pages/DrillMap/DrillMap.tsx:147–148,187–197 and pages/TechnoMap/TechnoMap.tsx:186–187,221–232 | Hit test sets class for shared/map/map.css:141, native pointer | Sometimes | Pointer |
@@ -28,11 +28,16 @@ includes white-filled hands and arrows with visible borders.
 | Header controls | shared/map/components/BaseMapSwitcher.tsx:38,60 and RefreshButton.tsx:17, components/HelpDialog/HelpDialog.tsx:125, components/UserAccount/UserAccount.css:13 | Utility or button pointer | Sometimes | Pointer |
 | Table rows, menus, disabled actions | components/SelectionTable/SelectionTable.css:65–286 | CSS pointer, default or prohibited | Sometimes | Pointer, arrow or prohibited |
 | Disabled zoom or tool | shared/map/map.css:213 | CSS not-allowed | Sometimes | Prohibited |
-| Initial data loading | shared/map/components/MapStatus.tsx:39 | Spinner, inherited cursor | Sometimes | Wait on idle viewport |
+| Initial data loading | shared/map/components/MapStatus.tsx:39 | Spinner, inherited cursor | Sometimes | Wait on loading notice, open hand on map |
 | Refresh, export, upload busy | shared/map/components/RefreshButton.tsx:17, shared/map/map.css:225, pages/TechnoMap/TechnoMap.css:149,167 | Disabled/busy button, native wait | Sometimes | Wait on busy control |
 | Draw/edit, move, zoom box, resize handles, center overlay | Neither map implements these | None | No | Move and resize assets available, no new tools |
 
 ## Regression checks
+
+The initial fix left the pointer on the active toolbar button and showed the
+open hand only after zooming. Both pages now display the crosshair on the
+active tool button as well as its drawing surface. A green dashed rectangle
+with 12% fill marks the selected area. Escape exits all three precision tools.
 
 - Switch the ruler, box and crop on and off on each map. Check site icons,
   disabled controls, zoom, reset, drag and Escape. Check the finalized crop dialog.
@@ -42,5 +47,6 @@ includes white-filled hands and arrows with visible borders.
   Keep both paths identical. Check the crosshair at (12,12) and verify that the
   stroke covers exactly the middle two rows and columns at 1×.
 - Browser screenshots omit the operating system pointer. Verify the live hotspot
-  and fallback on Windows at 100% and 200% with cursor asset requests blocked
-  for the fallback check. Native fallback appearance depends on the OS.
+  and fallback on Windows at 100% and 200%. Vite embeds the artwork in CSS.
+  To check native fallback, replace the cursor URLs with invalid images in
+  developer tools. Native fallback appearance depends on the OS.
