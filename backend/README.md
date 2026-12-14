@@ -11,8 +11,7 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 ## Signed-in account
 
 [Windows access setup](../WINDOWS-ACCESS.md) describes both modes. The current
-Authentication.Mode is Open. GET /api/auth/me returns guest access when Windows
-identity is unavailable. The legacy GET /api/me still requires a Windows identity.
+Authentication.Mode is Open. GET /api/auth/me confirms open access. The card separately requests the signed-in Windows account from GET /api/me. A failed lookup does not block the site.
 No permissions database is needed in Open mode. Live data requires the drilling database.
 
 ## Folder structure

@@ -24,11 +24,11 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
-### Open access now, groups prepared for later
+### Open access with a Windows account card
 
-Authentication.Mode in backend/appsettings.json is Open. Group definitions and empty membership lists live under Authentication.Groups. No group restrictions, audit database, offline grants or sign-in are required. Earlier restricted-mode instructions below are historical until rollout. Restart the API after a mode change.
+Authentication.Mode in backend/appsettings.json is Open. No group configuration. The account card uses a separate GET /api/me challenge and retains the original display-only Developer label. No group restrictions, audit database, offline grants or sign-in are required. Earlier restricted-mode instructions below are historical until rollout. Restart the API after a mode change.
 
-The full frontend check passed with 1,016 tests. Release backend build and 93 tests passed. Chrome opened all four pages as Guest at localhost:5173 with the updated development API on port 5236. The drilling database host did not resolve on the current network and data requests returned 503.
+The full frontend check passed with 1,016 tests. Debug backend build and 93 tests passed. Both Chrome and Edge showed a populated Windows account card at localhost:5173 with the development API on port 5236. The drilling database host did not resolve on the current network and data requests returned 503.
 
 ### Automatic Windows access and offline map reading
 
