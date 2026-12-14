@@ -1,3 +1,4 @@
+import { useAuth } from '../../../auth/access';
 import { useEffect, type ReactNode } from 'react';
 import { BoxSelectIcon, CameraIcon, RulerIcon } from '../icons';
 
@@ -46,6 +47,7 @@ function MapControls({
   isSelecting,
   onToggleScreenshot,
 }: MapControlsProps) {
+  const allowed = useAuth().hasPermission('data.export');
   useEffect(() => {
     if (!isMeasuring) return;
     const exitMeasure = (event: KeyboardEvent) => {
@@ -84,7 +86,7 @@ function MapControls({
         >
           <BoxSelectIcon />
         </button>
-        <button
+        {allowed && <button
           className="map-controls__icon"
           type="button"
           onClick={onToggleScreenshot}
@@ -95,7 +97,7 @@ function MapControls({
           title="Screenshot map"
         >
           <CameraIcon />
-        </button>
+        </button>}
       </div>
     </div>
   );

@@ -4,6 +4,11 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.3.0.0 - 2026-12-14
+
+- Drilling Map checks your Windows account before opening and shows your assigned roles. Export and hexagon import require permission.
+- On approved single-user devices, previously saved maps can open read-only during a network outage. The app rechecks access when you reconnect.
+
 ## 1.2.3.0 - 2026-12-14
 
 - Both maps show an open hand for navigation and a closed hand while dragging. Both hands have thin black outlines. Holes, menus and buttons use a white arrow. Measuring, selecting holes and cropping screenshots show a black crosshair immediately. Press Esc to leave a tool. Area selection keeps its green dashed rectangle.

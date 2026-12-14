@@ -1,3 +1,4 @@
+import { useAuth } from '../../../auth/access';
 import { useEffect } from 'react';
 import SharedMapControls from '../../../shared/map/components/MapControls';
 import type { MapControlsProps as SharedProps } from '../../../shared/map/components/MapControls';
@@ -18,6 +19,7 @@ export interface MapControlsProps extends Omit<SharedProps, 'minZoom' | 'resetTi
 
 /** The shared map toolbar, with the Techno Map's hexagon Upload button and window. */
 function MapControls({ onUpload, isUploading, hexagons, onClearHexagons, ...toolbar }: MapControlsProps) {
+  const allowed = useAuth().hasPermission('data.upload');
   const upload = usePopover<HTMLButtonElement>();
   const { setIsOpen: setUploadOpen } = upload;
   useEffect(() => {
@@ -29,10 +31,10 @@ function MapControls({ onUpload, isUploading, hexagons, onClearHexagons, ...tool
       {...toolbar}
       minZoom={MAP_SETTINGS.minZoom}
       resetTitle="Fit all drillholes"
-      extraPanel={upload.isOpen && (
+      extraPanel={allowed && upload.isOpen && (
         <HexagonUploadPanel hexagons={hexagons} isUploading={isUploading} onUpload={onUpload} onClear={onClearHexagons} panelRef={upload.panelRef} />
       )}
-      extraControl={(
+      extraControl={allowed && (
         <button
           ref={(element) => {
             upload.wrapperRef.current = element;

@@ -1,20 +1,11 @@
+import { onSessionReset } from '../../auth/session';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import DrillingDashboard from './DrillingDashboard';
 import { WEEKLY_GEOS_CONFIG } from './config/weeklyGeosConfig';
 import type { Dimension } from './types/drilling';
 import './WeeklyGeos.css';
 
-/**
- * One cache for both Weekly Geos pages, created once at module load rather
- * than per render.
- *
- * Module scope is what makes the two pages worth having in one file: the
- * application shell unmounts a page when you navigate away from it, so a
- * client held in component state would be thrown away and every figure
- * refetched on each visit. Here the cache outlives the mount, and the two
- * pages share it — their queries key on the same filters, so switching
- * between them repaints from cache instead of going back to the backend.
- */
+// Keep dashboard queries across navigation only within one authorized session.
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -24,6 +15,7 @@ const queryClient = new QueryClient({
     },
   },
 });
+onSessionReset(() => queryClient.clear());
 
 export interface WeeklyGeosProps {
   /** Which slicer the metres chart is split by. */

@@ -9,21 +9,26 @@ function Header() {
 }
 
 const user = { username: 'bsarangerel', domain: 'BDOM', account: 'BDOM\\bsarangerel', lastVerified: '2026-11-05T13:54:10Z' };
+const response = value => Response.json({
+  isAuthenticated: true, hasAccess: true, roles: ['Viewer'], permissions: ['data.read'],
+  user: { ...value, windowsIdentity: value.account, id: 1, isActive: true },
+  authenticatedAt: user.lastVerified,
+});
 const button = () => screen.getByRole('button', { name: 'User account' });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 it('loads once, displays local details, toggles and restores focus', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json(user)));
+  vi.stubGlobal('fetch', vi.fn(async () => response(user)));
   render(<StrictMode><Header /></StrictMode>);
   expect(button().getAttribute('aria-busy')).toBe('true');
   await screen.findByText('BS');
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/me$/), expect.objectContaining({ credentials: 'include' }));
+  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/auth\/me$/), expect.objectContaining({ credentials: 'include' }));
   fireEvent.click(button());
   expect(document.activeElement).toBe(screen.getByRole('dialog'));
   expect(screen.getByTitle(user.account).textContent).toBe(user.account);
   expect(screen.getByText('BDOM')).toBeTruthy();
-  expect(screen.getByText('Access level').nextElementSibling.textContent).toBe('Developer');
+  expect(screen.getByText('Access level').nextElementSibling.textContent).toBe('Viewer');
   expect(screen.getByText('11/5/2026, 9:54:10 PM')).toBeTruthy();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(document.activeElement).toBe(button());
@@ -38,14 +43,14 @@ it('loads once, displays local details, toggles and restores focus', async () =>
 
 it('allows retry after an anonymous response and prefers display initials', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response(null, { status: 401 }))
-    .mockResolvedValueOnce(Response.json({ ...user, displayName: 'Jane A Smith', lastVerified: null })));
+    .mockResolvedValueOnce(response({ ...user, displayName: 'Jane A Smith', lastVerified: null })));
   render(<Header />);
   await waitFor(() => expect(button().getAttribute('aria-busy')).toBe('false'));
   fireEvent.click(button());
   expect(screen.getByText('Unable to load user information')).toBeTruthy();
-  expect(screen.queryByText('Developer')).toBeNull();
+  expect(screen.queryByText('Viewer')).toBeNull();
   fireEvent.click(screen.getByText('Retry'));
-  await screen.findByText('Unavailable');
+  await screen.findAllByText('Jane A Smith');
   expect(button().textContent).toBe('JS');
   expect(fetch).toHaveBeenCalledTimes(2);
 });

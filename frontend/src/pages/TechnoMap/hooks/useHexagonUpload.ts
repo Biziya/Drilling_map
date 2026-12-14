@@ -1,3 +1,6 @@
+import { currentScope } from '../../../auth/session';
+import { authorize } from '../../../auth/actions';
+import { useAuth } from '../../../auth/access';
 import { useCallback, useEffect, useState } from 'react';
 import { MAP_ID } from '../config/technoMapConfig';
 import { buildHexagons, parseStoredHexagons } from '../utils/hexagons';
@@ -20,10 +23,12 @@ interface HexagonUpload {
  * file replaces them or Clear removes them. Nothing is sent to the server.
  */
 export function useHexagonUpload(onLoaded?: () => void) {
-  const [upload, setUpload] = useState<HexagonUpload | null>(() => parseStoredHexagons(readStored(HEXAGONS_STORAGE_KEY)));
+  const persist = currentScope()?.persist !== false;
+  const allowed = useAuth().hasPermission('data.upload');
+  const [upload, setUpload] = useState<HexagonUpload | null>(() => allowed && persist ? parseStoredHexagons(readStored(HEXAGONS_STORAGE_KEY)) : null);
   const [isUploading, setIsUploading] = useState(false);
 
-  useEffect(() => writeStored(HEXAGONS_STORAGE_KEY, upload), [upload]);
+  useEffect(() => { if (allowed && persist) writeStored(HEXAGONS_STORAGE_KEY, upload); }, [allowed, persist, upload]);
 
   const load = useCallback(async (file: File) => {
     if (!/\.xlsx$/i.test(file.name)) {
@@ -31,9 +36,12 @@ export function useHexagonUpload(onLoaded?: () => void) {
       return;
     }
 
+    const owner = currentScope();
+    if (!await authorize('import-hexagons')) return;
     setIsUploading(true);
     try {
       const { cells, skipped } = buildHexagons(await readXlsx(await file.arrayBuffer()));
+      if (owner !== currentScope()) return;
       if (!cells.length) {
         showToast('error', `No hexagons found in ${file.name}: no production cell has three or more wells.`);
         return;

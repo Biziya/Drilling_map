@@ -70,6 +70,7 @@ describe("requestJson", () => {
     expect(result).toBe(response);
     expect(fetch).toHaveBeenCalledWith("https://example.test/api/x", {
       method: "GET",
+      credentials: "include",
       headers: { Accept: "application/json" },
       signal: expect.any(AbortSignal),
     });

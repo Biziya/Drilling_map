@@ -17,6 +17,7 @@
 // older build is still sitting in the user's browser, so the read path
 // validates before handing anything to the projection code.
 
+import { currentScope, scopedKey } from '../../auth/session';
 import { isDrillholeApiRecord } from '../../types/drillhole';
 import type { DrillholeApiRecord } from '../../types/drillhole';
 import type { MapId } from '../../types/map';
@@ -204,7 +205,9 @@ export async function readCachedDataset(
 ): Promise<CachedDataset | null> {
   if (!datasetId) return null;
 
-  const { value } = await withStore('readonly', (store) => store.get(datasetId));
+  if (currentScope()?.persist === false) return null;
+  const id = scopedKey(datasetId);
+  const { value } = await withStore('readonly', (store) => store.get(id));
   const records = readStoredRecords(value);
 
   if (records.length === 0) return null;
@@ -230,9 +233,11 @@ export async function writeCachedDataset(
   // permanently poisoned cache entry.
   if (!datasetId || !Array.isArray(records)) return false;
 
+  if (currentScope()?.persist === false) return false;
+  const id = scopedKey(datasetId);
   const { ok } = await withStore('readwrite', (store) =>
     store.put({
-      [RECORD_KEY]: datasetId,
+      [RECORD_KEY]: id,
       records,
       updatedAt: new Date().toISOString(),
     }),
@@ -248,7 +253,15 @@ export async function clearCachedDataset(
 ): Promise<boolean> {
   if (!datasetId) return false;
 
-  const { ok } = await withStore('readwrite', (store) => store.delete(datasetId));
+  const id = scopedKey(datasetId);
+  const { ok } = await withStore('readwrite', (store) => store.delete(id));
 
   return ok;
+}
+
+/** Signed, read-only approval for this managed browser profile. */
+export async function identityRecord(grant?: object | null): Promise<unknown> {
+  const id = 'windowsIdentity:v1';
+  if (grant === undefined) return (await withStore('readonly', store => store.get(id))).value;
+  return (await withStore('readwrite', store => grant ? store.put({ id, ...grant }) : store.delete(id))).ok;
 }

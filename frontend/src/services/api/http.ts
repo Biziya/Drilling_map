@@ -5,6 +5,7 @@
  * in principle throw anything, so bodies stay `unknown` until narrowed.
  */
 
+import { currentScope, rejected } from '../../auth/session';
 import { API_BASE_URL } from '../../config/env';
 
 /** Builds an absolute API URL from a path such as `/api/health`. */
@@ -81,7 +82,14 @@ export async function requestJson(
   signal?.addEventListener('abort', abort);
 
   try {
-    return await fetch(url, { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal });
+    const scope = currentScope();
+    if (scope?.offline) throw new TypeError('Offline');
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (scope) headers['X-Access-User'] = String(scope.id);
+    const response = await fetch(url, { method: 'GET', credentials: 'include', headers, signal: controller.signal });
+    rejected(response.status, scope);
+    if (scope && scope !== currentScope()) throw new TypeError('Account changed');
+    return response;
   } catch (error) {
     if (timedOut) throw new ApiError('timeout', `No response within ${timeoutMs} ms.`, { cause: error });
     if (isAbortError(error)) throw error;

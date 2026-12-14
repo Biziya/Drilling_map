@@ -1,3 +1,5 @@
+import { authorize } from '../../auth/actions';
+import { useAuth } from '../../auth/access';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import ColumnFilterMenu from './ColumnFilterMenu';
@@ -71,6 +73,7 @@ function ChevronIcon() {
  * re-renders it.
  */
 function SelectionTable({ items, columns: allColumns, storageKey, exportPrefix, pinnedKey, onRowClick, onRemove, onClear }: SelectionTableProps) {
+  const allowed = useAuth().hasPermission('data.export');
   const [filters, setFilters] = useState<ColumnFilters>(NO_FILTERS);
   const [sort, setSort] = useState<SortState | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => parseHiddenColumns(readStored(storageKey), allColumns));
@@ -94,7 +97,8 @@ function SelectionTable({ items, columns: allColumns, storageKey, exportPrefix, 
     return { minWidth: `calc(${characters}ch + ${columns.length * CELL_CHROME + REMOVE_COL_WIDTH}px)` };
   }, [columns, widths]);
 
-  const handleExport = (format: TableExportFormat) => {
+  const handleExport = async (format: TableExportFormat) => {
+    if (!await authorize('export-table')) return;
     downloadBlob(exportBlob(format, exportSheet(shownRows, columns)), tableExportFileName(exportPrefix, format));
   };
 
@@ -120,7 +124,7 @@ function SelectionTable({ items, columns: allColumns, storageKey, exportPrefix, 
             onToggle={(label) => setHidden((current) => toggleHidden(current, label, allColumns))}
             onShowAll={() => setHidden(new Set())}
           />
-          <ExportMenu disabled={shownRows.length === 0} onExport={handleExport} />
+          {allowed && <ExportMenu disabled={shownRows.length === 0} onExport={format => void handleExport(format)} />}
           <span className="selection-table__divider" aria-hidden="true" />
           <button type="button" className="selection-table__button is-quiet" onClick={onClear}>Clear selection</button>
           <button type="button" className="selection-table__close" onClick={onClear} aria-label="Close table" title="Close and clear selection">×</button>
