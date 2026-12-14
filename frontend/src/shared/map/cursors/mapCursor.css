@@ -1,11 +1,7 @@
 /* Hotspots are CSS pixels at both densities. Keep the plain URL as a second choice. */
 .map-page {
-  --cursor-default: image-set(url('./arrow.svg') 1x, url('./arrow@2x.svg') 2x) 3 2,
-    url('./arrow.svg') 3 2, default;
   --cursor-crosshair: image-set(url('./crosshair.svg') 1x, url('./crosshair@2x.svg') 2x) 12 12,
     url('./crosshair.svg') 12 12, crosshair;
-  --cursor-pointer: image-set(url('./hand-pointer.svg') 1x, url('./hand-pointer@2x.svg') 2x) 8 2,
-    url('./hand-pointer.svg') 8 2, pointer;
   --cursor-grab: image-set(url('./hand-grab.svg') 1x, url('./hand-grab@2x.svg') 2x) 12 12,
     url('./hand-grab.svg') 12 12, grab;
   --cursor-grabbing: image-set(url('./hand-grabbing.svg') 1x, url('./hand-grabbing@2x.svg') 2x) 12 12,
@@ -21,7 +17,7 @@
   --cursor-ew-resize: image-set(url('./resize-ew.svg') 1x, url('./resize-ew@2x.svg') 2x) 12 12,
     url('./resize-ew.svg') 12 12, ew-resize;
 
-  cursor: var(--cursor-default);
+  cursor: default;
 }
 
 .map-page [data-cursor='grab'] { cursor: var(--cursor-grab); }
@@ -37,11 +33,10 @@
 .map-page [data-cursor='ew-resize'] { cursor: var(--cursor-ew-resize); }
 
 .map-page :is(.map-legend, .map-layers, .hexagon-upload, .selection-table, .map-screenshot.is-finalized),
-.map-page .map-screenshot__dialog::backdrop { cursor: var(--cursor-default); }
-
-.map-page [data-cursor='pointer'],
+.map-page .map-screenshot__dialog::backdrop,
+.map-page [data-cursor='default'],
 .map-page :is(button, label, input[type='checkbox'], input[type='radio'], tr[data-key]) {
-  cursor: var(--cursor-pointer);
+  cursor: default;
 }
 
 /* Site buttons are snap targets while measuring. */

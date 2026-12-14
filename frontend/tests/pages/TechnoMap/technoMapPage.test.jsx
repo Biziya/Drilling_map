@@ -512,7 +512,7 @@ describe("tooltip", () => {
     expect(tooltip.dataset.hole).toBe(HOLE.holeId);
     expect(container.querySelectorAll(".drillhole-tooltip")).toHaveLength(1);
     expect(tooltip.textContent).toContain(HOLE.holeId);
-    expect(container.querySelector(".map-viewport").dataset.cursor).toBe("pointer");
+    expect(container.querySelector(".map-viewport").dataset.cursor).toBe("default");
   });
 
   it("goes when the pointer moves off the marker or leaves the map", async () => {

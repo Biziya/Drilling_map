@@ -7,7 +7,7 @@ describe('map cursor', () => {
 
   it.each([
     [{}, 'grab'],
-    [{ overMarker: true }, 'pointer'],
+    [{ overMarker: true }, 'default'],
     [{ isDragging: true, overMarker: true }, 'grabbing'],
     [{ isMeasuring: true, isDragging: true }, 'grabbing'],
     [{ isMeasuring: true, overMarker: true }, 'crosshair'],

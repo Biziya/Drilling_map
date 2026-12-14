@@ -6,7 +6,7 @@ entry for the people using the site: what they can now do, or what got fixed.
 
 ## 1.2.3.0 - 2026-12-14
 
-- Both maps show an open hand for navigation and a closed hand while dragging. Measuring, selecting holes and cropping screenshots show a black crosshair immediately. Press Esc to leave a tool. Area selection keeps its green dashed rectangle.
+- Both maps show an open hand for navigation and a closed hand while dragging. Both hands have thin black outlines. Hovering over a hole shows the standard arrow. Measuring, selecting holes and cropping screenshots show a black crosshair immediately. Press Esc to leave a tool. Area selection keeps its green dashed rectangle.
 
 ## 1.2.2.0 - 2026-12-13
 

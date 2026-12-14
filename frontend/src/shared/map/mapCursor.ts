@@ -11,6 +11,6 @@ export function mapCursor(state: CursorState) {
   if (state.isSelecting || state.isBoxSelecting) return 'crosshair';
   if (state.isDragging) return 'grabbing';
   if (state.isMeasuring) return 'crosshair';
-  if (state.overMarker) return 'pointer';
+  if (state.overMarker) return 'default';
   return 'grab';
 }
