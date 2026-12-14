@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-14. Branch `codex/map-cursors` version 1.2.3.0, based on `main` at `ad96c0d` (PR #26 merged).
+Last updated 2026-12-14. Branch `codex/windows-access` version 1.3.0.0, built on the local cursor work at `feb8f1c`.
 
 ## Goal
 
@@ -23,6 +23,12 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 **Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
+
+### Automatic Windows access and offline map reading
+
+Commits 4660f4b, a6cdc6f and ec94664 protect the API, replace the display-only role with SQL permissions and gate all four pages. See [Windows access](WINDOWS-ACCESS.md) for the flow, setup, file list and limitations. No migration was applied. The drilling database, dashboard maths and mapping coordinates are unchanged.
+
+Frontend lint, typecheck, 1,015 tests and production build passed. Backend Release build and 92 tests passed. Chrome loaded synthetic map data offline after a full reload and locked the screen on 403. Local Kestrel challenged anonymous access and kept health available. NuGet reported existing Pkcs advisories and a failed vulnerability-feed refresh. The dashboard chunk warning remains.
 
 Commit `27a00b1` supersedes the native arrow choice. Both maps use only the
 white arrow, open hand, grip and black crosshair. Shared controls and portals
@@ -59,7 +65,7 @@ the actual Windows account. The card survived reload. The curl probe remained at
 Frontend checks passed with 994 tests. Release build and 78 backend tests passed.
 
 Commit `27c8241` shows Developer in the shared account card for every signed-in user.
-This temporary frontend label grants no permissions. Replace it when the backend supplies roles.
+Version 1.3.0.0 supersedes this temporary label with server roles.
 Lint, typecheck, frontend build and 994 tests passed. A running API locked the Debug executable,
 so the backend build and 77 tests were verified in Release without stopping it.
 
@@ -102,16 +108,18 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-Cursor work is committed locally. Live Windows pointer and IIS identity checks remain.
+Local code is committed. Enterprise provisioning and verification remain pending.
 
 ## Next steps
 
-1. Verify the Windows account on IIS following [backend account setup](backend/README.md#signed-in-account). For a separate API origin, configure AccountFrontendOrigin. Check the identity after navigation and map refresh. Missing auth_time displays Unavailable.
+1. Follow [Windows access setup](WINDOWS-ACCESS.md). Confirm enterprise permissions storage, provision a separate test access database, run the rollback audit check and assign a test SID. Verify IIS, AD, SQL and managed offline settings before rollout.
 2. Have the database owner rotate the exposed credential.
 3. With VPN and reference data, perform the map review checklist and collect the measurements below.
 4. Decide whether production measurements warrant any further performance work.
 
 ## Blocked / questions
+
+- No enterprise directory, IIS site or separate permissions database was available for live verification. Offline approval defaults off. There is no drilling write workflow to synchronize.
 
 - Browser screenshots omit OS cursors. Check live hotspots and native fallback at 100% and 200% Windows scaling. Visual previews used synthetic terrain because the app has no satellite layer.
 
