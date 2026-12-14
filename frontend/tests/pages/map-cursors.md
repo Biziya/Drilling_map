@@ -16,23 +16,25 @@ includes white-filled hands and arrows with visible borders.
 | Idle, reset, initial zoom | shared/map/map.css:80–89 | Inherited auto, usually arrow | Sometimes | Open hand |
 | Zoomed, wheel or button zoom | shared/map/map.css:89 | Zoom class, native open hand | Sometimes | Grab |
 | Pan drag, including ruler pan | shared/map/map.css:90,229 | Drag class, closed hand | Sometimes | Grabbing |
-| Drillhole hover, identify, Ctrl+click | pages/DrillMap/DrillMap.tsx:147–148,187–197 and pages/TechnoMap/TechnoMap.tsx:186–187,221–232 | Hit test sets class for shared/map/map.css:141, native pointer | Sometimes | Standard arrow |
+| Drillhole hover, identify, Ctrl+click | pages/DrillMap/DrillMap.tsx:147–148,187–197 and pages/TechnoMap/TechnoMap.tsx:186–187,221–232 | Hit test sets class for shared/map/map.css:141, native pointer | Sometimes | White arrow |
 | Pinned info after leaving marker | shared/map/map.css:141 | Hover class clears, viewport cursor | Sometimes | Current tool |
-| Site button | components/SiteFeatureOverlay/SiteFeatureOverlay.css:39 | Local pointer overrides inherited tool | Sometimes | Standard arrow or active precision/drag cursor |
+| Site button | components/SiteFeatureOverlay/SiteFeatureOverlay.css:39 | Local pointer overrides inherited tool | Sometimes | White arrow or active precision/drag cursor |
 | Area selection idle and drag | components/BoxSelect/BoxSelect.css:9 | Overlay, native crosshair | Sometimes | Black crosshair |
 | Measurement and snapping | shared/map/map.css:228 | Viewport class, native crosshair | Sometimes | Black crosshair |
 | Screenshot idle and crop drag | components/MapScreenshot/MapScreenshot.css:6 | Overlay, native crosshair | Sometimes | Black crosshair |
-| Crop finished, export choices | components/MapScreenshot/MapScreenshot.css:29,65,82 | CSS arrow and pointer | Sometimes | Standard arrow |
-| Zoom, reset, tools, layers | shared/map/map.css:208,397,452,463,487 | CSS pointer | Sometimes | Standard arrow |
+| Crop finished, export choices | components/MapScreenshot/MapScreenshot.css:29,65,82 | CSS arrow and pointer | Sometimes | White arrow |
+| Zoom, reset, tools, layers | shared/map/map.css:208,397,452,463,487 | CSS pointer | Sometimes | White arrow |
 | Legend, layers background, upload panel | components/MapLegend/mapLegend.css:24, pages/DrillMap/DrillMap.css:57, pages/TechnoMap/TechnoMap.css:101,192 | CSS auto | Sometimes | Arrow |
-| Header controls | shared/map/components/BaseMapSwitcher.tsx:38,60 and RefreshButton.tsx:17, components/HelpDialog/HelpDialog.tsx:125, components/UserAccount/UserAccount.css:13 | Utility or button pointer | Sometimes | Standard arrow |
-| Table rows, menus, disabled actions | components/SelectionTable/SelectionTable.css:65–286 | CSS pointer, default or prohibited | Sometimes | Standard arrow or prohibited |
-| Disabled zoom or tool | shared/map/map.css:213 | CSS not-allowed | Sometimes | Prohibited |
-| Initial data loading | shared/map/components/MapStatus.tsx:39 | Spinner, inherited cursor | Sometimes | Wait on loading notice, open hand on map |
-| Refresh, export, upload busy | shared/map/components/RefreshButton.tsx:17, shared/map/map.css:225, pages/TechnoMap/TechnoMap.css:149,167 | Disabled/busy button, native wait | Sometimes | Wait on busy control |
-| Draw/edit, move, zoom box, resize handles, center overlay | Neither map implements these | None | No | Move and resize assets available, no new tools |
+| Header controls | shared/map/components/BaseMapSwitcher.tsx:38,60 and RefreshButton.tsx:17, components/HelpDialog/HelpDialog.tsx:125, components/UserAccount/UserAccount.css:13 | Utility or button pointer | Sometimes | White arrow |
+| Table rows, menus, disabled actions | components/SelectionTable/SelectionTable.css:65–286 | CSS pointer, default or prohibited | Sometimes | White arrow |
+| Disabled zoom or tool | shared/map/map.css:213 | CSS not-allowed | Sometimes | White arrow |
+| Initial data loading | shared/map/components/MapStatus.tsx:39 | Spinner, inherited cursor | Sometimes | Open hand |
+| Refresh, export, upload busy | shared/map/components/RefreshButton.tsx:17, shared/map/map.css:225, pages/TechnoMap/TechnoMap.css:149,167 | Disabled/busy button, native wait | Sometimes | White arrow |
+| Draw/edit, move, zoom box, resize handles, center overlay | Neither map implements these | None | No | No cursor state |
 
 ## Regression checks
+
+Only four cursors are active on map pages. The white arrow also covers shared navigation and portalled controls.
 
 The initial fix left the pointer on the active toolbar button and showed the
 open hand only after zooming. Both pages now display the crosshair on the

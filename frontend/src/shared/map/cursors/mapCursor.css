@@ -1,4 +1,11 @@
 /* Hotspots are CSS pixels at both densities. Keep the plain URL as a second choice. */
+/* Shared controls and portalled dialogs belong to the active map only. */
+body:has(.map-page) {
+  --cursor-arrow: image-set(url('./arrow.svg') 1x, url('./arrow@2x.svg') 2x) 3 2,
+    url('./arrow.svg') 3 2, default;
+  cursor: var(--cursor-arrow);
+}
+
 .map-page {
   --cursor-crosshair: image-set(url('./crosshair.svg') 1x, url('./crosshair@2x.svg') 2x) 12 12,
     url('./crosshair.svg') 12 12, crosshair;
@@ -6,18 +13,6 @@
     url('./hand-grab.svg') 12 12, grab;
   --cursor-grabbing: image-set(url('./hand-grabbing.svg') 1x, url('./hand-grabbing@2x.svg') 2x) 12 12,
     url('./hand-grabbing.svg') 12 12, grabbing;
-  --cursor-not-allowed: image-set(url('./not-allowed.svg') 1x, url('./not-allowed@2x.svg') 2x) 12 12,
-    url('./not-allowed.svg') 12 12, not-allowed;
-  --cursor-wait: image-set(url('./wait.svg') 1x, url('./wait@2x.svg') 2x) 12 12,
-    url('./wait.svg') 12 12, wait;
-  --cursor-move: image-set(url('./move.svg') 1x, url('./move@2x.svg') 2x) 12 12,
-    url('./move.svg') 12 12, move;
-  --cursor-ns-resize: image-set(url('./resize-ns.svg') 1x, url('./resize-ns@2x.svg') 2x) 12 12,
-    url('./resize-ns.svg') 12 12, ns-resize;
-  --cursor-ew-resize: image-set(url('./resize-ew.svg') 1x, url('./resize-ew@2x.svg') 2x) 12 12,
-    url('./resize-ew.svg') 12 12, ew-resize;
-
-  cursor: default;
 }
 
 .map-page [data-cursor='grab'] { cursor: var(--cursor-grab); }
@@ -28,20 +23,13 @@
 .map-page .map-controls button[aria-pressed='true']:enabled {
   cursor: var(--cursor-crosshair);
 }
-.map-page [data-cursor='move'] { cursor: var(--cursor-move); }
-.map-page [data-cursor='ns-resize'] { cursor: var(--cursor-ns-resize); }
-.map-page [data-cursor='ew-resize'] { cursor: var(--cursor-ew-resize); }
 
 .map-page :is(.map-legend, .map-layers, .hexagon-upload, .selection-table, .map-screenshot.is-finalized),
 .map-page .map-screenshot__dialog::backdrop,
 .map-page [data-cursor='default'],
-.map-page :is(button, label, input[type='checkbox'], input[type='radio'], tr[data-key]) {
-  cursor: default;
+body:has(.map-page) :is(button, a, label, input, tr[data-key]) {
+  cursor: var(--cursor-arrow);
 }
 
 /* Site buttons are snap targets while measuring. */
 .map-page :is([data-cursor='crosshair'], [data-cursor='grabbing']) .site-feature-icon { cursor: inherit; }
-.map-page button:disabled { cursor: var(--cursor-not-allowed); }
-.map-page [data-cursor='grab'] .map-state--loading,
-.map-page button[aria-busy='true'],
-.map-page .hexagon-upload button:disabled { cursor: var(--cursor-wait); }
