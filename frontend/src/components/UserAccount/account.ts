@@ -9,6 +9,29 @@ import { clearMapData } from '../../state/mapDataStore';
 import { clearAllMapViews } from '../../state/mapViewStore';
 import { clearToasts } from '../Toast/toastStore';
 
+interface Account {
+  username: string;
+  account: string;
+  domain: string | null;
+  displayName?: string | null;
+  lastVerified: string | null;
+}
+
+async function loadAccount(): Promise<Account> {
+  const response = await fetch(apiUrl('/api/me'), {
+    credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error('Account unavailable');
+  const data = await response.json() as Account;
+  if (!data.username?.trim() || !data.account?.trim() ||
+      (data.domain != null && typeof data.domain !== 'string') ||
+      (data.displayName != null && typeof data.displayName !== 'string') ||
+      (data.lastVerified != null && typeof data.lastVerified !== 'string')) {
+    throw new Error('Invalid account');
+  }
+  return data;
+}
+
 interface IdentityResponse {
   openAccess?: boolean;
   isAuthenticated: boolean;
@@ -23,21 +46,11 @@ interface IdentityResponse {
 }
 
 type State = { user: Session | null | undefined; status: Status };
-type AccountState = State & { retry: () => void };
+type AccountState = State & { profile?: Account | null | undefined; retry: () => void };
 export const AccountContext = createContext<AccountState | null>(null);
 
 function parse(data: IdentityResponse): Session {
   const { user, roles, permissions, authenticatedAt } = data;
-  if (data.openAccess === true && data.hasAccess === true && Array.isArray(permissions) &&
-      permissions.includes('data.read') && Array.isArray(roles)) {
-    const guest = !data.isAuthenticated || !user;
-    return {
-      id: 0, openAccess: true, guest, roles, permissions, interval: 900000,
-      username: guest ? 'Guest' : user.username, domain: guest ? '' : user.domain,
-      account: guest ? '' : user.windowsIdentity, displayName: user?.displayName,
-      lastVerified: authenticatedAt ?? '',
-    };
-  }
   if (data.isAuthenticated !== true || data.hasAccess !== true || user?.isActive !== true ||
       !Number.isSafeInteger(user.id) || user.id < 1 || !user.username?.trim() ||
       !user.windowsIdentity?.trim() || !user.domain?.trim() ||
@@ -53,6 +66,21 @@ function parse(data: IdentityResponse): Session {
 
 export function useAccount(): AccountState {
   const [state, setState] = useState<State>({ status: 'initializing', user: undefined });
+  const [profile, setProfile] = useState<Account | null>();
+  const [lookup, setLookup] = useState(0);
+  const open = state.status === 'open';
+
+  // The Windows challenge belongs to the account card. It must never block a map.
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void loadAccount().then(
+      value => { if (active) setProfile(value); },
+      () => { if (active) setProfile(null); },
+    );
+    return () => { active = false; };
+  }, [open, lookup]);
+
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -68,9 +96,13 @@ export function useAccount(): AccountState {
     function publish(status: Status, user: Session | null = null, persist = false) {
       const offline = status === 'offline';
       const old = currentScope();
-      if (!user || old?.id !== user.id || old.offline !== offline || old.persist !== persist ||
-          previous?.user?.permissions.join() !== user.permissions.join()) {
-        changeScope(user ? { id: user.id, offline, persist, openAccess: user.openAccess === true } : undefined);
+      const unrestricted = status === 'open';
+      const reset = unrestricted ? !old?.openAccess :
+        !user || old?.id !== user.id || old.offline !== offline || old.persist !== persist ||
+        previous?.user?.permissions.join() !== user.permissions.join();
+      if (reset) {
+        changeScope(unrestricted ? { id: 0, offline: false, persist: false, openAccess: true }
+          : user ? { id: user.id, offline, persist } : undefined);
         clearMapData();
         clearAllMapViews();
         clearToasts();
@@ -88,7 +120,7 @@ export function useAccount(): AccountState {
       setState(previous);
       window.clearTimeout(timer);
       window.clearTimeout(expiry);
-      timer = window.setTimeout(check, user?.interval ?? 30000);
+      timer = window.setTimeout(check, unrestricted ? 900000 : user?.interval ?? 30000);
       if (user?.expires) expiry = window.setTimeout(() => publish('expired'), Math.max(0, user.expires - Date.now()));
     }
 
@@ -132,6 +164,11 @@ export function useAccount(): AccountState {
         if (!response.ok) { deny(response.status); return; }
         const data = await response.json() as IdentityResponse;
         if (!valid()) return;
+        if (data.openAccess === true && data.hasAccess === true) {
+          invalidate();
+          publish('open');
+          return;
+        }
         const user = parse(data);
         const changed = previous?.user && previous.user.id !== user.id;
         if (changed) {
@@ -140,7 +177,7 @@ export function useAccount(): AccountState {
           invalidate();
           publish('authenticating');
         }
-        const persist = await remember(user, !user.openAccess && data.offlineAccessAllowed ? data.offlineGrant : undefined);
+        const persist = await remember(user, data.offlineAccessAllowed ? data.offlineGrant : undefined);
         if (valid()) {
           publish('authenticated', user, persist);
           if (changed) void authorize('account-changed');
@@ -194,5 +231,9 @@ export function useAccount(): AccountState {
     };
   }, [attempt]);
 
+  if (open) return {
+    ...state, profile,
+    retry: () => { setProfile(undefined); setLookup(value => value + 1); },
+  };
   return { ...state, retry: () => setAttempt(value => value + 1) };
 }

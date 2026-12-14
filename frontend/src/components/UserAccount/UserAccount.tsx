@@ -69,9 +69,10 @@ export default function UserAccount() {
   }, [open]);
 
   if (!account) return null;
-  const { user, retry } = account;
+  const { retry, status } = account;
+  const user = status === 'open' ? account.profile : account.user;
   const loading = user === undefined;
-  const letters = user && !user.guest && initials(user.username, user.displayName);
+  const letters = user && initials(user.username, user.displayName);
 
   return (
     <>
@@ -80,11 +81,11 @@ export default function UserAccount() {
         type="button" ref={button} aria-label="User account" aria-haspopup="dialog"
         title={user?.displayName || user?.username}
         aria-expanded={open} aria-busy={loading}
-        className="account-avatar" data-loaded={!!user && !user.guest}
+        className="account-avatar" data-loaded={!!user}
         onClick={() => setOpen(!open)}
       >
         {letters}
-        {(user === null || user?.guest) && (
+        {user === null && (
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <circle cx="12" cy="8" r="4" />
             <path d="M4 21a8 8 0 0 1 16 0" />
@@ -93,12 +94,7 @@ export default function UserAccount() {
       </button>
       {open && createPortal(
         <div ref={card} tabIndex={-1} role="dialog" aria-label="User account" className="account-card">
-          {user?.guest ? (
-            <>
-              <div className="account-card__heading">Guest</div>
-              <dl><dt>Access level</dt><dd>Open access</dd></dl>
-            </>
-          ) : user ? (
+          {user ? (
             <>
               <div className="account-card__heading">
                 <span className="account-avatar" aria-hidden="true">{letters}</span>
@@ -107,10 +103,9 @@ export default function UserAccount() {
               <dl>
                 <dt>Account</dt><dd title={user.account}>{user.account}</dd>
                 <dt>Domain</dt><dd title={user.domain ?? undefined}>{user.domain || 'Unavailable'}</dd>
-                {user.department && <><dt>Department</dt><dd title={user.department}>{user.department}</dd></>}
-                <dt>Access level</dt><dd title={user.roles.join(', ')}>{user.openAccess ? 'Open access' : user.roles.join(', ') || 'Read only'}</dd>
-                {user.openAccess && user.roles.length > 0 && <><dt>Groups</dt><dd>{user.roles.join(', ')}</dd></>}
-                <dt>Status</dt><dd>{account.status === 'offline' ? 'Offline' : 'Online'}</dd>
+                {account.user?.department && <><dt>Department</dt><dd title={account.user.department}>{account.user.department}</dd></>}
+                <dt>Access level</dt><dd>{status === 'open' ? 'Developer' : account.user?.roles.join(', ') || 'Read only'}</dd>
+                {status !== 'open' && <><dt>Status</dt><dd>{status === 'offline' ? 'Offline' : 'Online'}</dd></>}
                 <dt>Last verified</dt><dd>{verifiedTime(user.lastVerified)}</dd>
               </dl>
             </>

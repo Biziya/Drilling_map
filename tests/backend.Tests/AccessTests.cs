@@ -17,8 +17,7 @@ public class AccessTests
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["Authentication:Mode"] = "Open",
-            ["Authentication:Groups:Viewer:Members:0"] = @"domain\jane"
+            ["Authentication:Mode"] = "Open"
         }).Build();
         var access = AccountAuthentication.From(config, false);
         var ctx = new DefaultHttpContext();
@@ -31,14 +30,14 @@ public class AccessTests
         {
             ControllerContext = new() { HttpContext = ctx }
         };
-        var guest = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(await controller.Me());
-        var json = System.Text.Json.JsonSerializer.SerializeToElement(guest.Value);
+        var open = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(await controller.Me());
+        var json = System.Text.Json.JsonSerializer.SerializeToElement(open.Value);
         Assert.True(json.GetProperty("openAccess").GetBoolean());
         Assert.False(json.GetProperty("isAuthenticated").GetBoolean());
         ctx.User = Principal;
         var signedIn = Assert.IsType<Microsoft.AspNetCore.Mvc.OkObjectResult>(await controller.Me());
         json = System.Text.Json.JsonSerializer.SerializeToElement(signedIn.Value);
-        Assert.Equal("Viewer", json.GetProperty("roles")[0].GetString());
+        Assert.Equal("jane", json.GetProperty("user").GetProperty("username").GetString());
         ctx.Request.Headers["X-Drilling-Action"] = "1";
         ctx.Request.Headers["X-Access-User"] = "0";
         Assert.IsType<Microsoft.AspNetCore.Mvc.NoContentResult>(await controller.ActionRequest("export-table"));

@@ -27,10 +27,6 @@ public sealed class AuthenticationController(IAccessStore store, IConfiguration 
     private IActionResult OpenAccount()
     {
         var identity = WindowsAccount.Read(User);
-        var groups = config.GetSection("Authentication:Groups").GetChildren()
-            .Where(group => identity != null && (group.GetSection("Members").Get<string[]>() ?? [])
-                .Contains(identity.Account, StringComparer.OrdinalIgnoreCase))
-            .Select(group => group.Key).ToArray();
         return Ok(new
         {
             openAccess = true, hasAccess = true, isAuthenticated = identity != null,
@@ -39,7 +35,7 @@ public sealed class AuthenticationController(IAccessStore store, IConfiguration 
                 username = identity.Username, domain = identity.Domain, windowsIdentity = identity.Account,
                 displayName = User.FindFirst("display_name")?.Value
             },
-            roles = groups, permissions = new[] { "data.read", "data.upload", "data.export" },
+            roles = Array.Empty<string>(), permissions = new[] { "data.read", "data.upload", "data.export" },
             authenticatedAt = identity == null ? (DateTimeOffset?)null : DateTimeOffset.UtcNow,
             offlineAccessAllowed = false
         });

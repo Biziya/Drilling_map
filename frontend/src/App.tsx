@@ -23,7 +23,7 @@ const WeeklyGeos = lazy(() => import("./pages/WeeklyGeos/WeeklyGeos"));
 function App() {
   const account = useAccount();
   const { status, user, retry } = account;
-  if (!user) {
+  if (!user && status !== 'open') {
     const loading = status === 'initializing' || status === 'authenticating';
     const message = loading ? 'Verifying your Windows account...'
       : status === 'accessDenied' ? 'Access denied. Your Windows account does not have permission to use this application. Please contact your administrator.'
@@ -40,7 +40,7 @@ function App() {
   }
   const offline = status === 'offline';
   return <AccountContext value={account}>
-    <Shell key={JSON.stringify([user.id, offline, user.permissions])} offline={offline} />
+    <Shell key={user ? JSON.stringify([user.id, offline, user.permissions]) : 'open'} offline={offline} />
   </AccountContext>;
 }
 

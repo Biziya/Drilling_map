@@ -6,7 +6,7 @@ entry for the people using the site: what they can now do, or what got fixed.
 
 ## 1.3.0.0 - 2026-12-14
 
-- Everyone on the internal site can use both maps and dashboards, export selections and import hexagons. The account card shows Guest when a Windows account is unavailable.
+- Everyone on the internal site can use both maps and dashboards, export selections and import hexagons. The account card shows your Windows details and lets you retry if the lookup fails.
 - Restricted access and signed offline maps are available for a future rollout. They are off by default.
 
 ## 1.2.3.0 - 2026-12-14

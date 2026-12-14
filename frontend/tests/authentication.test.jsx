@@ -86,7 +86,7 @@ it('keeps one account across map switches and refresh, limits offline work and r
     fireEvent.click(screen.getByRole('button', { name }));
     await waitFor(() => expect(screen.getByLabelText('Refresh map data').disabled).toBe(false));
     fireEvent.click(screen.getByLabelText('Refresh map data'));
-    expect(screen.getByLabelText('User account').textContent).toBe('JS');
+    expect(screen.getByRole('button', { name: 'User account' }).textContent).toBe('JS');
     expect(screen.queryByLabelText('Screenshot map')).toBeNull();
     expect(screen.queryByLabelText('Upload hexagons from Excel')).toBeNull();
   }
@@ -100,7 +100,7 @@ it('keeps one account across map switches and refresh, limits offline work and r
   fireEvent(window, new Event('online'));
   await waitFor(() => expect(currentScope()?.id).toBe(9));
   expect(await restore()).toBeNull();
-  expect(screen.getByLabelText('User account').textContent).toBe('AN');
+  expect(screen.getByRole('button', { name: 'User account' }).textContent).toBe('AN');
   answer = () => new Response(null, { status: 403 });
   fireEvent(window, new Event('online'));
   await screen.findByText(/Access denied/);
@@ -143,11 +143,15 @@ it('locks an already mounted page on a rejected data request', async () => {
   expect(nav()).toBeNull();
 });
 
-it('lets guests navigate all pages and use the map tools in explicit open mode', async () => {
+it('keeps navigation open when Windows lookup fails and retries only the card', async () => {
+  let signedIn = false;
   vi.stubGlobal('fetch', vi.fn(async url => url.endsWith('/auth/me')
     ? Response.json({ openAccess: true, isAuthenticated: false, hasAccess: true, user: null, roles: [],
       permissions: ['data.read', 'data.export', 'data.upload'] })
-    : Response.json([])));
+    : url.endsWith('/api/me')
+      ? signedIn ? Response.json({ username: 'jsmith', account: user.windowsIdentity, domain: 'TEST', lastVerified: null })
+        : new Response(null, { status: 401 })
+      : Response.json([])));
   render(<App />);
   await screen.findByRole('navigation');
   expect(screen.getByText('Drilling Details')).toBeTruthy();
@@ -156,6 +160,15 @@ it('lets guests navigate all pages and use the map tools in explicit open mode',
   expect(screen.getByLabelText('Upload hexagons from Excel')).toBeTruthy();
   expect(screen.getByLabelText('Screenshot map')).toBeTruthy();
   fireEvent.click(screen.getByLabelText('User account'));
-  expect(screen.getByText('Open access')).toBeTruthy();
+  await screen.findByText('Unable to load user information');
+  expect(screen.queryByText('Guest')).toBeNull();
+  signedIn = true;
+  fireEvent.click(screen.getByText('Retry'));
+  await screen.findByText(user.windowsIdentity);
+  expect(screen.getByText('Developer')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'User account' }).textContent).toBe('JS');
+  expect(screen.getByLabelText('Upload hexagons from Excel')).toBeTruthy();
+  expect(fetch.mock.calls.filter(([url]) => url.endsWith('/auth/me'))).toHaveLength(1);
+  expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/me$/), expect.objectContaining({ credentials: 'include' }));
   expect(currentScope().persist).toBe(false);
 });

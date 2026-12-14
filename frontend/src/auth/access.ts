@@ -3,11 +3,15 @@ import { AccountContext } from '../components/UserAccount/account';
 
 export function useAuth() {
   const state = useContext(AccountContext);
-  const user = state?.user;
+  const open = state?.status === 'open';
+  const user = open ? state.profile : state?.user;
   return {
     user, status: state?.status, refreshIdentity: state?.retry,
-    isAuthenticated: state?.status === 'authenticated' && !user?.guest, isOffline: state?.status === 'offline',
-    hasAccess: !!user, hasPermission: (permission: string) => !!user?.permissions.includes(permission),
-    hasRole: (role: string) => !!user?.roles.includes(role),
+    isAuthenticated: open ? !!user : state?.status === 'authenticated', isOffline: state?.status === 'offline',
+    hasAccess: open || !!user,
+    hasPermission: (permission: string) => open
+      ? ['data.read', 'data.export', 'data.upload'].includes(permission)
+      : !!state?.user?.permissions.includes(permission),
+    hasRole: (role: string) => !!state?.user?.roles.includes(role),
   };
 }

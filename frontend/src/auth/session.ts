@@ -1,10 +1,8 @@
-export type Status = 'initializing' | 'authenticating' | 'authenticated' | 'offline' |
+export type Status = 'open' | 'initializing' | 'authenticating' | 'authenticated' | 'offline' |
   'unauthenticated' | 'accessDenied' | 'error' | 'expired';
 
 export interface Session {
   id: number;
-  openAccess?: boolean;
-  guest?: boolean;
   username: string;
   account: string;
   domain: string;
