@@ -24,6 +24,12 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 
 ## Done
 
+### Open access now, groups prepared for later
+
+Authentication.Mode in backend/appsettings.json is Open. Group definitions and empty membership lists live under Authentication.Groups. No group restrictions, audit database, offline grants or sign-in are required. Earlier restricted-mode instructions below are historical until rollout. Restart the API after a mode change.
+
+The full frontend check passed with 1,016 tests. Release backend build and 93 tests passed. Chrome opened all four pages as Guest at localhost:5173 with the updated development API on port 5236. The drilling database host did not resolve on the current network and data requests returned 503.
+
 ### Automatic Windows access and offline map reading
 
 Commits 4660f4b, a6cdc6f and ec94664 protect the API, replace the display-only role with SQL permissions and gate all four pages. See [Windows access](WINDOWS-ACCESS.md) for the flow, setup, file list and limitations. No migration was applied. The drilling database, dashboard maths and mapping coordinates are unchanged.
@@ -108,11 +114,11 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-Local code is committed. Enterprise provisioning and verification remain pending.
+Access is open locally. Live data verification requires company DNS and SQL connectivity.
 
 ## Next steps
 
-1. Follow [Windows access setup](WINDOWS-ACCESS.md). Confirm enterprise permissions storage, provision a separate test access database, run the rollback audit check and assign a test SID. Verify IIS, AD, SQL and managed offline settings before rollout.
+1. Verify live drilling data on the company network. For a future restricted rollout only, follow [Windows access setup](WINDOWS-ACCESS.md). Confirm enterprise permissions storage, provision a separate test access database, run the rollback audit check and assign a test SID. Verify IIS, AD, SQL and managed offline settings before rollout.
 2. Have the database owner rotate the exposed credential.
 3. With VPN and reference data, perform the map review checklist and collect the measurements below.
 4. Decide whether production measurements warrant any further performance work.

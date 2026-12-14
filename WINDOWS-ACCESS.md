@@ -1,6 +1,16 @@
 # Windows access for Drilling Map
 
-**Provision the access database and at least one permitted Windows account before rollout.** Without them the application intentionally blocks access. No development bypass exists. The old Developer label has been replaced with actual assigned roles.
+## Current mode — open access
+
+The shipped setting in `backend/appsettings.json` is `Authentication.Mode = "Open"`. Restart the API after changing the mode. Everyone who can reach the data endpoints can read drilling data. Keep the site inside the trusted network. Maps, dashboards, export and local hexagon import work without provisioning users, SQL permissions, AD or signing keys. The drilling database is still required for live data.
+
+Enable anonymous access at the host for both the frontend and API if using this mode. An IIS authentication challenge takes place before application code runs. The card shows Guest unless the host already supplies a Windows principal with a SID. No sign-in prompt is required. Guest sessions do not receive private offline grants or persist map datasets and uploads. Use HTTPS where possible. Open mode accepts the existing internal HTTP binding and permits the standard web ports on the API hostname when AccountFrontendOrigin is unset in production. Configure an explicit trusted origin for other hosts.
+
+Prepare groups under `Authentication.Groups` in the backend settings. Use the group name as the key, a Members array of domain-qualified Windows account names (escape the backslash in JSON) and a Permissions array. Matching account names are case-insensitive. Groups can appear in the card but do not restrict open access. All member lists start empty. The permission lists are preparation only. They do not automatically grant SQL permissions.
+
+## Future restricted rollout
+
+Set Authentication.Mode to Restricted only after provisioning the access database, explicit grants, trusted HTTPS origins and Windows authentication. Missing or unknown mode values use the restricted checks. Restricted mode currently uses SQL role memberships and permissions. Decide how to apply the prepared JSON group lists before rollout. All instructions below apply to restricted mode.
 
 ## Request flow
 

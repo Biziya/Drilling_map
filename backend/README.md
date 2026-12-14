@@ -10,10 +10,10 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 
 ## Signed-in account
 
-Read [Windows access setup](../WINDOWS-ACCESS.md) **before starting the site**.
-The API requires a separate access database and explicit grants. The health endpoint
-is the only anonymous application route. The SPA uses GET /api/auth/me and the
-existing GET /api/me remains available to authorized users.
+[Windows access setup](../WINDOWS-ACCESS.md) describes both modes. The current
+Authentication.Mode is Open. GET /api/auth/me returns guest access when Windows
+identity is unavailable. The legacy GET /api/me still requires a Windows identity.
+No permissions database is needed in Open mode. Live data requires the drilling database.
 
 ## Folder structure
 
