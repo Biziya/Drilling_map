@@ -75,6 +75,8 @@ builder.Services
     .ValidateOnStart();
 
 builder.Services.AddMemoryCache();
+// The clock /api/me reports as lastVerified; tests swap it for a fixed one.
+builder.Services.AddSingleton(TimeProvider.System);
 // Singleton: it holds the per-query load locks that every request shares.
 builder.Services.AddSingleton<QueryCache>();
 builder.Services.AddScoped<HoleRepository>();

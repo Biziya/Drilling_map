@@ -12,7 +12,8 @@ namespace Backend.Controllers;
 [ApiController]
 [Route("api/me")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AccountController(IConfiguration configuration, ILogger<AccountController> logger) : ControllerBase
+public sealed class AccountController(IConfiguration configuration, ILogger<AccountController> logger,
+    TimeProvider clock) : ControllerBase
 {
     [HttpGet]
     public ActionResult<AccountInfo> Me()
@@ -33,19 +34,18 @@ public sealed class AccountController(IConfiguration configuration, ILogger<Acco
         var displayName = identity.FindFirst("display_name")?.Value ??
             (first != null && last != null ? $"{first} {last}" : null);
 
-        // An IIS request can reuse a Windows token. Request time is not domain verification time.
-        DateTimeOffset? verified = null;
-        if (long.TryParse(identity.FindFirst("auth_time")?.Value, out var seconds) &&
-            seconds > 0 && seconds <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-            verified = DateTimeOffset.FromUnixTimeSeconds(seconds);
-
+        // The moment this request's Windows sign-in was accepted and the group
+        // checked (UTC). It is not the Windows logon time.
+        var verified = clock.GetUtcNow();
         var isAuthorized = AllowedGroupAccess.IsAllowed(User, configuration.GetAllowedGroups(), logger);
 
         return new AccountInfo(username, account, separator > 0 ? account[..separator] : null,
-            displayName, verified, isAuthorized);
+            displayName, verified, IsVerified: true, isAuthorized);
     }
 }
 
+/// <param name="LastVerified">UTC time the API verified this sign-in and checked the groups (this request).</param>
+/// <param name="IsVerified">The Windows sign-in was proven. Always true: an unproven caller gets 401 instead.</param>
 /// <param name="IsAuthorized">Whether this user may use the website (in one of Auth:AllowedGroups).</param>
 public sealed record AccountInfo(string Username, string Account, string? Domain,
-    string? DisplayName, DateTimeOffset? LastVerified, bool IsAuthorized);
+    string? DisplayName, DateTimeOffset LastVerified, bool IsVerified, bool IsAuthorized);

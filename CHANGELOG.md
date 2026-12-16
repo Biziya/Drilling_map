@@ -4,6 +4,10 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.4.0.0 - 2026-12-16
+
+- The account card now always shows when your Windows sign-in was last verified: the time the server checked your account and group, not when you logged in to Windows. The server also reports that the sign-in was verified.
+
 ## 1.3.0.1 - 2026-12-16
 
 - The Exploration Map's year (still 2026) is now a server setting, so a new drilling year needs no code change. The map shows the same holes as before.

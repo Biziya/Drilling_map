@@ -8,11 +8,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 public class AccountTests
 {
+    private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-12-16T08:30:00Z");
+
     private static AccountController Controller(ClaimsIdentity identity)
     {
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
         context.Request.Headers["REMOTE_USER"] = @"FAKE\someone";
-        return new AccountController(new ConfigurationBuilder().Build(), NullLogger<AccountController>.Instance)
+        return new AccountController(new ConfigurationBuilder().Build(), NullLogger<AccountController>.Instance,
+            new FixedClock(Now))
         {
             ControllerContext = new() { HttpContext = context }
         };
@@ -34,30 +37,45 @@ public class AccountTests
     }
 
     [Fact]
-    public void UsesTheAuthenticatedAccountAndAuthenticationTime()
+    public void UsesTheAuthenticatedAccountAndTheTimeOfTheCheck()
     {
         var identity = new ClaimsIdentity([
             new Claim(ClaimTypes.Name, @"DOMAIN\jsmith"),
             new Claim(ClaimTypes.GivenName, "Jane"),
             new Claim(ClaimTypes.Surname, "Smith"),
-            new Claim("auth_time", "1704067200")
         ], "Windows");
         var user = Controller(identity).Me().Value!;
         Assert.Equal(@"DOMAIN\jsmith", user.Account);
         Assert.Equal("jsmith", user.Username);
         Assert.Equal("DOMAIN", user.Domain);
         Assert.Equal("Jane Smith", user.DisplayName);
-        Assert.Equal(DateTimeOffset.Parse("2024-01-01T00:00:00Z"), user.LastVerified);
+        Assert.Equal(Now, user.LastVerified);
+        Assert.True(user.IsVerified);
         Assert.True(user.IsAuthorized);
     }
 
     [Fact]
-    public void DoesNotInventMissingDomainOrVerification()
+    public void DoesNotInventAMissingDomain()
     {
         var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "jsmith")], "Windows");
         var user = Controller(identity).Me().Value!;
         Assert.Equal("jsmith", user.Username);
         Assert.Null(user.Domain);
-        Assert.Null(user.LastVerified);
+        Assert.Equal(Now, user.LastVerified);
     }
+
+    [Fact]
+    public void ACallerClaimingAnAuthenticationTimeDoesNotChangeLastVerified()
+    {
+        var identity = new ClaimsIdentity([
+            new Claim(ClaimTypes.Name, @"DOMAIN\jsmith"),
+            new Claim("auth_time", "1704067200")
+        ], "Windows");
+        Assert.Equal(Now, Controller(identity).Me().Value!.LastVerified);
+    }
+}
+
+internal sealed class FixedClock(DateTimeOffset now) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => now;
 }

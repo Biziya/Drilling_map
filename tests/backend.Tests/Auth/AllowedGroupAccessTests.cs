@@ -108,6 +108,11 @@ public sealed class AllowedGroupAccessTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
         Assert.Equal(@"BDOM\jsmith", body["account"]!.GetValue<string>());
+        Assert.Equal("jsmith", body["username"]!.GetValue<string>());
+        Assert.Equal("BDOM", body["domain"]!.GetValue<string>());
+        Assert.True(body["isVerified"]!.GetValue<bool>());
+        var verified = DateTimeOffset.Parse(body["lastVerified"]!.GetValue<string>());
+        Assert.InRange(DateTimeOffset.UtcNow - verified, TimeSpan.Zero, TimeSpan.FromMinutes(1));
         Assert.Equal(expected, body["isAuthorized"]!.GetValue<bool>());
     }
 

@@ -21,10 +21,11 @@ In Development the group check is off (`appsettings.Development.json`), and the 
 site's exact origin (scheme, host and port, without a path or trailing slash). Confirm that `/api/me` has
 `Cache-Control: no-store`.
 
+The answer is `{ username, account, domain, displayName, lastVerified, isVerified, isAuthorized }`.
 The optional display name uses the authenticated display_name or given name and surname
-claims. Last verified uses the authenticated `auth_time` claim in Unix seconds.
-Windows identities often omit this claim. The card then shows “Unavailable” because
-the time a request reaches IIS cannot establish when the domain verified the user.
+claims. `lastVerified` is the UTC time the API accepted this request's Windows sign-in and
+checked the groups, not the Windows logon time. `isVerified` is always `true` in a 200 answer,
+because an unproven caller gets 401 instead.
 
 ## Folder structure
 
