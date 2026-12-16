@@ -9,6 +9,7 @@
 // mount, a refresh click) joins the running one, which is also what stops an
 // older response from ever overwriting a newer one.
 
+import { currentScope } from '../auth/session';
 import { useSyncExternalStore } from 'react';
 import { showToast } from '../components/Toast/toastStore';
 import { readCachedDataset, writeCachedDataset } from '../services/cache/drillholeCache';
@@ -87,6 +88,11 @@ async function requestMapData(mapId: MapId, fetchRecords: FetchDrillholeRecords,
   update(mapId, { isFetching: true });
 
   try {
+    if (currentScope()?.offline) {
+      await cacheRead;
+      if (isCurrent()) update(mapId, { isFetching: false, failure: getMapData(mapId).records ? null : { kind: 'network' } });
+      return;
+    }
     // A manual refresh must reach the database, not the backend's cache.
     const records = await fetchRecords({ refresh: manual });
     if (!isCurrent()) return;

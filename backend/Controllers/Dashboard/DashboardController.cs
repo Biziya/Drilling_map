@@ -5,6 +5,7 @@ using Backend.Models.Dashboard;
 namespace Backend.Controllers.Dashboard;
 
 [ApiController]
+[Backend.Access.RequirePermission("data.read")]
 [Route("api/[controller]/[action]")]
 public sealed class DashboardController(DrillingService drilling) : ControllerBase
 {

@@ -1,3 +1,7 @@
+vi.mock("../../../src/components/UserAccount/account", async (original) => ({
+  ...await original(),
+  useAccount: () => ({ status: 'authenticated', user: { id: 1, username: 'jsmith', roles: [], permissions: ['data.read'] } }),
+}));
 // The merge added two sidebar entries that both land on one page component,
 // told apart by a `dimension` prop. These cover what the merge itself can
 // break: the navigation wiring, the keying that stops the two pages sharing

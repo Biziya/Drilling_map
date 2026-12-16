@@ -1,3 +1,6 @@
+// Isolated map interactions run with upload and export enabled.
+vi.mock("../../../src/auth/access", () => ({ useAuth: () => ({ hasPermission: () => true }) }));
+vi.mock("../../../src/auth/actions", () => ({ authorize: async () => true }));
 // The Techno Map with 5,000 drillholes, all selected: the selection must stay
 // cheap. Rings are drawn on the marker canvas, the table renders only the rows
 // in view, and panning or hovering the map never re-renders the table.
@@ -128,6 +131,7 @@ describe("5,000 selected drillholes", () => {
     fireEvent.click(within(container.querySelector(".selection-table")).getByRole("button", { name: /Export/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: /CSV/ }));
 
+    await waitFor(() => expect(blob).toBeInstanceOf(Blob));
     // jsdom's Blob has no text(); FileReader reads it.
     const text = await new Promise((resolve) => {
       const reader = new FileReader();

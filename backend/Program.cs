@@ -6,6 +6,7 @@ using Backend.Models.Dashboard;
 using Backend.Services;
 using Backend.Controllers;
 using Dapper;
+using Backend.Access;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,12 +15,14 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-// Only /api/me challenges the browser. IIS handles Windows authentication in production.
-var negotiate = builder.Configuration.GetValue<bool?>("AccountNegotiate")
-    ?? (OperatingSystem.IsWindows() && builder.Environment.IsDevelopment());
-builder.Services.AddSingleton(new AccountAuthentication(negotiate));
-if (negotiate)
-    builder.Services.AddAuthentication().AddNegotiate();
+var access = AccountAuthentication.From(builder.Configuration, builder.Environment.IsDevelopment());
+builder.Services.AddSingleton(access);
+if (access.Negotiate)
+    builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Negotiate.NegotiateDefaults.AuthenticationScheme).AddNegotiate();
+else
+    builder.Services.AddAuthentication();
+builder.Services.AddAuthorization();
+builder.Services.AddScoped<IAccessStore, AccessStore>();
 
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
@@ -45,7 +48,10 @@ builder.Services.AddSingleton<QueryCache>();
 builder.Services.AddScoped<HoleRepository>();
 builder.Services.AddScoped<DrillingService>();
 
-builder.Services.AddCors(options =>
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddCors();
+builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>()
+    .Configure<IHttpContextAccessor>((options, requests) =>
 {
     options.AddPolicy("Account", policy =>
     {
@@ -53,9 +59,20 @@ builder.Services.AddCors(options =>
         var origin = builder.Configuration["AccountFrontendOrigin"];
         if (builder.Environment.IsDevelopment()) origin ??= "http://localhost:5173";
         if (!string.IsNullOrWhiteSpace(origin))
-            policy.WithOrigins(origin).WithMethods("GET").AllowCredentials();
+            policy.WithOrigins(origin);
+        else if (access.Open)
+        {
+            // Internal IIS frontend on the API host's standard web port.
+            policy.SetIsOriginAllowed(value => Uri.TryCreate(value, UriKind.Absolute, out var site)
+                && site.Scheme is "http" or "https" && site.IsDefaultPort
+                && string.Equals(site.Host, requests.HttpContext?.Request.Host.Host, StringComparison.OrdinalIgnoreCase));
+        }
+        policy.WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
     });
 
+    // Open mode: data requests carry no credentials, so any internal page may
+    // read them, as before access control existed. Only the account endpoints
+    // (/api/me, /api/auth) use the credentialed Account policy.
     options.AddPolicy("ReactFrontend", policy =>
     {
         policy
@@ -64,6 +81,9 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
+// Fail at startup rather than block every request later.
+access.RequireFrontendOrigin(builder.Configuration, builder.Environment.IsDevelopment());
 
 var app = builder.Build();
 
@@ -80,13 +100,26 @@ if (app.Environment.IsDevelopment())
         options.DocumentTitle = "Drilling Maps API";
     });
 }
-app.UseCors("ReactFrontend");
-if (negotiate)
-    app.UseAuthentication();
+if (!app.Environment.IsDevelopment() && !access.Open)
+{
+    app.UseHsts();
+    app.Use(async (context, next) =>
+    {
+        if (!context.Request.IsHttps) { context.Response.StatusCode = 400; return; }
+        await next();
+    });
+}
+app.UseRouting();
+app.UseCors(access.DefaultCorsPolicy);
+app.UseAuthentication();
+// The gate handles its own access-store failures. Anything a controller throws
+// keeps ASP.NET Core's default handling, so it is logged in full.
+app.UseMiddleware<AccessGate>();
+app.UseAuthorization();
 
 // Liveness probe for the frontend's Online/Offline indicator. Deliberately
 // does not touch the database: it answers "is the API up?".
-app.MapGet("/api/health", () => Results.Ok());
+app.MapGet("/api/health", () => Results.Ok()).AllowAnonymous();
 
 app.MapControllers();
 

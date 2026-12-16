@@ -1,3 +1,6 @@
+// Isolated map interactions run with upload and export enabled.
+vi.mock("../../../src/auth/access", () => ({ useAuth: () => ({ hasPermission: () => true }) }));
+vi.mock("../../../src/auth/actions", () => ({ authorize: async () => true }));
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import HexagonUploadPanel from "../../../src/pages/TechnoMap/Controls/HexagonUploadPanel.jsx";

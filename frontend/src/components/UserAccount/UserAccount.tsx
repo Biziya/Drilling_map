@@ -69,14 +69,17 @@ export default function UserAccount() {
   }, [open]);
 
   if (!account) return null;
-  const { user, retry } = account;
+  const { retry, status } = account;
+  const user = status === 'open' ? account.profile : account.user;
   const loading = user === undefined;
   const letters = user && initials(user.username, user.displayName);
 
   return (
     <>
+      {user && <span className="account-name" title={user.displayName || user.username}>{user.displayName || user.username}</span>}
       <button
         type="button" ref={button} aria-label="User account" aria-haspopup="dialog"
+        title={user?.displayName || user?.username}
         aria-expanded={open} aria-busy={loading}
         className="account-avatar" data-loaded={!!user}
         onClick={() => setOpen(!open)}
@@ -95,13 +98,14 @@ export default function UserAccount() {
             <>
               <div className="account-card__heading">
                 <span className="account-avatar" aria-hidden="true">{letters}</span>
-                <span title={user.username}>{user.username}</span>
+                <span title={user.displayName || user.username}>{user.displayName || user.username}</span>
               </div>
               <dl>
                 <dt>Account</dt><dd title={user.account}>{user.account}</dd>
                 <dt>Domain</dt><dd title={user.domain ?? undefined}>{user.domain || 'Unavailable'}</dd>
-                {/* Display only until the backend supplies access levels. */}
-                <dt>Access level</dt><dd>Developer</dd>
+                {account.user?.department && <><dt>Department</dt><dd title={account.user.department}>{account.user.department}</dd></>}
+                <dt>Access level</dt><dd>{status === 'open' ? 'Developer' : account.user?.roles.join(', ') || 'Read only'}</dd>
+                {status !== 'open' && <><dt>Status</dt><dd>{status === 'offline' ? 'Offline' : 'Online'}</dd></>}
                 <dt>Last verified</dt><dd>{verifiedTime(user.lastVerified)}</dd>
               </dl>
             </>

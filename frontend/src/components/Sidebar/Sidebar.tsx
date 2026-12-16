@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/access';
 import { APP_CONFIG } from '../../config/app';
 import type { AppPageId } from '../../config/app';
 import { APP_VERSION } from '../../config/version';
@@ -20,7 +21,9 @@ export interface SidebarProps {
 }
 
 function Sidebar({ activePage, isCollapsed, onNavigate, onToggle }: SidebarProps) {
-  const backendStatus = useBackendStatus();
+  const { isOffline } = useAuth();
+  const health = useBackendStatus();
+  const backendStatus = isOffline ? 'offline' : health;
   const statusLabel = STATUS_LABELS[backendStatus];
 
   return (
@@ -42,7 +45,7 @@ function Sidebar({ activePage, isCollapsed, onNavigate, onToggle }: SidebarProps
       </div>
 
       <nav className="sidebar__nav" aria-label="Main navigation">
-        {APP_CONFIG.navigation.map((item) => (
+        {APP_CONFIG.navigation.filter(item => !isOffline || item.id === 'drill-map' || item.id === 'techno-map').map((item) => (
           <button
             key={item.id}
             className={`sidebar__link${activePage === item.id ? ' is-active' : ''}`}

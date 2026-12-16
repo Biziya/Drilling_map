@@ -11,6 +11,7 @@
 // draws its own layers and passes them in.
 
 import type { CaptureRect } from '../../components/MapScreenshot/MapScreenshot';
+import { currentScope } from '../../auth/session';
 import { downloadBlob } from '../../components/SelectionTable/tableExport';
 import { computeCoordinateGrid } from './coordinateGrid';
 import type { GridLabelStyle } from './coordinateGrid';
@@ -249,9 +250,11 @@ export async function saveExport(
   buildSvg: (pixelRatio: number) => string,
   fileName: string,
 ): Promise<void> {
+  const owner = currentScope();
   const blob = format === 'svg'
     ? new Blob([buildSvg(1)], { type: 'image/svg+xml' })
     : await rasterise(buildSvg(PNG_PIXEL_RATIO), Math.round(size.width * PNG_PIXEL_RATIO), Math.round(size.height * PNG_PIXEL_RATIO));
 
+  if (owner !== currentScope()) throw new Error('Session changed');
   downloadBlob(blob, fileName);
 }

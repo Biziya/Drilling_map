@@ -4,6 +4,12 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.3.0.0 - 2026-12-14
+
+- Everyone on the internal site can use both maps and dashboards, export selections and import hexagons. The account card shows your Windows details and lets you retry if the lookup fails.
+- Restricted access and signed offline maps are available for a future rollout. They are off by default.
+- The maps still open straight away and still show your saved copy when the server cannot be reached. Nothing waits for a sign-in check.
+
 ## 1.2.3.0 - 2026-12-14
 
 - Both maps show an open hand for navigation and a closed hand while dragging. Both hands have thin black outlines. Holes, menus and buttons use a white arrow. Measuring, selecting holes and cropping screenshots show a black crosshair immediately. Press Esc to leave a tool. Area selection keeps its green dashed rectangle.

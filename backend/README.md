@@ -10,28 +10,9 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 
 ## Signed-in account
 
-`GET /api/me` uses the authenticated request identity and ignores caller-supplied identity headers.
-On Windows in Development, standalone Kestrel challenges anonymous account requests
-with `401 WWW-Authenticate: Negotiate`. A browser that supports integrated Windows
-authentication then sends the Windows sign-in response. No other endpoint requires sign-in.
-Run the API with the http launch profile and open `http://localhost:5173`.
-Restart the API after changing authentication settings, then click Retry in the card.
-
-Production keeps host-managed authentication by default. IIS Windows Authentication
-must supply the identity to the **backend**. For standalone Windows Kestrel hosting,
-set `AccountNegotiate=true` only when clients connect directly to Kestrel.
-Set it to `false` to leave authentication to the host in Development as well.
-
-When the frontend and API use different origins, set the backend environment variable
-`AccountFrontendOrigin` to the exact trusted frontend origin (scheme, host and optional
-port, without a path or trailing slash). Development defaults to `http://localhost:5173`.
-Same-origin hosting needs no setting. Confirm that the browser sends Windows credentials
-to the API and that the response has `Cache-Control: no-store`.
-
-The optional display name uses the authenticated display_name or given name and surname
-claims. Last verified uses the authenticated `auth_time` claim in Unix seconds.
-Windows identities often omit this claim. The card then shows “Unavailable” because
-the time a request reaches IIS cannot establish when the domain verified the user.
+[Windows access setup](../WINDOWS-ACCESS.md) describes both modes. The current
+Authentication.Mode is Open. GET /api/auth/me confirms open access. The card separately requests the signed-in Windows account from GET /api/me. A failed lookup does not block the site.
+No permissions database is needed in Open mode. Live data requires the drilling database.
 
 ## Folder structure
 
