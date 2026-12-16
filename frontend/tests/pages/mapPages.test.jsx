@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The site-feature icons (public/site_features) are covered in tests/services/siteFeatures.test.js; none here.
 vi.mock("../../src/services/siteFeatures/siteFeatures.js", async (importOriginal) => ({ ...(await importOriginal()), loadSiteFeatures: () => Promise.resolve([]) }));
+// The access gate has its own tests (accessCheck.test.jsx); here the user is allowed.
+vi.mock("../../src/hooks/useAccessCheck.js", () => ({
+  useAccessCheck: () => ({ access: { status: "allowed", userName: "BDOM\\jsmith", source: "backend" }, retry: () => {} }),
+}));
 import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../../src/App.jsx";

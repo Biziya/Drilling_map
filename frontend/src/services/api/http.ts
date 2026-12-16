@@ -81,7 +81,10 @@ export async function requestJson(
   signal?.addEventListener('abort', abort);
 
   try {
-    return await fetch(url, { method: 'GET', headers: { Accept: 'application/json' }, signal: controller.signal });
+    // Windows credentials: the API admits only members of its allowed AD groups.
+    return await fetch(url, {
+      method: 'GET', credentials: 'include', headers: { Accept: 'application/json' }, signal: controller.signal,
+    });
   } catch (error) {
     if (timedOut) throw new ApiError('timeout', `No response within ${timeoutMs} ms.`, { cause: error });
     if (isAbortError(error)) throw error;

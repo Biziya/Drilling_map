@@ -7,9 +7,22 @@ interface Account {
   domain: string | null;
   displayName?: string | null;
   lastVerified: string | null;
+  /** In one of the API's Auth:AllowedGroups. Missing means the API has no group check. */
+  isAuthorized?: boolean;
 }
 
-async function loadAccount(): Promise<Account> {
+let pending: Promise<Account> | null = null;
+
+/**
+ * The signed-in Windows account, proven by the API (GET /api/me). The access
+ * gate and the account card ask at the same moment: they share one request.
+ */
+export function loadAccount(): Promise<Account> {
+  pending ??= requestAccount().finally(() => { pending = null; });
+  return pending;
+}
+
+async function requestAccount(): Promise<Account> {
   const response = await fetch(apiUrl('/api/me'), {
     credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000),
   });
@@ -18,7 +31,8 @@ async function loadAccount(): Promise<Account> {
   if (!data.username?.trim() || !data.account?.trim() ||
       (data.domain != null && typeof data.domain !== 'string') ||
       (data.displayName != null && typeof data.displayName !== 'string') ||
-      (data.lastVerified != null && typeof data.lastVerified !== 'string')) {
+      (data.lastVerified != null && typeof data.lastVerified !== 'string') ||
+      (data.isAuthorized != null && typeof data.isAuthorized !== 'boolean')) {
     throw new Error('Invalid account');
   }
   return data;

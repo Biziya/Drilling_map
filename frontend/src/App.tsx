@@ -9,6 +9,8 @@ import {
 } from "./components/NewYearGreeting/greeting";
 import DrillMap from "./pages/DrillMap/DrillMap";
 import TechnoMap from "./pages/TechnoMap/TechnoMap";
+import AccessDenied from "./pages/AccessDenied/AccessDenied";
+import { useAccessCheck } from "./hooks/useAccessCheck";
 import { APP_CONFIG } from "./config/app";
 import type { AppPageId } from "./config/app";
 
@@ -20,7 +22,9 @@ import type { AppPageId } from "./config/app";
  */
 const WeeklyGeos = lazy(() => import("./pages/WeeklyGeos/WeeklyGeos"));
 
+// Only members of an allowed AD group see the app (services/websiteAccess.ts).
 function App() {
+  const { access, retry } = useAccessCheck();
   const account = useAccount();
   const [activePage, setActivePage] = useState<AppPageId>("drill-map");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -39,6 +43,10 @@ function App() {
   useEffect(() => {
     document.title = APP_CONFIG.title;
   }, []);
+
+  if (access?.status !== "allowed") {
+    return <AccessDenied access={access} onRetry={retry} />;
+  }
 
   // The sidebar is always narrow below the `sidebar` breakpoint.
   return (
