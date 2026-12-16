@@ -43,6 +43,36 @@ public class AccessTests
         Assert.IsType<Microsoft.AspNetCore.Mvc.NoContentResult>(await controller.ActionRequest("export-table"));
     }
 
+    static AccountAuthentication ModeOf(string? mode, string? origin = null) =>
+        AccountAuthentication.From(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Authentication:Mode"] = mode, ["AccountFrontendOrigin"] = origin
+        }).Build(), false);
+
+    static IConfiguration OriginConfig(string? origin) => new ConfigurationBuilder()
+        .AddInMemoryCollection(new Dictionary<string, string?> { ["AccountFrontendOrigin"] = origin }).Build();
+
+    [Fact]
+    public void OpenModeKeepsTheCredentialFreeCorsPolicy()
+    {
+        Assert.Equal("ReactFrontend", ModeOf("Open").DefaultCorsPolicy);
+        Assert.Equal("Account", ModeOf("Restricted").DefaultCorsPolicy);
+        // A missing or unknown mode is restricted, never open.
+        Assert.Equal("Account", ModeOf(null).DefaultCorsPolicy);
+        Assert.Equal("Account", ModeOf("Opn").DefaultCorsPolicy);
+    }
+
+    [Fact]
+    public void RestrictedProductionNeedsAnExplicitFrontendOrigin()
+    {
+        var restricted = ModeOf("Restricted");
+        Assert.Throws<InvalidOperationException>(() => restricted.RequireFrontendOrigin(OriginConfig(null), development: false));
+        Assert.Throws<InvalidOperationException>(() => restricted.RequireFrontendOrigin(OriginConfig(" "), development: false));
+        restricted.RequireFrontendOrigin(OriginConfig("https://drilling.example"), development: false);
+        restricted.RequireFrontendOrigin(OriginConfig(null), development: true);
+        ModeOf("Open").RequireFrontendOrigin(OriginConfig(null), development: false);
+    }
+
     [Fact]
     public void RequiresTrustedIdentityAndSid()
     {

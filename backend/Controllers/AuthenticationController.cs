@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Backend.Access;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
@@ -22,6 +23,7 @@ public sealed record OfflineGrant(string Payload, string Signature)
 [ApiController]
 [Backend.Access.RequirePermission("data.read")]
 [Route("api/auth")]
+[EnableCors("Account")]
 public sealed class AuthenticationController(IAccessStore store, IConfiguration config, AccountAuthentication access) : ControllerBase
 {
     private IActionResult OpenAccount()

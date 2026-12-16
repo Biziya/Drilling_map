@@ -69,7 +69,21 @@ builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions
         }
         policy.WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
     });
+
+    // Open mode: data requests carry no credentials, so any internal page may
+    // read them, as before access control existed. Only the account endpoints
+    // (/api/me, /api/auth) use the credentialed Account policy.
+    options.AddPolicy("ReactFrontend", policy =>
+    {
+        policy
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
 });
+
+// Fail at startup rather than block every request later.
+access.RequireFrontendOrigin(builder.Configuration, builder.Environment.IsDevelopment());
 
 var app = builder.Build();
 
@@ -96,17 +110,10 @@ if (!app.Environment.IsDevelopment() && !access.Open)
     });
 }
 app.UseRouting();
-app.UseCors("Account");
+app.UseCors(access.DefaultCorsPolicy);
 app.UseAuthentication();
-app.Use(async (context, next) =>
-{
-    try { await next(); }
-    catch (Exception error) when (!context.Response.HasStarted && !context.RequestAborted.IsCancellationRequested)
-    {
-        app.Logger.LogError("Request failed ({ErrorType})", error.GetType().Name);
-        await AccessGate.Failure(context, error);
-    }
-});
+// The gate handles its own access-store failures. Anything a controller throws
+// keeps ASP.NET Core's default handling, so it is logged in full.
 app.UseMiddleware<AccessGate>();
 app.UseAuthorization();
 

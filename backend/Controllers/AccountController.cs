@@ -13,6 +13,21 @@ public sealed record AccountAuthentication(bool Negotiate, bool Open = false)
         var negotiate = config.GetValue<bool?>("AccountNegotiate") ?? (OperatingSystem.IsWindows() && development);
         return new(negotiate, open);
     }
+
+    /// <summary>
+    /// CORS policy for endpoints without their own. Open mode keeps the
+    /// credential-free policy every page used before access control; restricted
+    /// mode sends Windows credentials everywhere, so one exact origin is needed.
+    /// </summary>
+    public string DefaultCorsPolicy => Open ? "ReactFrontend" : "Account";
+
+    /// <summary>Restricted mode outside development must name its frontend origin.</summary>
+    public void RequireFrontendOrigin(IConfiguration config, bool development)
+    {
+        if (!Open && !development && string.IsNullOrWhiteSpace(config["AccountFrontendOrigin"]))
+            throw new InvalidOperationException(
+                "Authentication:Mode is Restricted, so AccountFrontendOrigin must name the site's exact HTTPS origin.");
+    }
 }
 
 [ApiController]
