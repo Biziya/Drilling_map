@@ -13,7 +13,7 @@ export async function checkBackendHealth(timeoutMs: number): Promise<boolean> {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetch(apiUrl(HEALTH_PATH), { credentials: 'include', cache: 'no-store', signal: controller.signal });
+    const response = await fetch(apiUrl(HEALTH_PATH), { cache: 'no-store', signal: controller.signal });
 
     return response.ok;
   } catch {

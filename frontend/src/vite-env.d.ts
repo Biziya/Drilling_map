@@ -23,6 +23,10 @@ interface ImportMetaEnv {
   readonly VITE_MAP_MAX_Y?: string;
   /** Public path of the base map image. */
   readonly VITE_MAP_IMAGE_PATH?: string;
+  /** 'restricted' turns on Windows sign-in gating (see WINDOWS-ACCESS.md); anything else is open. */
+  readonly VITE_ACCESS_MODE?: string;
+  /** Public key that verifies signed offline grants (restricted builds only). */
+  readonly VITE_OFFLINE_PUBLIC_KEY?: string;
 }
 
 /** The VERSION file's text, inlined by vite.config.ts (define). Read it through src/config/version.ts. */

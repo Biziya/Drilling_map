@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState } from 'react';
 import { apiUrl } from '../../services/api/http';
-import { changeScope, currentScope } from '../../auth/session';
+import { OPEN_SCOPE, changeScope, currentScope, isRestricted } from '../../auth/session';
 import type { Session, Status } from '../../auth/session';
 import { invalidate, remember, restore } from '../../auth/offline';
 import type { Grant } from '../../auth/offline';
@@ -65,7 +65,9 @@ function parse(data: IdentityResponse): Session {
 }
 
 export function useAccount(): AccountState {
-  const [state, setState] = useState<State>({ status: 'initializing', user: undefined });
+  // An open build starts open and never waits for an identity check: the maps
+  // render at once and keep their saved copy when the API is unreachable.
+  const [state, setState] = useState<State>(() => ({ status: isRestricted() ? 'initializing' : 'open', user: undefined }));
   const [profile, setProfile] = useState<Account | null>();
   const [lookup, setLookup] = useState(0);
   const open = state.status === 'open';
@@ -84,6 +86,7 @@ export function useAccount(): AccountState {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (!isRestricted()) return undefined;
     const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('drilling-map-access');
     let disposed = false;
     let busy = false;
@@ -101,7 +104,7 @@ export function useAccount(): AccountState {
         !user || old?.id !== user.id || old.offline !== offline || old.persist !== persist ||
         previous?.user?.permissions.join() !== user.permissions.join();
       if (reset) {
-        changeScope(unrestricted ? { id: 0, offline: false, persist: false, openAccess: true }
+        changeScope(unrestricted ? OPEN_SCOPE
           : user ? { id: user.id, offline, persist } : undefined);
         clearMapData();
         clearAllMapViews();

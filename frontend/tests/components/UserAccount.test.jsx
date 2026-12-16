@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import UserAccount from '../../src/components/UserAccount/UserAccount';
 import { AccountContext, useAccount } from '../../src/components/UserAccount/account';
@@ -15,7 +15,9 @@ const response = value => Response.json({
   authenticatedAt: user.lastVerified,
 });
 const button = () => screen.getByRole('button', { name: 'User account' });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+// These cases drive the restricted sign-in card; an open build only shows /api/me.
+beforeEach(() => { vi.stubEnv('VITE_ACCESS_MODE', 'restricted'); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 it('loads once, displays local details, toggles and restores focus', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => response(user)));

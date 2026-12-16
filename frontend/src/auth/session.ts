@@ -19,24 +19,32 @@ export interface Session {
   interval?: number;
 }
 
+/**
+ * Sign-in gating runs only in a build made for a restricted rollout
+ * (VITE_ACCESS_MODE=restricted, with the API's Authentication:Mode=Restricted).
+ * Any other build is open: no sign-in screen, no per-user storage, and data
+ * requests carry no credentials, exactly as before access control existed.
+ */
+export function isRestricted() { return import.meta.env.VITE_ACCESS_MODE === 'restricted'; }
+
 // Non-React request and storage code uses the current provider's scope.
-// Only a managed profile with an approved grant may persist datasets.
+// Restricted: only a managed profile with an approved grant may persist datasets.
+// Open: one shared saved copy of the maps, as before.
 export interface Scope { openAccess?: boolean; id: number; offline: boolean; persist: boolean }
+export const OPEN_SCOPE: Scope = { openAccess: true, id: 0, offline: false, persist: true };
 let scope: Scope | undefined;
-export function currentScope() { return scope; }
-let clearDashboard: (() => void) | undefined;
-export function onSessionReset(clear: () => void) { clearDashboard = clear; }
+export function currentScope() { return scope ?? (isRestricted() ? undefined : OPEN_SCOPE); }
 export function changeScope(value?: Scope) {
-  clearDashboard?.();
   scope = value;
 }
 
 export function scopedKey(key: string) {
-  return scope ? 'user:' + scope.id + ':' + key : key;
+  const current = currentScope();
+  return current && !current.openAccess ? 'user:' + current.id + ':' + key : key;
 }
 
 export function rejected(status: number, started: Scope | undefined) {
-  if (started && scope === started && [401, 403, 409].includes(status)) {
+  if (started && currentScope() === started && [401, 403, 409].includes(status)) {
     window.dispatchEvent(new CustomEvent('access-rejected', { detail: status }));
   }
 }

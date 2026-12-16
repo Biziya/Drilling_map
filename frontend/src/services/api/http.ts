@@ -86,7 +86,9 @@ export async function requestJson(
     if (scope?.offline) throw new TypeError('Offline');
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (scope && !scope.openAccess) headers['X-Access-User'] = String(scope.id);
-    const response = await fetch(url, { method: 'GET', credentials: 'include', headers, signal: controller.signal });
+    // Credentials only for a signed-in restricted session: open builds use the API's credential-free CORS policy.
+    const credentials: RequestCredentials = scope && !scope.openAccess ? 'include' : 'same-origin';
+    const response = await fetch(url, { method: 'GET', credentials, headers, signal: controller.signal });
     rejected(response.status, scope);
     if (scope && scope !== currentScope()) throw new TypeError('Account changed');
     return response;

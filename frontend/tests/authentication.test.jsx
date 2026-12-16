@@ -6,6 +6,7 @@ import App from '../src/App';
 import { verify, restore, remember } from '../src/auth/offline';
 import { changeScope, currentScope } from '../src/auth/session';
 import { readCachedDataset, writeCachedDataset } from '../src/services/cache/drillholeCache';
+import { clearMapData } from '../src/state/mapDataStore';
 
 const user = { id: 7, username: 'jsmith', domain: 'TEST', windowsIdentity: 'TEST\\jsmith', isActive: true };
 const now = Date.now();
@@ -14,7 +15,9 @@ const identity = { user, authenticatedAt, isAuthenticated: true, hasAccess: true
 const nav = () => screen.queryByRole('navigation');
 let grant;
 
+// Sign-in gating only exists in a restricted build; the last tests switch it off.
 beforeEach(async () => {
+  vi.stubEnv('VITE_ACCESS_MODE', 'restricted');
   vi.stubGlobal('crypto', webcrypto);
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
@@ -144,16 +147,16 @@ it('locks an already mounted page on a rejected data request', async () => {
 });
 
 it('keeps navigation open when Windows lookup fails and retries only the card', async () => {
+  vi.stubEnv('VITE_ACCESS_MODE', '');
   let signedIn = false;
-  vi.stubGlobal('fetch', vi.fn(async url => url.endsWith('/auth/me')
-    ? Response.json({ openAccess: true, isAuthenticated: false, hasAccess: true, user: null, roles: [],
-      permissions: ['data.read', 'data.export', 'data.upload'] })
-    : url.endsWith('/api/me')
-      ? signedIn ? Response.json({ username: 'jsmith', account: user.windowsIdentity, domain: 'TEST', lastVerified: null })
-        : new Response(null, { status: 401 })
-      : Response.json([])));
+  vi.stubGlobal('fetch', vi.fn(async url => url.endsWith('/api/me')
+    ? signedIn ? Response.json({ username: 'jsmith', account: user.windowsIdentity, domain: 'TEST', lastVerified: null })
+      : new Response(null, { status: 401 })
+    : Response.json([])));
   render(<App />);
-  await screen.findByRole('navigation');
+  // An open build never waits for an identity check.
+  expect(nav()).toBeTruthy();
+  expect(screen.queryByText(/Verifying/)).toBeNull();
   expect(screen.getByText('Drilling Details')).toBeTruthy();
   expect(screen.getByText('Drilling by Rig')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Techno Map' }));
@@ -168,7 +171,26 @@ it('keeps navigation open when Windows lookup fails and retries only the card', 
   expect(screen.getByText('Developer')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'User account' }).textContent).toBe('JS');
   expect(screen.getByLabelText('Upload hexagons from Excel')).toBeTruthy();
-  expect(fetch.mock.calls.filter(([url]) => url.endsWith('/auth/me'))).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([url]) => url.endsWith('/auth/me'))).toHaveLength(0);
   expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/me$/), expect.objectContaining({ credentials: 'include' }));
-  expect(currentScope().persist).toBe(false);
+  // Data requests carry no credentials: the API answers them with its open CORS policy.
+  const dataCalls = fetch.mock.calls.filter(([url]) => /exploration-map|techno-map/.test(url));
+  expect(dataCalls.length).toBeGreaterThan(0);
+  for (const [, init] of dataCalls) expect(init.credentials).not.toBe('include');
+  expect(currentScope()).toMatchObject({ openAccess: true, persist: true });
+});
+
+it('keeps an open build usable from the saved copy when the API is unreachable', async () => {
+  vi.stubEnv('VITE_ACCESS_MODE', '');
+  // The map store is module-level: start from nothing, as a fresh page load does.
+  clearMapData();
+  // The shared saved copy, under the same key as before access control.
+  await writeCachedDataset('exploration-map', [{ holeId: 'A', x: 418000, y: 4894000 }]);
+  expect(await readCachedDataset('exploration-map')).toBeTruthy();
+  vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+  render(<App />);
+  expect(nav()).toBeTruthy();
+  await screen.findByText('1 drillholes');
+  expect(screen.queryByText(/Unable to verify/)).toBeNull();
+  expect(fetch.mock.calls.filter(([url]) => url.endsWith('/auth/me'))).toHaveLength(0);
 });
