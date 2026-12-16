@@ -8,25 +8,18 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 
 `GET /api/health` returns 200 without touching the database. The frontend polls it for the Online/Offline indicator in the sidebar.
 
-## Signed-in account
+## Signed-in account and access
 
-`GET /api/me` uses the authenticated request identity and ignores caller-supplied identity headers.
-On Windows in Development, standalone Kestrel challenges anonymous account requests
-with `401 WWW-Authenticate: Negotiate`. A browser that supports integrated Windows
-authentication then sends the Windows sign-in response. No other endpoint requires sign-in.
-Run the API with the http launch profile and open `http://localhost:5173`.
-Restart the API after changing authentication settings, then click Retry in the card.
+Only members of the AD groups in `Auth:AllowedGroups` may use the website. Windows proves who the user is (Negotiate),
+and every route except `/api/health` and `/api/me` answers `401` to anonymous calls and `403` to users outside the groups.
+The whole model, settings, decision table and troubleshooting are in [Auth/README.md](Auth/README.md).
 
-Production keeps host-managed authentication by default. IIS Windows Authentication
-must supply the identity to the **backend**. For standalone Windows Kestrel hosting,
-set `AccountNegotiate=true` only when clients connect directly to Kestrel.
-Set it to `false` to leave authentication to the host in Development as well.
-
-When the frontend and API use different origins, set the backend environment variable
-`AccountFrontendOrigin` to the exact trusted frontend origin (scheme, host and optional
-port, without a path or trailing slash). Development defaults to `http://localhost:5173`.
-Same-origin hosting needs no setting. Confirm that the browser sends Windows credentials
-to the API and that the response has `Cache-Control: no-store`.
+`GET /api/me` uses the authenticated request identity and ignores caller-supplied identity headers. It challenges
+anonymous requests with `401 WWW-Authenticate: Negotiate`, and reports `isAuthorized` so the site can name a refused user.
+In Development the group check is off (`appsettings.Development.json`), and the site origin defaults to
+`http://localhost:5173`. On IIS keep Windows and Anonymous Authentication on, and set `AccountFrontendOrigin` to the
+site's exact origin (scheme, host and port, without a path or trailing slash). Confirm that `/api/me` has
+`Cache-Control: no-store`.
 
 The optional display name uses the authenticated display_name or given name and surname
 claims. Last verified uses the authenticated `auth_time` claim in Unix seconds.
@@ -37,6 +30,7 @@ the time a request reaches IIS cannot establish when the domain verified the use
 
 ```text
 backend/
+├── Auth/                   AllowedGroupAccess.cs, AuthConfiguration.cs, README.md (who may use the site)
 ├── Controllers/
 │   ├── Dashboard/DashboardController.cs
 │   ├── ExplorationMap/ExplorationMapController.cs
@@ -55,6 +49,7 @@ backend/
 ├── Sql/Reconcile.sql       hand-run checks against the old Power BI numbers
 ├── Properties/launchSettings.json
 ├── appsettings.json
+├── appsettings.Development.json   switches the AD group check off locally
 ├── backend.csproj
 └── Program.cs
 ```

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-14. Branch `codex/map-cursors` version 1.2.3.0, based on `main` at `ad96c0d` (PR #26 merged).
+Last updated 2026-12-16. Branch `feat/ad-group-access` version 1.3.0.0, based on `main` at `6cca149` (PR #27 merged).
 
 ## Goal
 
@@ -102,11 +102,11 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-Cursor work is committed locally. Live Windows pointer and IIS identity checks remain.
+`feat/ad-group-access`: website access by AD group, ported from Acquire with the same file names (see [backend/Auth/README.md](backend/Auth/README.md)). Every route except `/api/health` and `/api/me` needs a Windows user in `Auth:AllowedGroups`; the frontend shows Access denied otherwise and keeps the last answer for offline use. It replaces PR #28 (`access/windows-access`, SQL roles and permissions), which should be closed unmerged. `codex/windows-access` stays unmerged.
 
 ## Next steps
 
-1. Verify the Windows account on IIS following [backend account setup](backend/README.md#signed-in-account). For a separate API origin, configure AccountFrontendOrigin. Check the identity after navigation and map refresh. Missing auth_time displays Unavailable.
+1. Before deploying `feat/ad-group-access`: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
 2. Have the database owner rotate the exposed credential.
 3. With VPN and reference data, perform the map review checklist and collect the measurements below.
 4. Decide whether production measurements warrant any further performance work.
@@ -131,6 +131,7 @@ Cursor work is committed locally. Live Windows pointer and IIS identity checks r
   - `frontend/public/web.config` (IIS).
   - `backend/Sql/Reconcile.sql`.
 - **No CI/CD.**
+- **Website access is by AD group** (`Auth:AllowedGroups`), enforced by the API. `appsettings.json` holds a placeholder group; Development switches the check off with `[ "" ]` (an empty `[]` would not override). Every frontend request sends `credentials: "include"`, so CORS must name the exact site origin (`AccountFrontendOrigin`); `AllowAnyOrigin` cannot be used.
 - **Dashboards are off limits** at the owner's request. Bugs B2–B6 from the report (selection shading, week range, KPI filter mix, modal focus, missing-year 500) were deliberately skipped.
 - **Keep** the map export, the measurement tool, the hexagon upload and `NewYearGreeting`. The owner decided this.
 - **Map bounds are always required** in `src/shared/map`. Never default them: the Exploration (redox) and Techno (geological) maps cover different rectangles.
