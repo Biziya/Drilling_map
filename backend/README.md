@@ -135,7 +135,7 @@ Returns an array of drillholes:
 | `coordinateType` | string | Which coordinate record was used (see below). |
 | `x`, `y` | number | UTM zone 49N easting and northing. |
 | `z` | number | Elevation. |
-| `year` | integer | Drillhole year. The query currently returns 2026 only. |
+| `year` | integer | Drillhole year: `ExplorationMap:Year` in `appsettings.json` (2026). |
 | `campaign` | string | Prospect or campaign name. |
 | `gt` | number | GT calculated from `GEODETAILS`. |
 | `maxDepth` | number | Final depth, or the planned depth when there is no final one. |
@@ -146,7 +146,7 @@ Returns an array of drillholes:
 
 Each hole gets one coordinate record, chosen in this order: `UTM_Z49N_Surveyed`, then `UTM_Z49N_Pegged`, then `UTM_Z49N_Planned`.
 
-The query takes holes started in 2026 whose `HOLEDETAILS` rows agree on one purpose, `DEVELOP` or `SEDIMENT`. Status is never filtered. Holes without GT or deviation data are still returned, with those fields null.
+The query takes holes started in the year set by `ExplorationMap:Year` (2026), or with no start date, whose `HOLEDETAILS` rows agree on one purpose, `DEVELOP` or `SEDIMENT`. Status is never filtered. Holes without GT or deviation data are still returned, with those fields null.
 
 ## Techno Map: `GET /api/techno-map`
 

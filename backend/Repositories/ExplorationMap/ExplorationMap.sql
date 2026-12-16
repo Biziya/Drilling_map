@@ -1,5 +1,5 @@
 /*==========================================================
-Exploration Map - 2026 drillholes
+Exploration Map - drillholes of one year (@Year)
 ---------------------------------------------------------
 Source of truth for hole existence : HOLEDETAILS
 Everything else (collar, coords, GT, deviation) : OPTIONAL
@@ -30,7 +30,12 @@ Both map queries originally used the same six unprefixed
 names (#Drillholes, #Collar, #GT, ...), so running them in
 one session was enough to trigger it. Prefixing keeps the
 two scripts from binding against each other's tables.
+@Year comes from ExplorationMap:Year in appsettings.json
+(the repository passes it as a parameter).
 ==========================================================*/
+
+DECLARE @YearStart DATE = DATEFROMPARTS(@Year, 1, 1);
+DECLARE @YearEnd   DATE = DATEFROMPARTS(@Year + 1, 1, 1);
 
 
 ---------------------------------------------------------
@@ -98,7 +103,7 @@ CREATE CLUSTERED INDEX IX_ExplPurposeHoles
 --    TRY_CAST(STARTDATE AS DATE) alone is language- and
 --    format-dependent: a 'DD/MM/YYYY' string parses under
 --    one login's DATEFORMAT and returns NULL under
---    another, silently dropping 2026 holes. The explicit
+--    another, silently dropping that year's holes. The explicit
 --    style list removes that dependency.
 --
 --    One row per collar record is kept here; the single
@@ -139,13 +144,13 @@ CREATE CLUSTERED INDEX IX_ExplCollar
 ---------------------------------------------------------
 -- 3. Drillhole master list
 --
---    A. hole has a 2026-dated collar record      -> keep
+--    A. hole has a collar record dated in @Year  -> keep
 --    B. hole has NO usable collar date at all    -> keep
---    C. hole only has old-year dated collars     -> drop
+--    C. hole only has other-year dated collars   -> drop
 --
 --    Driving off #ExplPurposeHoles rather than off the collar
 --    table is also what removes the duplicate rows: a hole
---    with two 2026 collar records used to reach the final
+--    with two collar records in @Year used to reach the final
 --    SELECT twice.
 ---------------------------------------------------------
 
@@ -194,8 +199,8 @@ WHERE
         FROM #ExplCollar c
         WHERE c.HOLEID      = ph.HOLEID
         AND c.PROJECTCODE = ph.PROJECTCODE
-        AND c.ParsedStartDate >= '20260101'
-        AND c.ParsedStartDate <  '20270101'
+        AND c.ParsedStartDate >= @YearStart
+        AND c.ParsedStartDate <  @YearEnd
     )
     OR
     NOT EXISTS
@@ -451,7 +456,7 @@ SELECT
     TRY_CAST(coord.Y AS DECIMAL(18,4)) AS Y,
     TRY_CAST(coord.Z AS DECIMAL(18,4)) AS Z,
 
-    2026 AS [Year],
+    @Year AS [Year],
 
     collar.PROSPECT AS Campaign,
 
@@ -476,9 +481,9 @@ FROM #ExplDrillholes d
 
 
 ---------------------------------------------------------
--- 7a. Collar: prefer a 2026 record, then an undated one.
---     Old-year collars are never selected here, so they
---     cannot leak 2026 depth/campaign values.
+-- 7a. Collar: prefer a record from @Year, then an undated one.
+--     Other years' collars are never selected here, so they
+--     cannot leak their depth/campaign values.
 ---------------------------------------------------------
 
 OUTER APPLY
@@ -494,7 +499,7 @@ OUTER APPLY
     AND c.PROJECTCODE = d.PROJECTCODE
     AND
     (
-            (c.ParsedStartDate >= '20260101' AND c.ParsedStartDate < '20270101')
+            (c.ParsedStartDate >= @YearStart AND c.ParsedStartDate < @YearEnd)
         OR  c.ParsedStartDate IS NULL
     )
 

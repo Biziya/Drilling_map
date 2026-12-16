@@ -3,6 +3,7 @@ using Backend.Repositories.ExplorationMap;
 using Backend.Repositories.TechnoMap;
 using Backend.Repositories.Dashboard;
 using Backend.Models.Dashboard;
+using Backend.Models.ExplorationMap;
 using Backend.Services;
 using Backend.Auth;
 using Microsoft.AspNetCore.Authentication.Negotiate;
@@ -51,6 +52,13 @@ builder.Services
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
 builder.Services.AddScoped<ExplorationMapRepository>();
+
+// The year the Exploration Map shows (ExplorationMap.sql @Year).
+builder.Services
+    .AddOptions<ExplorationMapOptions>()
+    .Bind(builder.Configuration.GetSection(ExplorationMapOptions.Section))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddScoped<TechnoMapRepository>();
 
 builder.Services
