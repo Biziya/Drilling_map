@@ -1,12 +1,3 @@
-.account-name {
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-}
-@media (max-width: 1050px) { .account-name { display: none; } }
 .account-avatar {
   display: grid;
   place-items: center;

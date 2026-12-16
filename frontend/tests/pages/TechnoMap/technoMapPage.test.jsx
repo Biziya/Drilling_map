@@ -1,6 +1,3 @@
-// Isolated map interactions run with upload and export enabled.
-vi.mock("../../../src/auth/access", () => ({ useAuth: () => ({ hasPermission: () => true }) }));
-vi.mock("../../../src/auth/actions", () => ({ authorize: async () => true }));
 // The Techno Map page on a fixed 130-hole dataset: filters, measurement,
 // selection, export menu. Loading and errors are covered in mapPages.test.jsx.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -823,7 +820,7 @@ describe("selection table tools", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: /Excel/ }));
     fireEvent.click(within(table(container)).getByRole("button", { name: /Export/ }));
     fireEvent.click(screen.getByRole("menuitem", { name: /CSV/ }));
-    await waitFor(() => expect(saved).toHaveLength(2));
+    expect(saved).toHaveLength(2);
     expect(saved[0]).toMatch(/^TechnoMap_selection_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.xlsx$/);
     expect(saved[1]).toMatch(/\.csv$/);
 

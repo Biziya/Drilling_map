@@ -5,7 +5,6 @@
  * in principle throw anything, so bodies stay `unknown` until narrowed.
  */
 
-import { currentScope, rejected } from '../../auth/session';
 import { API_BASE_URL } from '../../config/env';
 
 /** Builds an absolute API URL from a path such as `/api/health`. */
@@ -82,16 +81,10 @@ export async function requestJson(
   signal?.addEventListener('abort', abort);
 
   try {
-    const scope = currentScope();
-    if (scope?.offline) throw new TypeError('Offline');
-    const headers: Record<string, string> = { Accept: 'application/json' };
-    if (scope && !scope.openAccess) headers['X-Access-User'] = String(scope.id);
-    // Credentials only for a signed-in restricted session: open builds use the API's credential-free CORS policy.
-    const credentials: RequestCredentials = scope && !scope.openAccess ? 'include' : 'same-origin';
-    const response = await fetch(url, { method: 'GET', credentials, headers, signal: controller.signal });
-    rejected(response.status, scope);
-    if (scope && scope !== currentScope()) throw new TypeError('Account changed');
-    return response;
+    // Windows credentials: the API admits only members of its allowed AD groups.
+    return await fetch(url, {
+      method: 'GET', credentials: 'include', headers: { Accept: 'application/json' }, signal: controller.signal,
+    });
   } catch (error) {
     if (timedOut) throw new ApiError('timeout', `No response within ${timeoutMs} ms.`, { cause: error });
     if (isAbortError(error)) throw error;

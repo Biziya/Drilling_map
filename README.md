@@ -13,6 +13,10 @@ The repository has two parts:
 - [`backend/`](backend/README.md): ASP.NET Core API (.NET 10, Dapper, SQL Server).
 - [`frontend/`](frontend/README.md): React + TypeScript site built with Vite.
 
+## Access
+
+Only members of the Active Directory groups listed in `Auth:AllowedGroups` (backend settings) can use the site. Windows proves who you are; nobody types a password. Everyone else sees an Access denied page that names their account. The API enforces it, and the check is off when running locally. See [backend/Auth/README.md](backend/Auth/README.md).
+
 ## Running it locally
 
 Start the API (listens on `http://localhost:5236`):

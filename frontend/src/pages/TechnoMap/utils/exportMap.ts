@@ -6,7 +6,6 @@
 // The live map draws markers on a canvas; this is its vector twin, from the
 // same features (markerLayer.ts), shapes, sizes and colours.
 
-import { currentScope } from '../../../auth/session';
 import type { CaptureRect } from '../../../components/MapScreenshot/MapScreenshot';
 import { DRILLHOLE_TYPE_CONFIG, MAP_CONFIG, baseMapLayout } from '../config/technoMapConfig';
 import type { BaseMapId } from '../config/technoMapConfig';
@@ -121,9 +120,7 @@ export function buildMapSvg(snapshot: MapSnapshot, assets: ExportAssets, pixelRa
 
 /** Builds the export and starts the download. Rejects if any asset or step fails. */
 export async function exportMap(format: ExportFormat, snapshot: MapSnapshot): Promise<void> {
-  const owner = currentScope();
   const assets = await loadExportAssets(frameOf(snapshot).layout, MAP_CONFIG.rigIconSrc);
 
-  if (owner !== currentScope()) throw new Error('Session changed');
   await saveExport(format, snapshot.capture ?? snapshot.viewport, (ratio) => buildMapSvg(snapshot, assets, ratio), exportFileName(format));
 }

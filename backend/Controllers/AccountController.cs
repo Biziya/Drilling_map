@@ -1,52 +1,27 @@
 using System.Security.Claims;
+using Backend.Auth;
 using Microsoft.AspNetCore.Authentication.Negotiate;
-using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
-public sealed record AccountAuthentication(bool Negotiate, bool Open = false)
-{
-    public static AccountAuthentication From(IConfiguration config, bool development)
-    {
-        var open = string.Equals(config["Authentication:Mode"], "Open", StringComparison.OrdinalIgnoreCase);
-        var negotiate = config.GetValue<bool?>("AccountNegotiate") ?? (OperatingSystem.IsWindows() && development);
-        return new(negotiate, open);
-    }
-
-    /// <summary>
-    /// CORS policy for endpoints without their own. Open mode keeps the
-    /// credential-free policy every page used before access control; restricted
-    /// mode sends Windows credentials everywhere, so one exact origin is needed.
-    /// </summary>
-    public string DefaultCorsPolicy => Open ? "ReactFrontend" : "Account";
-
-    /// <summary>Restricted mode outside development must name its frontend origin.</summary>
-    public void RequireFrontendOrigin(IConfiguration config, bool development)
-    {
-        if (!Open && !development && string.IsNullOrWhiteSpace(config["AccountFrontendOrigin"]))
-            throw new InvalidOperationException(
-                "Authentication:Mode is Restricted, so AccountFrontendOrigin must name the site's exact HTTPS origin.");
-    }
-}
-
+// Anonymous on purpose: it challenges by itself, and answers 200 even for a
+// user outside Auth:AllowedGroups, so the website can say who was refused.
+[AllowAnonymous]
 [ApiController]
-[Backend.Access.RequirePermission("data.read")]
 [Route("api/me")]
-[EnableCors("Account")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AccountController(AccountAuthentication authentication) : ControllerBase
+public sealed class AccountController(IConfiguration configuration, ILogger<AccountController> logger) : ControllerBase
 {
     [HttpGet]
     public ActionResult<AccountInfo> Me()
     {
-        if (User.Identity is not ClaimsIdentity { IsAuthenticated: true } identity)
-        {
-            if (authentication.Negotiate) return Challenge(NegotiateDefaults.AuthenticationScheme);
-            return Unauthorized();
-        }
-        if (string.IsNullOrWhiteSpace(identity.Name))
-            return Unauthorized();
+        // 401 + WWW-Authenticate: Negotiate; browsers then authenticate
+        // automatically for localhost / Local intranet sites.
+        if (User.Identity is not ClaimsIdentity { IsAuthenticated: true } identity ||
+            string.IsNullOrWhiteSpace(identity.Name))
+            return Challenge(NegotiateDefaults.AuthenticationScheme);
 
         var account = identity.Name;
         var separator = account.IndexOf('\\');
@@ -64,10 +39,13 @@ public sealed class AccountController(AccountAuthentication authentication) : Co
             seconds > 0 && seconds <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
             verified = DateTimeOffset.FromUnixTimeSeconds(seconds);
 
+        var isAuthorized = AllowedGroupAccess.IsAllowed(User, configuration.GetAllowedGroups(), logger);
+
         return new AccountInfo(username, account, separator > 0 ? account[..separator] : null,
-            displayName, verified);
+            displayName, verified, isAuthorized);
     }
 }
 
+/// <param name="IsAuthorized">Whether this user may use the website (in one of Auth:AllowedGroups).</param>
 public sealed record AccountInfo(string Username, string Account, string? Domain,
-    string? DisplayName, DateTimeOffset? LastVerified);
+    string? DisplayName, DateTimeOffset? LastVerified, bool IsAuthorized);

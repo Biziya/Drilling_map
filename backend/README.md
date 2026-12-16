@@ -8,16 +8,29 @@ ASP.NET Core Web API (.NET 10) that reads drilling data from SQL Server with Dap
 
 `GET /api/health` returns 200 without touching the database. The frontend polls it for the Online/Offline indicator in the sidebar.
 
-## Signed-in account
+## Signed-in account and access
 
-[Windows access setup](../WINDOWS-ACCESS.md) describes both modes. The current
-Authentication.Mode is Open. GET /api/auth/me confirms open access. The card separately requests the signed-in Windows account from GET /api/me. A failed lookup does not block the site.
-No permissions database is needed in Open mode. Live data requires the drilling database.
+Only members of the AD groups in `Auth:AllowedGroups` may use the website. Windows proves who the user is (Negotiate),
+and every route except `/api/health` and `/api/me` answers `401` to anonymous calls and `403` to users outside the groups.
+The whole model, settings, decision table and troubleshooting are in [Auth/README.md](Auth/README.md).
+
+`GET /api/me` uses the authenticated request identity and ignores caller-supplied identity headers. It challenges
+anonymous requests with `401 WWW-Authenticate: Negotiate`, and reports `isAuthorized` so the site can name a refused user.
+In Development the group check is off (`appsettings.Development.json`), and the site origin defaults to
+`http://localhost:5173`. On IIS keep Windows and Anonymous Authentication on, and set `AccountFrontendOrigin` to the
+site's exact origin (scheme, host and port, without a path or trailing slash). Confirm that `/api/me` has
+`Cache-Control: no-store`.
+
+The optional display name uses the authenticated display_name or given name and surname
+claims. Last verified uses the authenticated `auth_time` claim in Unix seconds.
+Windows identities often omit this claim. The card then shows “Unavailable” because
+the time a request reaches IIS cannot establish when the domain verified the user.
 
 ## Folder structure
 
 ```text
 backend/
+├── Auth/                   AllowedGroupAccess.cs, AuthConfiguration.cs, README.md (who may use the site)
 ├── Controllers/
 │   ├── Dashboard/DashboardController.cs
 │   ├── ExplorationMap/ExplorationMapController.cs
@@ -36,6 +49,7 @@ backend/
 ├── Sql/Reconcile.sql       hand-run checks against the old Power BI numbers
 ├── Properties/launchSettings.json
 ├── appsettings.json
+├── appsettings.Development.json   switches the AD group check off locally
 ├── backend.csproj
 └── Program.cs
 ```

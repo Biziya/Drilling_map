@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-16. Branch `access/windows-access` version 1.3.0.0: the access commits of `codex/windows-access` rebased onto `main` (cursors merged as #27), then fixed after review.
+Last updated 2026-12-16. Branch `feat/ad-group-access` version 1.3.0.0, based on `main` at `6cca149` (PR #27 merged).
 
 ## Goal
 
@@ -23,18 +23,6 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 **Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
-
-### Open access with a Windows account card
-
-Authentication.Mode in backend/appsettings.json is Open. No group configuration. The account card uses a separate GET /api/me challenge and retains the original display-only Developer label. No group restrictions, audit database, offline grants or sign-in are required. Earlier restricted-mode instructions below are historical until rollout. Restart the API after a mode change.
-
-The full frontend check passed with 1,016 tests. Debug backend build and 93 tests passed. Both Chrome and Edge showed a populated Windows account card at localhost:5173 with the development API on port 5236. The drilling database host did not resolve on the current network and data requests returned 503.
-
-### Automatic Windows access and offline map reading
-
-Commits 4660f4b, a6cdc6f and ec94664 protect the API, replace the display-only role with SQL permissions and gate all four pages. See [Windows access](WINDOWS-ACCESS.md) for the flow, setup, file list and limitations. No migration was applied. The drilling database, dashboard maths and mapping coordinates are unchanged.
-
-Frontend lint, typecheck, 1,015 tests and production build passed. Backend Release build and 92 tests passed. Chrome loaded synthetic map data offline after a full reload and locked the screen on 403. Local Kestrel challenged anonymous access and kept health available. NuGet reported existing Pkcs advisories and a failed vulnerability-feed refresh. The dashboard chunk warning remains.
 
 Commit `27a00b1` supersedes the native arrow choice. Both maps use only the
 white arrow, open hand, grip and black crosshair. Shared controls and portals
@@ -71,7 +59,7 @@ the actual Windows account. The card survived reload. The curl probe remained at
 Frontend checks passed with 994 tests. Release build and 78 backend tests passed.
 
 Commit `27c8241` shows Developer in the shared account card for every signed-in user.
-Version 1.3.0.0 supersedes this temporary label with server roles.
+This temporary frontend label grants no permissions. Replace it when the backend supplies roles.
 Lint, typecheck, frontend build and 994 tests passed. A running API locked the Debug executable,
 so the backend build and 77 tests were verified in Release without stopping it.
 
@@ -114,27 +102,16 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-`access/windows-access` is open for review. It was fixed so that open mode, the default, changes nothing for users:
-- Gating runs only in a `VITE_ACCESS_MODE=restricted` frontend build. An open build renders at once and keeps the shared saved copy.
-- Data and health requests carry no credentials in open mode, and the API answers them with its old any-origin CORS policy.
-- A restricted API refuses to start without `AccountFrontendOrigin`.
-- The catch-all error middleware is gone, so controller errors are logged in full.
-- `WeeklyGeos.tsx` is back to `main`. `DashboardController` keeps only the one-line permission marker, because the gate denies unmarked endpoints.
-
-`codex/windows-access` is left unchanged as the original.
-
-Access is open locally. Live data verification requires company DNS and SQL connectivity.
+`feat/ad-group-access`: website access by AD group, ported from Acquire with the same file names (see [backend/Auth/README.md](backend/Auth/README.md)). Every route except `/api/health` and `/api/me` needs a Windows user in `Auth:AllowedGroups`; the frontend shows Access denied otherwise and keeps the last answer for offline use. It replaces PR #28 (`access/windows-access`, SQL roles and permissions), which should be closed unmerged. `codex/windows-access` stays unmerged.
 
 ## Next steps
 
-1. Verify live drilling data on the company network. For a future restricted rollout only, follow [Windows access setup](WINDOWS-ACCESS.md). Confirm enterprise permissions storage, provision a separate test access database, run the rollback audit check and assign a test SID. Verify IIS, AD, SQL and managed offline settings before rollout.
+1. Before deploying `feat/ad-group-access`: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
 2. Have the database owner rotate the exposed credential.
 3. With VPN and reference data, perform the map review checklist and collect the measurements below.
 4. Decide whether production measurements warrant any further performance work.
 
 ## Blocked / questions
-
-- No enterprise directory, IIS site or separate permissions database was available for live verification. Offline approval defaults off. There is no drilling write workflow to synchronize.
 
 - Browser screenshots omit OS cursors. Check live hotspots and native fallback at 100% and 200% Windows scaling. Visual previews used synthetic terrain because the app has no satellite layer.
 
@@ -154,6 +131,7 @@ Access is open locally. Live data verification requires company DNS and SQL conn
   - `frontend/public/web.config` (IIS).
   - `backend/Sql/Reconcile.sql`.
 - **No CI/CD.**
+- **Website access is by AD group** (`Auth:AllowedGroups`), enforced by the API. `appsettings.json` holds a placeholder group; Development switches the check off with `[ "" ]` (an empty `[]` would not override). Every frontend request sends `credentials: "include"`, so CORS must name the exact site origin (`AccountFrontendOrigin`); `AllowAnyOrigin` cannot be used.
 - **Dashboards are off limits** at the owner's request. Bugs B2–B6 from the report (selection shading, week range, KPI filter mix, modal focus, missing-year 500) were deliberately skipped.
 - **Keep** the map export, the measurement tool, the hexagon upload and `NewYearGreeting`. The owner decided this.
 - **Map bounds are always required** in `src/shared/map`. Never default them: the Exploration (redox) and Techno (geological) maps cover different rectangles.

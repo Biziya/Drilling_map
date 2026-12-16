@@ -1,13 +1,10 @@
-vi.mock("../../src/components/UserAccount/account", async (original) => ({
-  ...await original(),
-  useAccount: () => ({ status: 'authenticated', user: { id: 1, username: 'jsmith', roles: [], permissions: ['data.read'] } }),
-}));
-// Isolated map interactions run with upload and export enabled.
-vi.mock("../../src/auth/access", () => ({ useAuth: () => ({ hasPermission: () => true }) }));
-vi.mock("../../src/auth/actions", () => ({ authorize: async () => true }));
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The site-feature icons (public/site_features) are covered in tests/services/siteFeatures.test.js; none here.
 vi.mock("../../src/services/siteFeatures/siteFeatures.js", async (importOriginal) => ({ ...(await importOriginal()), loadSiteFeatures: () => Promise.resolve([]) }));
+// The access gate has its own tests (accessCheck.test.jsx); here the user is allowed.
+vi.mock("../../src/hooks/useAccessCheck.js", () => ({
+  useAccessCheck: () => ({ access: { status: "allowed", userName: "BDOM\\jsmith", source: "backend" }, retry: () => {} }),
+}));
 import "fake-indexeddb/auto";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../../src/App.jsx";
@@ -369,7 +366,21 @@ describe("map pages", () => {
   });
 
   describe("manual refresh", () => {
-      // Account persistence across navigation is exercised with real auth in authentication.test.jsx.
+      it("keeps the signed-in account across map switches and refreshes", async () => {
+        const originalFetch = globalThis.fetch;
+        globalThis.fetch = vi.fn((url, options) => String(url).endsWith("/api/me")
+          ? Promise.resolve(Response.json({ username: "jsmith", account: "jsmith" }))
+          : originalFetch(url, options));
+        render(<App />);
+        for (const name of ["Exploration Map", "Techno Map"]) {
+          fireEvent.click(screen.getByRole("button", { name }));
+          await waitFor(() => expect(refreshButton().disabled).toBe(false));
+          fireEvent.click(refreshButton());
+          await waitFor(() => expect(refreshButton().disabled).toBe(false));
+          expect(screen.getByRole("button", { name: "User account" }).textContent).toBe("JS");
+        }
+        expect(fetch.mock.calls.filter(([url]) => String(url).endsWith("/api/me"))).toHaveLength(1);
+      });
 
     const refreshButton = () => screen.getByRole("button", { name: "Refresh map data" });
     const technoRequests = () => fetch.mock.calls.filter(([url]) => String(url).includes("/api/techno-map"));

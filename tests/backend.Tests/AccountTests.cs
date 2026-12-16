@@ -3,29 +3,34 @@ using Backend.Controllers;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.Negotiate;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 
 public class AccountTests
 {
-    private static AccountController Controller(ClaimsIdentity identity, bool negotiate = false)
+    private static AccountController Controller(ClaimsIdentity identity)
     {
         var context = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
         context.Request.Headers["REMOTE_USER"] = @"FAKE\someone";
-        return new AccountController(new AccountAuthentication(negotiate)) { ControllerContext = new() { HttpContext = context } };
+        return new AccountController(new ConfigurationBuilder().Build(), NullLogger<AccountController>.Instance)
+        {
+            ControllerContext = new() { HttpContext = context }
+        };
     }
 
     [Fact]
-    public void StandaloneServerChallengesAnonymousRequestsForWindowsCredentials()
+    public void ChallengesAnonymousRequestsForWindowsCredentials()
     {
-        var result = Controller(new ClaimsIdentity(), negotiate: true).Me().Result;
+        var result = Controller(new ClaimsIdentity()).Me().Result;
         var challenge = Assert.IsType<ChallengeResult>(result);
         Assert.Equal(NegotiateDefaults.AuthenticationScheme, Assert.Single(challenge.AuthenticationSchemes));
     }
 
     [Fact]
-    public void RejectsAnonymousEvenWithANameOrHeader()
+    public void ChallengesAnonymousEvenWithANameOrHeader()
     {
         var anonymous = new ClaimsIdentity([new Claim(ClaimTypes.Name, "guest")]);
-        Assert.IsType<UnauthorizedResult>(Controller(anonymous).Me().Result);
+        Assert.IsType<ChallengeResult>(Controller(anonymous).Me().Result);
     }
 
     [Fact]
@@ -43,6 +48,7 @@ public class AccountTests
         Assert.Equal("DOMAIN", user.Domain);
         Assert.Equal("Jane Smith", user.DisplayName);
         Assert.Equal(DateTimeOffset.Parse("2024-01-01T00:00:00Z"), user.LastVerified);
+        Assert.True(user.IsAuthorized);
     }
 
     [Fact]

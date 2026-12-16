@@ -38,7 +38,6 @@ function createBackendStatusStore({
   function setStatus(next: BackendStatus) {
     if (next === status) return;
     status = next;
-    window.dispatchEvent(new CustomEvent('backend-health', { detail: next }));
     listeners.forEach((listener) => listener());
   }
 

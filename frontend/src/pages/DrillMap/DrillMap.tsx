@@ -1,4 +1,3 @@
-import { authorize } from '../../auth/actions';
 import MapScreenshot from '../../components/MapScreenshot/MapScreenshot';
 import HelpButton from '../../components/HelpDialog/HelpDialog';
 import UserAccount from '../../components/UserAccount/UserAccount';
@@ -240,7 +239,6 @@ function DrillMap() {
       return;
     }
 
-    if (!await authorize('export-map')) return;
     setIsExporting(true);
     try {
       await exportMap(format, { capture, viewport: viewportSize, view, mapOrigin, mapSize, drillholes, measurement, title: MAP_CONFIG.title, src: layout.src, bounds });

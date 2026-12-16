@@ -4,9 +4,10 @@ using Backend.Repositories.TechnoMap;
 using Backend.Repositories.Dashboard;
 using Backend.Models.Dashboard;
 using Backend.Services;
-using Backend.Controllers;
+using Backend.Auth;
+using Microsoft.AspNetCore.Authentication.Negotiate;
+using Microsoft.AspNetCore.Authorization;
 using Dapper;
-using Backend.Access;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,14 +16,37 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-var access = AccountAuthentication.From(builder.Configuration, builder.Environment.IsDevelopment());
-builder.Services.AddSingleton(access);
-if (access.Negotiate)
-    builder.Services.AddAuthentication(Microsoft.AspNetCore.Authentication.Negotiate.NegotiateDefaults.AuthenticationScheme).AddNegotiate();
-else
-    builder.Services.AddAuthentication();
-builder.Services.AddAuthorization();
-builder.Services.AddScoped<IAccessStore, AccessStore>();
+// Windows Integrated Authentication (Kerberos, or NTLM). Under IIS the
+// Negotiate handler hands the work to IIS Windows Authentication.
+builder.Services
+    .AddAuthentication(NegotiateDefaults.AuthenticationScheme)
+    .AddNegotiate();
+
+// Every endpoint not marked AllowAnonymous (/api/health, /api/me) needs a
+// Windows user in one of Auth:AllowedGroups when groups are configured:
+// anonymous calls get 401 + WWW-Authenticate: Negotiate, and a signed-in user
+// in none of the groups gets 403. Read when the options are built, so test
+// settings apply. See Auth/README.md.
+builder.Services
+    .AddOptions<AuthorizationOptions>()
+    .Configure<IConfiguration>((options, configuration) =>
+    {
+        var allowedGroups = configuration.GetAllowedGroups();
+
+        if (allowedGroups.Count == 0)
+        {
+            return;
+        }
+
+        options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .RequireAssertion(context => AllowedGroupAccess.IsAllowed(
+                context.User,
+                allowedGroups,
+                (context.Resource as HttpContext)?.RequestServices
+                    .GetService<ILoggerFactory>()?.CreateLogger(typeof(AllowedGroupAccess))))
+            .Build();
+    });
 
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
@@ -48,44 +72,53 @@ builder.Services.AddSingleton<QueryCache>();
 builder.Services.AddScoped<HoleRepository>();
 builder.Services.AddScoped<DrillingService>();
 
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddCors();
-builder.Services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>()
-    .Configure<IHttpContextAccessor>((options, requests) =>
-{
-    options.AddPolicy("Account", policy =>
+// Every call carries Windows credentials, and a browser sends them to another
+// origin only when the API names that origin: AllowAnyOrigin cannot be used.
+var frontendOrigin = builder.Configuration[AuthConfiguration.FrontendOriginKey];
+if (builder.Environment.IsDevelopment()) frontendOrigin ??= "http://localhost:5173";
+
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy =>
     {
-        // Credentialed requests require an explicit frontend origin.
-        var origin = builder.Configuration["AccountFrontendOrigin"];
-        if (builder.Environment.IsDevelopment()) origin ??= "http://localhost:5173";
-        if (!string.IsNullOrWhiteSpace(origin))
-            policy.WithOrigins(origin);
-        else if (access.Open)
+        if (!string.IsNullOrWhiteSpace(frontendOrigin))
         {
-            // Internal IIS frontend on the API host's standard web port.
-            policy.SetIsOriginAllowed(value => Uri.TryCreate(value, UriKind.Absolute, out var site)
-                && site.Scheme is "http" or "https" && site.IsDefaultPort
-                && string.Equals(site.Host, requests.HttpContext?.Request.Host.Host, StringComparison.OrdinalIgnoreCase));
+            policy
+                .WithOrigins(frontendOrigin)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
         }
-        policy.WithMethods("GET", "POST").WithHeaders("X-Drilling-Action", "X-Access-User").AllowCredentials();
-    });
-
-    // Open mode: data requests carry no credentials, so any internal page may
-    // read them, as before access control existed. Only the account endpoints
-    // (/api/me, /api/auth) use the credentialed Account policy.
-    options.AddPolicy("ReactFrontend", policy =>
-    {
-        policy
-            .AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
-
-// Fail at startup rather than block every request later.
-access.RequireFrontendOrigin(builder.Configuration, builder.Environment.IsDevelopment());
+    }));
 
 var app = builder.Build();
+
+// Website access by AD group. Empty is fine for local development, but outside
+// it every Windows user could use the website.
+var allowedGroups = app.Configuration.GetAllowedGroups();
+
+if (allowedGroups.Count > 0)
+{
+    app.Logger.LogInformation(
+        "Website access limited to members of any of these AD groups: {AllowedGroups}",
+        string.Join(", ", allowedGroups));
+}
+else if (app.Environment.IsDevelopment())
+{
+    app.Logger.LogWarning("{Key} is empty: AD group access check is off.", AuthConfiguration.AllowedGroupsKey);
+}
+else
+{
+    app.Logger.LogError(
+        "{Key} is empty: AD group access check is OFF, so any user can use the website. Add the allowed groups, e.g. [\"BDOM\\\\DrillingMap_Users\"].",
+        AuthConfiguration.AllowedGroupsKey);
+}
+
+if (string.IsNullOrWhiteSpace(frontendOrigin))
+{
+    app.Logger.LogError(
+        "{Key} is empty: browsers on another origin cannot call the API. Set it to the site's origin, e.g. http://10.27.27.140:<port>.",
+        AuthConfiguration.FrontendOriginKey);
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -100,25 +133,13 @@ if (app.Environment.IsDevelopment())
         options.DocumentTitle = "Drilling Maps API";
     });
 }
-if (!app.Environment.IsDevelopment() && !access.Open)
-{
-    app.UseHsts();
-    app.Use(async (context, next) =>
-    {
-        if (!context.Request.IsHttps) { context.Response.StatusCode = 400; return; }
-        await next();
-    });
-}
-app.UseRouting();
-app.UseCors(access.DefaultCorsPolicy);
+app.UseCors();
 app.UseAuthentication();
-// The gate handles its own access-store failures. Anything a controller throws
-// keeps ASP.NET Core's default handling, so it is logged in full.
-app.UseMiddleware<AccessGate>();
 app.UseAuthorization();
 
 // Liveness probe for the frontend's Online/Offline indicator. Deliberately
-// does not touch the database: it answers "is the API up?".
+// does not touch the database: it answers "is the API up?". Anonymous, so the
+// indicator works before Windows sign-in.
 app.MapGet("/api/health", () => Results.Ok()).AllowAnonymous();
 
 app.MapControllers();

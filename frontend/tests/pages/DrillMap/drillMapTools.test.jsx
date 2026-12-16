@@ -1,10 +1,6 @@
-// Isolated map interactions run with upload and export enabled.
-vi.mock("../../../src/auth/access", () => ({ useAuth: () => ({ hasPermission: () => true }) }));
-vi.mock("../../../src/auth/actions", () => ({ authorize: vi.fn(async () => true) }));
 // Exploration Map tools, laid out like the Techno Map: zoom, reset, measurement,
 // area select and export in the toolbar, the Layers panel, the selection
 // table and the one floating tooltip.
-import { authorize } from "../../../src/auth/actions";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 // The site-feature icons (public/site_features) are covered in tests/services/siteFeatures.test.js;
 // none here unless a test sets siteFeatureMock.features.
@@ -503,11 +499,6 @@ describe("Exploration Map area select and table", () => {
     fireEvent.click(screen.getByRole("button", { name: "Export" }));
     fireEvent.click(screen.getByRole("menuitem", { name: /CSV/ }));
 
-    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
-    authorize.mockResolvedValueOnce(false);
-    fireEvent.click(screen.getByRole("button", { name: "Export" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: /CSV/ }));
-    await Promise.resolve();
     expect(click).toHaveBeenCalledTimes(1);
     expect(click.mock.instances[0].download).toMatch(/^ExplorationMap_selection_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.csv$/);
   });

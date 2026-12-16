@@ -11,21 +11,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     // YAML is parsed once at build time, so configuration costs nothing at runtime.
-    plugins: [react(), tailwindcss(), yaml(), {
-      name: 'offline-map-shell',
-      apply: 'build',
-      enforce: 'post',
-      generateBundle(_, bundle) {
-        const files = Object.keys(bundle).filter(path => /\.(js|css|woff2?)$/.test(path));
-        const shell = ['/index.html', '/base-map.svg', '/base-map3.svg', '/rig.svg',
-          '/pilot_factory.svg', '/mud_pit.svg', '/site_features/site_features.yaml',
-          ...files.map(file => '/' + file)];
-        this.emitFile({
-          type: 'asset', fileName: 'offline-map.js',
-          source: readFileSync('offline-map.js', 'utf8').replace('/* manifest */ []', JSON.stringify(shell)),
-        });
-      },
-    }],
+    plugins: [react(), tailwindcss(), yaml()],
 
     // The website version, from VERSION at the repository root (see
     // VERSIONING.md), inlined as text: src/config/version.ts validates it.

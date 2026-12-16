@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace Backend.Controllers.TechnoMap;
 
 [ApiController]
-[Backend.Access.RequirePermission("data.read")]
 [Route("api/techno-map")]
 [Tags("TechnoMap")]
 public sealed class TechnoMapController(

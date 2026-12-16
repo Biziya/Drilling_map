@@ -3,7 +3,6 @@
 // (src/shared/map/exportMap.ts: base map or white grid, measurement, title,
 // north arrow, scale bar).
 
-import { currentScope } from '../../../auth/session';
 import type { CaptureRect } from '../../../components/MapScreenshot/MapScreenshot';
 import { MAP_CONFIG, getGtRange } from '../config/drillMapConfig';
 import { projectDrillholes } from './coordinates';
@@ -100,9 +99,7 @@ export function buildMapSvg(snapshot: MapSnapshot, assets: ExportAssets, pixelRa
 
 /** Builds the export and starts the download. Rejects if any asset or step fails. */
 export async function exportMap(format: ExportFormat, snapshot: MapSnapshot): Promise<void> {
-  const owner = currentScope();
   const assets = await loadExportAssets(frameOf(snapshot).layout, MAP_CONFIG.rigIconSrc);
 
-  if (owner !== currentScope()) throw new Error('Session changed');
   await saveExport(format, snapshot.capture ?? snapshot.viewport, (ratio) => buildMapSvg(snapshot, assets, ratio), exportFileName(format));
 }

@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 namespace Backend.Controllers.ExplorationMap;
 
 [ApiController]
-[Backend.Access.RequirePermission("data.read")]
 [Route("api/exploration-map")]
 [Tags("ExplorationMap")]
 public sealed class ExplorationMapController(

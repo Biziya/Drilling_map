@@ -4,11 +4,10 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
-## 1.3.0.0 - 2026-12-14
+## 1.3.0.0 - 2026-12-16
 
-- Everyone on the internal site can use both maps and dashboards, export selections and import hexagons. The account card shows your Windows details and lets you retry if the lookup fails.
-- Restricted access and signed offline maps are available for a future rollout. They are off by default.
-- The maps still open straight away and still show your saved copy when the server cannot be reached. Nothing waits for a sign-in check.
+- Only members of the allowed Windows (Active Directory) groups can now use the site. You sign in automatically with your Windows account. If you are not in a group, an Access denied page shows your account; ask IT to add you, then sign out of Windows and back in.
+- Once your access has been confirmed, the maps still open from their saved copy when the server cannot be reached.
 
 ## 1.2.3.0 - 2026-12-14
 

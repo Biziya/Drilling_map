@@ -68,10 +68,9 @@ describe("requestJson", () => {
     });
 
     expect(result).toBe(response);
-    // An open build sends no credentials: the API answers with its open CORS policy.
     expect(fetch).toHaveBeenCalledWith("https://example.test/api/x", {
       method: "GET",
-      credentials: "same-origin",
+      credentials: "include",
       headers: { Accept: "application/json" },
       signal: expect.any(AbortSignal),
     });

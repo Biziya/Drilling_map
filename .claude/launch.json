@@ -8,6 +8,18 @@
       "port": 5236
     },
     {
+      "name": "backend-group-member",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "backend", "--launch-profile", "http", "--", "--Auth:AllowedGroups:0=BUILTIN\\Users"],
+      "port": 5236
+    },
+    {
+      "name": "backend-not-member",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "backend", "--launch-profile", "http", "--", "--Auth:AllowedGroups:0=BUILTIN\\Backup Operators"],
+      "port": 5236
+    },
+    {
       "name": "frontend",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "frontend", "run", "dev", "--", "--port", "5173", "--strictPort"],
