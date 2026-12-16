@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-16. Branch `feat/exploration-year`, version 1.3.0.1. The Exploration Map year is now the `ExplorationMap:Year` setting (2026); `ExplorationMap.sql` takes it as `@Year`.
+Last updated 2026-12-16. `main` at `db202c0` (PR #31 merged), version 1.3.0.1. The Exploration Map year is the `ExplorationMap:Year` setting (2026); `ExplorationMap.sql` takes it as `@Year`.
 
 ## Goal
 
