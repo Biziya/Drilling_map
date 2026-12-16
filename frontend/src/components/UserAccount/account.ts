@@ -6,7 +6,10 @@ interface Account {
   account: string;
   domain: string | null;
   displayName?: string | null;
+  /** UTC time the API verified this sign-in and checked the groups. */
   lastVerified: string | null;
+  /** The API proved the Windows sign-in. */
+  isVerified?: boolean;
   /** In one of the API's Auth:AllowedGroups. Missing means the API has no group check. */
   isAuthorized?: boolean;
 }
@@ -32,6 +35,7 @@ async function requestAccount(): Promise<Account> {
       (data.domain != null && typeof data.domain !== 'string') ||
       (data.displayName != null && typeof data.displayName !== 'string') ||
       (data.lastVerified != null && typeof data.lastVerified !== 'string') ||
+      (data.isVerified != null && typeof data.isVerified !== 'boolean') ||
       (data.isAuthorized != null && typeof data.isAuthorized !== 'boolean')) {
     throw new Error('Invalid account');
   }

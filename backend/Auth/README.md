@@ -25,7 +25,7 @@ The model and file names follow the Acquire Offline Logging app.
 | Group check | `Auth/AllowedGroupAccess.cs` | `IsAllowed(user, groups)`: true when no groups, false when anonymous, else true if `IsInRole` for any group |
 | Settings | `Auth/AuthConfiguration.cs` | `GetAllowedGroups()` reads `Auth:AllowedGroups`, trimmed, without blanks or duplicates; `.\Group` becomes `SERVERNAME\Group` |
 | Health | `Program.cs` | `GET /api/health` is anonymous, for the sidebar's Online/Offline indicator |
-| Who am I | `Controllers/AccountController.cs` | `GET /api/me` is anonymous, challenges by itself, and returns the account card fields plus `isAuthorized` |
+| Who am I | `Controllers/AccountController.cs` | `GET /api/me` is anonymous, challenges by itself, and returns the account card fields, `lastVerified` (UTC time of this check), `isVerified` and `isAuthorized` |
 | CORS | `Program.cs` | One credentialed policy for `AccountFrontendOrigin` (Development: `http://localhost:5173`) |
 | Frontend identity | `frontend/src/components/UserAccount/account.ts` | `loadAccount()` calls `/api/me` with `credentials: "include"`; the gate and the account card share one request |
 | Frontend gate | `frontend/src/services/websiteAccess.ts`, `hooks/useAccessCheck.ts`, `App.tsx` | Decides `allowed` / `denied` / `unverified`; anything but `allowed` shows `pages/AccessDenied` |
@@ -115,7 +115,7 @@ sequenceDiagram
     B->>A: Same request + Authorization: Negotiate <token>
     A->>A: Negotiate validates the token, builds WindowsPrincipal (user + group SIDs)
     A->>A: AllowedGroupAccess.IsAllowed(user, Auth:AllowedGroups)
-    A-->>B: 200 { username, account, domain, displayName, lastVerified, isAuthorized }
+    A-->>B: 200 { username, account, domain, displayName, lastVerified, isVerified, isAuthorized }
 ```
 
 ### 2. One API request through the backend

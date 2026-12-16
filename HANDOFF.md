@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-16. `main` at `db202c0` (PR #31 merged), version 1.3.0.1. The Exploration Map year is the `ExplorationMap:Year` setting (2026); `ExplorationMap.sql` takes it as `@Year`.
+Last updated 2026-12-16. Version 1.4.0.0: `GET /api/me` returns `lastVerified` (UTC time of the check) and `isVerified` as well as username, account, domain and `isAuthorized`. The Exploration Map year is the `ExplorationMap:Year` setting (2026); `ExplorationMap.sql` takes it as `@Year`.
 
 ## Goal
 
@@ -108,7 +108,7 @@ Nothing in progress in this repo.
 
 ## Next steps
 
-1. Before deploying 1.3.0.0: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
+1. Before deploying 1.4.0.0: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
 2. Have the database owner rotate the exposed credential.
 3. With VPN and reference data, perform the map review checklist and collect the measurements below.
 4. Decide whether production measurements warrant any further performance work.

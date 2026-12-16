@@ -8,7 +8,7 @@ function Header() {
   return <AccountContext value={useAccount()}><UserAccount /></AccountContext>;
 }
 
-const user = { username: 'bsarangerel', domain: 'BDOM', account: 'BDOM\\bsarangerel', lastVerified: '2026-11-05T13:54:10Z' };
+const user = { username: 'bsarangerel', domain: 'BDOM', account: 'BDOM\\bsarangerel', lastVerified: '2026-11-05T13:54:10Z', isVerified: true, isAuthorized: true };
 const button = () => screen.getByRole('button', { name: 'User account' });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -48,4 +48,12 @@ it('allows retry after an anonymous response and prefers display initials', asyn
   await screen.findByText('Unavailable');
   expect(button().textContent).toBe('JS');
   expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('rejects an answer whose isVerified is not a boolean', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...user, isVerified: 'yes' })));
+  render(<Header />);
+  await waitFor(() => expect(button().getAttribute('aria-busy')).toBe('false'));
+  fireEvent.click(button());
+  expect(screen.getByText('Unable to load user information')).toBeTruthy();
 });
