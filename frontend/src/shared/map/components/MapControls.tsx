@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { BoxSelectIcon, CameraIcon, RulerIcon } from '../icons';
 
 export interface MapControlsProps {
@@ -46,6 +46,16 @@ function MapControls({
   isSelecting,
   onToggleScreenshot,
 }: MapControlsProps) {
+  useEffect(() => {
+    if (!isMeasuring) return;
+    const exitMeasure = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('dialog[open]')) return;
+      onToggleMeasure();
+    };
+    window.addEventListener('keydown', exitMeasure);
+    return () => window.removeEventListener('keydown', exitMeasure);
+  }, [isMeasuring, onToggleMeasure]);
+
   return (
     <div className="map-toolbar">
       {extraPanel}

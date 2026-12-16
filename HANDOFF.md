@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-13. Branch `codex/account-access-level` version 1.2.2.0, based on `main` at `58d8c70` (PR #25 merged).
+Last updated 2026-12-14. Branch `codex/map-cursors` version 1.2.3.0, based on `main` at `ad96c0d` (PR #26 merged).
 
 ## Goal
 
@@ -23,6 +23,33 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 **Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
+
+Commit `27a00b1` supersedes the native arrow choice. Both maps use only the
+white arrow, open hand, grip and black crosshair. Shared controls and portals
+receive the arrow only while a map is open. Unused cursor files remain on disk.
+Chrome and Edge checks found no visible index-finger cursor in the tested states.
+Lint, typecheck, both builds and all 1,083 tests passed.
+
+Commit `4fefe1c` uses the native arrow on drillholes and map controls. Open and
+closed hands keep a 1 px black outline at both densities. The crosshair stays
+2 px. The old arrow and pointing-hand SVGs remain unreferenced. Chrome and Edge
+passed 72 switches. Both builds, lint, typecheck and all 1,083 tests passed.
+
+Commit `ea431a3` rounds the open, gripping and pointing hands at both densities.
+The 24 px size, hotspots and map behavior are unchanged. Chrome previewed all
+three designs. Edge decoded all six assets with opaque pixels at the hotspots.
+Both builds, lint, typecheck, 1,005 frontend tests and 78 backend tests passed.
+
+Commits `e3f1613` and `7fe5830` centralize both maps' cursors in `frontend/src/shared/map/mapCursor.ts`
+and `frontend/src/shared/map/cursors/`. Navigation shows an open hand at every zoom
+and a closed hand during pan. Active precision buttons and their overlays show
+the crosshair immediately. Escape exits the ruler too. The original green dashed
+selection rectangle is restored. Selection, projection and hit tests are unchanged. See the
+[cursor audit](frontend/tests/pages/map-cursors.md). The export tests now run
+delayed URL cleanup before restoring mocks. Lint, typecheck, both builds,
+1,005 frontend and 78 backend tests passed. Headless Windows Chrome and Edge
+passed 72 tool cycles after the fix and rendered a 151 by 108 px green rectangle
+on both maps. These checks cover computed cursor styles, not the OS pointer.
 
 Commit `aa649a9` fixed local Windows sign-in. Kestrel returned 401 without a challenge
 even while health returned 200. Windows Development now negotiates the caller's identity
@@ -75,7 +102,7 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-Account changes are committed locally. Live IIS Windows identity verification is pending.
+Cursor work is committed locally. Live Windows pointer and IIS identity checks remain.
 
 ## Next steps
 
@@ -85,6 +112,8 @@ Account changes are committed locally. Live IIS Windows identity verification is
 4. Decide whether production measurements warrant any further performance work.
 
 ## Blocked / questions
+
+- Browser screenshots omit OS cursors. Check live hotspots and native fallback at 100% and 200% Windows scaling. Visual previews used synthetic terrain because the app has no satellite layer.
 
 - The database owner must rotate the password tracked in `backend/appsettings.json` and Git history. Never print it. No credentials were changed.
 - Three known collars per base map require trusted reference points and real data. Check Exploration on redox, geological and white grid, and Techno on geological and white grid. Golden projections passed offline.

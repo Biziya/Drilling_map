@@ -412,7 +412,7 @@ describe("measurement", () => {
 
     expect(ends(container)).toBe(1);
     expect(container.querySelector(".marker-tooltip")).toBeNull();
-    expect(viewport(container).className).toContain("is-measuring");
+    expect(viewport(container).dataset.cursor).toBe("crosshair");
   });
 
   it("leaves markers to their tooltips again once the tool is off", async () => {
@@ -421,7 +421,7 @@ describe("measurement", () => {
 
     clickAt(container, HOLE);
 
-    expect(viewport(container).className).not.toContain("is-measuring");
+    expect(viewport(container).dataset.cursor).not.toBe("crosshair");
     expect(container.querySelector(".measurement-layer")).toBeNull();
     const tooltip = container.querySelector(".marker-tooltip");
     expect(tooltip.dataset.hole).toBe(HOLE.holeId);
@@ -512,7 +512,7 @@ describe("tooltip", () => {
     expect(tooltip.dataset.hole).toBe(HOLE.holeId);
     expect(container.querySelectorAll(".drillhole-tooltip")).toHaveLength(1);
     expect(tooltip.textContent).toContain(HOLE.holeId);
-    expect(container.querySelector(".map-viewport").className).toContain("is-over-marker");
+    expect(container.querySelector(".map-viewport").dataset.cursor).toBe("default");
   });
 
   it("goes when the pointer moves off the marker or leaves the map", async () => {
@@ -679,6 +679,7 @@ describe("selection", () => {
 
     const before = readMapView("techno-map", null);
     dragBoxAround(container, HOLE);
+    expect(container.querySelector(".map-viewport").dataset.cursor).toBe("crosshair");
     expect(tableKeys(container)).toContain(`id:${HOLE.id}`);
     // The drag drew a box; it did not pan.
     expect(readMapView("techno-map", null)).toEqual(before);

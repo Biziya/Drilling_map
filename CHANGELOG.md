@@ -4,6 +4,10 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.2.3.0 - 2026-12-14
+
+- Both maps show an open hand for navigation and a closed hand while dragging. Both hands have thin black outlines. Holes, menus and buttons use a white arrow. Measuring, selecting holes and cropping screenshots show a black crosshair immediately. Press Esc to leave a tool. Area selection keeps its green dashed rectangle.
+
 ## 1.2.2.0 - 2026-12-13
 
 - The account card now signs you in with Windows when running the site locally on Windows.

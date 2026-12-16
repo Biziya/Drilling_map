@@ -38,7 +38,7 @@ import { drillholeExtent, projectRecords } from '../../shared/map/projection';
 import { mapRatioToUtm, utmToMapRatio } from '../../shared/map/projection';
 import { exportMap } from './utils/exportMap';
 import type { ExportFormat } from '../../shared/map/exportMap';
-import { buildCanvasTransformStyle, isViewZoomed, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
+import { buildCanvasTransformStyle, mapRatioToViewport, measuredMapSize, toPixels } from '../../shared/map/geometry';
 import { snapHexagons } from './utils/hexagons';
 import type { HexCell } from './utils/hexagons';
 import { selectShownFeatures } from './utils/mapFilters';
@@ -51,6 +51,7 @@ import { addMeasurementPoint } from '../../shared/map/measurement';
 import { showToast } from '../../components/Toast/toastStore';
 import type { Point, StyleWithCssVariables, UtmCoordinates } from '../../types/map';
 // The shared map styles first, so this page's own rules can follow them.
+import { mapCursor } from '../../shared/map/mapCursor';
 import '../../shared/map/map.css';
 import './TechnoMap.css';
 
@@ -183,8 +184,6 @@ function TechnoMap() {
   const mapWidth = toPixels(renderedMapSize.width);
   const mapSize = useMemo(() => measuredMapSize(renderedMapSize), [renderedMapSize]);
   const transform = useMemo(() => (mapSize ? screenTransform(view, mapOrigin, mapSize) : null), [view, mapOrigin, mapSize]);
-  const viewportState = `${isDragging ? ' is-dragging' : ''}${isViewZoomed(view, MAP_SETTINGS.minZoom) ? ' is-zoomed' : ''}`
-    + `${isMeasuring ? ' is-measuring' : ''}${hovered && !isMeasuring ? ' is-over-marker' : ''}${isBoxSelecting ? ' is-box-selecting' : ''}`;
 
   // Esc closes the site popup.
   useEffect(() => {
@@ -321,7 +320,11 @@ function TechnoMap() {
       <div className={`map-panel${selectedFeatures.length > 0 ? ' has-selection' : ''}`}>
         <div
           ref={viewportRef}
-          className={`map-viewport${viewportState}${isSelecting ? ' is-selecting' : ''}`}
+          className={isSelecting ? 'map-viewport is-selecting' : 'map-viewport'}
+          data-cursor={mapCursor({
+            isSelecting, isBoxSelecting, isDragging, isMeasuring,
+            overMarker: Boolean(hovered),
+          })}
           {...viewportHandlers}
           onPointerMove={(event) => {
             viewportHandlers.onPointerMove(event);

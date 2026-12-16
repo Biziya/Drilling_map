@@ -21,7 +21,6 @@
   background: var(--ui-floating-surface);
   box-shadow: var(--ui-shadow);
   backdrop-filter: blur(8px);
-  cursor: auto;
 }
 
 .map-legend__section + .map-legend__section { margin-top: 6px; }

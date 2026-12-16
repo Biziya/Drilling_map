@@ -1,0 +1,35 @@
+/* Hotspots are CSS pixels at both densities. Keep the plain URL as a second choice. */
+/* Shared controls and portalled dialogs belong to the active map only. */
+body:has(.map-page) {
+  --cursor-arrow: image-set(url('./arrow.svg') 1x, url('./arrow@2x.svg') 2x) 3 2,
+    url('./arrow.svg') 3 2, default;
+  cursor: var(--cursor-arrow);
+}
+
+.map-page {
+  --cursor-crosshair: image-set(url('./crosshair.svg') 1x, url('./crosshair@2x.svg') 2x) 12 12,
+    url('./crosshair.svg') 12 12, crosshair;
+  --cursor-grab: image-set(url('./hand-grab.svg') 1x, url('./hand-grab@2x.svg') 2x) 12 12,
+    url('./hand-grab.svg') 12 12, grab;
+  --cursor-grabbing: image-set(url('./hand-grabbing.svg') 1x, url('./hand-grabbing@2x.svg') 2x) 12 12,
+    url('./hand-grabbing.svg') 12 12, grabbing;
+}
+
+.map-page [data-cursor='grab'] { cursor: var(--cursor-grab); }
+.map-page [data-cursor='grabbing'] { cursor: var(--cursor-grabbing); }
+.map-page [data-cursor='crosshair'],
+.map-page .box-select,
+.map-page .map-screenshot:not(.is-finalized),
+.map-page .map-controls button[aria-pressed='true']:enabled {
+  cursor: var(--cursor-crosshair);
+}
+
+.map-page :is(.map-legend, .map-layers, .hexagon-upload, .selection-table, .map-screenshot.is-finalized),
+.map-page .map-screenshot__dialog::backdrop,
+.map-page [data-cursor='default'],
+body:has(.map-page) :is(button, a, label, input, tr[data-key]) {
+  cursor: var(--cursor-arrow);
+}
+
+/* Site buttons are snap targets while measuring. */
+.map-page :is([data-cursor='crosshair'], [data-cursor='grabbing']) .site-feature-icon { cursor: inherit; }

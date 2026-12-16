@@ -54,7 +54,6 @@
   background: var(--ui-floating-surface);
   box-shadow: var(--ui-shadow);
   backdrop-filter: blur(8px);
-  cursor: auto;
 }
 
 /* Collapsed: just the header bar, as on the Techno Map. */
