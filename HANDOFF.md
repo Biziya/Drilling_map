@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-16. Branch `feat/ad-group-access` version 1.3.0.0, based on `main` at `6cca149` (PR #27 merged).
+Last updated 2026-12-16. `main` at `f68b90e` (PR #29 merged), version 1.3.0.0.
 
 ## Goal
 
@@ -23,6 +23,8 @@ The full report and ranked plan live outside the repo, in the Claude Code plan f
 **Scope now:** The account feature covers all four headers. Other review work stays limited to the two maps.
 
 ## Done
+
+Website access by AD group (PR #29, 1.3.0.0), ported from Acquire with the same file names; see [backend/Auth/README.md](backend/Auth/README.md). Every route except `/api/health` and `/api/me` needs a Windows user in `Auth:AllowedGroups`. The frontend shows Access denied otherwise and keeps the last answer for offline use. PR #28 (SQL roles and permissions) was merged first, but resolving the conflicts kept #29's side, so none of #28's access code is on `main`; it remains only in history. `codex/windows-access` stays unmerged. The reusable porting prompt is `docs/auth-port/MASTER-PROMPT.md` in the Acquire repo.
 
 Commit `27a00b1` supersedes the native arrow choice. Both maps use only the
 white arrow, open hand, grip and black crosshair. Shared controls and portals
@@ -102,11 +104,11 @@ The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loa
 
 ## In progress
 
-`feat/ad-group-access`: website access by AD group, ported from Acquire with the same file names (see [backend/Auth/README.md](backend/Auth/README.md)). Every route except `/api/health` and `/api/me` needs a Windows user in `Auth:AllowedGroups`; the frontend shows Access denied otherwise and keeps the last answer for offline use. It replaces PR #28 (`access/windows-access`, SQL roles and permissions), which should be closed unmerged. `codex/windows-access` stays unmerged.
+Nothing in progress in this repo.
 
 ## Next steps
 
-1. Before deploying `feat/ad-group-access`: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
+1. Before deploying 1.3.0.0: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
 2. Have the database owner rotate the exposed credential.
 3. With VPN and reference data, perform the map review checklist and collect the measurements below.
 4. Decide whether production measurements warrant any further performance work.
