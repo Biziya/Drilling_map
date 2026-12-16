@@ -2,7 +2,7 @@
 
 An internal website for following the drilling programme. It has four pages:
 
-- Exploration Map: 2026 exploration drillholes coloured by GT band, on the redox, geological or white grid base map.
+- Exploration Map: one year's exploration drillholes (2026, set by `ExplorationMap:Year` in `backend/appsettings.json`) coloured by GT band, on the redox, geological or white grid base map.
 - Techno Map: technological wells by type, with layer filters, a selection table and Excel/CSV export.
 - Drilling Details and Drilling by Rig: weekly metres, targets, coring, deviation and recovery charts (the former Power BI report).
 

@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-16. `main` at `f68b90e` (PR #29 merged), version 1.3.0.0.
+Last updated 2026-12-16. Branch `feat/exploration-year`, version 1.3.0.1. The Exploration Map year is now the `ExplorationMap:Year` setting (2026); `ExplorationMap.sql` takes it as `@Year`.
 
 ## Goal
 
@@ -121,7 +121,6 @@ Nothing in progress in this repo.
 - Three known collars per base map require trusted reference points and real data. Check Exploration on redox, geological and white grid, and Techno on geological and white grid. Golden projections passed offline.
 - Without VPN, production cold, cached and manual refresh timings remain unknown. Check first usable render under 2 seconds and each map response under 500 ms. Use a fresh profile to avoid synthetic cached data.
 - IIS compression is unverified. No local IIS server configuration was available. Inspect the deployed map responses for Content-Encoding and transfer size with compression accepted before considering a change. No IIS or API edits.
-- Keep the fixed 2026 in `backend/Repositories/ExplorationMap/ExplorationMap.sql` unless the owner approves a change.
 
 ## Decisions & gotchas
 

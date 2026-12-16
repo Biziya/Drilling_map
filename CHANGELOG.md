@@ -4,6 +4,10 @@ Every version of the Drilling Map website, newest first. The version format
 and when to bump each part are in [VERSIONING.md](VERSIONING.md). Write each
 entry for the people using the site: what they can now do, or what got fixed.
 
+## 1.3.0.1 - 2026-12-16
+
+- The Exploration Map's year (still 2026) is now a server setting, so a new drilling year needs no code change. The map shows the same holes as before.
+
 ## 1.3.0.0 - 2026-12-16
 
 - Only members of the allowed Windows (Active Directory) groups can now use the site. You sign in automatically with your Windows account. If you are not in a group, an Access denied page shows your account; ask IT to add you, then sign out of Windows and back in.
