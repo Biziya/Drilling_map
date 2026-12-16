@@ -53,3 +53,29 @@ Before a map change, read the [map review checklist](frontend/tests/pages/map-be
 ## Versioning
 
 The website version is in [VERSION](VERSION) (`MAJOR.MINOR.PATCH.BUILD`, for example `1.1.1.1`) and is shown in the sidebar. Every merge to `main` that changes the website bumps it and adds an entry to [CHANGELOG.md](CHANGELOG.md). [VERSIONING.md](VERSIONING.md) explains which part to bump and how.
+
+## Rules
+
+**Do not change:**
+- The SQL schema or `dbo.DRILLING_PROGRESS`. The table is read-only and owned by another team.
+- The campaign rules and targets in `backend/appsettings.json`. They mirror the Power BI DAX, and the dashboard numbers must keep matching Power BI.
+- The API routes `/api/exploration-map`, `/api/techno-map`, `/api/Dashboard/*`, `/api/health` and `/api/me`, or the shape of their responses. Adding a field is fine.
+- The coordinate (UTM) conversion or the base-map bounds. Holes must not move by a single pixel; the golden projection tests guard this.
+- `frontend/public/web.config` (IIS) and `backend/Sql/Reconcile.sql`.
+
+**Keep:**
+- Map export, the measurement tool, the hexagon upload and `NewYearGreeting`.
+- The dashboards (Drilling Details, Drilling by Rig) as they are. Only change them when the owner asks.
+
+**How the code fits together:**
+- **Map bounds are always passed in.** Code in `src/shared/map` never gives them a default, because the Exploration Map (redox) and the Techno Map (geological) cover different areas.
+- **No page imports another page.** Code both maps use goes in `src/shared/map` and takes page values as arguments. `tests/pages/pageIndependence.test.js` enforces this.
+- **CSS order matters.** Each page imports `shared/map/map.css` before its own stylesheet.
+- **Access is checked by the API**, by AD group (`Auth:AllowedGroups`). Every frontend request sends Windows credentials, so CORS must name the exact site origin (`AccountFrontendOrigin`); "any origin" cannot be used. See [backend/Auth/README.md](backend/Auth/README.md).
+- **The database needs the company network or VPN.** Without it every data endpoint returns 500, while `/api/health` still works.
+
+**Workflow:**
+- One change per pull request, and the owner merges.
+- Every website change bumps [VERSION](VERSION) and adds a [CHANGELOG.md](CHANGELOG.md) entry (see [Versioning](#versioning)).
+- There is no CI/CD. Run the [checks](#checks) locally before opening a pull request.
+- Never commit passwords or other secrets.
