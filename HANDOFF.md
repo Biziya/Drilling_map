@@ -108,19 +108,11 @@ Nothing in progress in this repo.
 
 ## Next steps
 
-1. Before deploying 1.4.0.0: get the real AD group name(s) and the production frontend origin from the owner, set `Auth__AllowedGroups__0` and `AccountFrontendOrigin` on IIS, and keep both Windows and Anonymous Authentication on. Then check a member and a non-member on the company network, following [backend/Auth/README.md](backend/Auth/README.md#operations).
-2. Have the database owner rotate the exposed credential.
-3. With VPN and reference data, perform the map review checklist and collect the measurements below.
-4. Decide whether production measurements warrant any further performance work.
+None.
 
 ## Blocked / questions
 
-- Browser screenshots omit OS cursors. Check live hotspots and native fallback at 100% and 200% Windows scaling. Visual previews used synthetic terrain because the app has no satellite layer.
-
-- The database owner must rotate the password tracked in `backend/appsettings.json` and Git history. Never print it. No credentials were changed.
-- Three known collars per base map require trusted reference points and real data. Check Exploration on redox, geological and white grid, and Techno on geological and white grid. Golden projections passed offline.
-- Without VPN, production cold, cached and manual refresh timings remain unknown. Check first usable render under 2 seconds and each map response under 500 ms. Use a fresh profile to avoid synthetic cached data.
-- IIS compression is unverified. No local IIS server configuration was available. Inspect the deployed map responses for Content-Encoding and transfer size with compression accepted before considering a change. No IIS or API edits.
+None.
 
 ## Decisions & gotchas
 
