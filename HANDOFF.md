@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated 2026-12-14. Branch `codex/windows-access` version 1.3.0.0, built on the local cursor work at `feb8f1c`.
+Last updated 2026-12-16. Branch `access/windows-access` version 1.3.0.0: the access commits of `codex/windows-access` rebased onto `main` (cursors merged as #27), then fixed after review.
 
 ## Goal
 
@@ -113,6 +113,15 @@ Previously merged work follows.
 The [Techno loading experiment](frontend/tests/pages/map-benchmark.md#techno-loading-experiment) found no material startup gain. The first Techno switch slowed from 93 to 364 ms locally, so both maps remain eager.
 
 ## In progress
+
+`access/windows-access` is open for review. It was fixed so that open mode, the default, changes nothing for users:
+- Gating runs only in a `VITE_ACCESS_MODE=restricted` frontend build. An open build renders at once and keeps the shared saved copy.
+- Data and health requests carry no credentials in open mode, and the API answers them with its old any-origin CORS policy.
+- A restricted API refuses to start without `AccountFrontendOrigin`.
+- The catch-all error middleware is gone, so controller errors are logged in full.
+- `WeeklyGeos.tsx` is back to `main`. `DashboardController` keeps only the one-line permission marker, because the gate denies unmarked endpoints.
+
+`codex/windows-access` is left unchanged as the original.
 
 Access is open locally. Live data verification requires company DNS and SQL connectivity.
 

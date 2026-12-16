@@ -4,11 +4,23 @@
 
 The shipped setting in `backend/appsettings.json` is `Authentication.Mode = "Open"`. Restart the API after changing the mode. Everyone who can reach the data endpoints can read drilling data. Keep the site inside the trusted network. Maps, dashboards, export and local hexagon import work without provisioning users, SQL permissions, AD or signing keys. The drilling database is still required for live data.
 
-Enable anonymous access at the host for both the frontend and API if using this mode. An IIS authentication challenge takes place before application code runs. The card makes an independent credentialed request to GET /api/me. On Windows development Kestrel, Negotiate challenges only that request. For IIS, enable Windows authentication and disable anonymous access specifically at /api/me while keeping map and dashboard access open. If the browser cannot supply an identity, the card offers Retry. The Developer label is cosmetic. Open sessions do not receive offline grants or persist map datasets and uploads. Use HTTPS where possible. Open mode accepts the existing internal HTTP binding and permits the standard web ports on the API hostname when AccountFrontendOrigin is unset in production. Configure an explicit trusted origin for other hosts.
+Enable anonymous access at the host for both the frontend and API if using this mode. An IIS authentication challenge takes place before application code runs. The card makes an independent credentialed request to GET /api/me. On Windows development Kestrel, Negotiate challenges only that request. For IIS, enable Windows authentication and disable anonymous access specifically at /api/me while keeping map and dashboard access open. If the browser cannot supply an identity, the card offers Retry. The Developer label is cosmetic.
+
+A normal frontend build (without `VITE_ACCESS_MODE=restricted`) behaves exactly as before access control:
+- The maps render at once. Nothing waits for an identity check.
+- The maps keep one shared saved copy in the browser, so they still show when the API cannot be reached.
+- Data and health requests carry no credentials. The API answers them with its open CORS policy (any origin), so the site works whatever host name or port people use.
+- Only the account card (`/api/me`) sends credentials. It uses the Account policy: `AccountFrontendOrigin` when set, otherwise http://localhost:5173 in development, otherwise the API host on a standard web port.
+
+Open sessions do not receive offline grants. Use HTTPS where possible.
 
 ## Future restricted rollout
 
-Set Authentication.Mode to Restricted only after provisioning the access database, explicit grants, trusted HTTPS origins and Windows authentication. Missing or unknown mode values use the restricted checks. Restricted mode currently uses SQL role memberships and permissions. All instructions below apply to restricted mode.
+Set Authentication.Mode to Restricted only after provisioning the access database, explicit grants, trusted HTTPS origins and Windows authentication. Missing or unknown mode values use the restricted checks.
+
+A restricted rollout needs both halves:
+- **API:** `Authentication:Mode=Restricted`, plus `AccountFrontendOrigin` set to the site's exact HTTPS origin. Outside development the API refuses to start without it.
+- **Frontend:** a build made with `VITE_ACCESS_MODE=restricted`. Only that build shows the sign-in screen, sends credentials on data requests and keeps per-user saved maps. A normal build against a restricted API would get 401s on every data request. Restricted mode currently uses SQL role memberships and permissions. All instructions below apply to restricted mode.
 
 ## Request flow
 
