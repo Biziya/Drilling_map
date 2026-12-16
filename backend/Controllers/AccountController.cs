@@ -1,28 +1,27 @@
 using System.Security.Claims;
+using Backend.Auth;
 using Microsoft.AspNetCore.Authentication.Negotiate;
-using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
-public sealed record AccountAuthentication(bool Negotiate);
-
+// Anonymous on purpose: it challenges by itself, and answers 200 even for a
+// user outside Auth:AllowedGroups, so the website can say who was refused.
+[AllowAnonymous]
 [ApiController]
 [Route("api/me")]
-[EnableCors("Account")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class AccountController(AccountAuthentication authentication) : ControllerBase
+public sealed class AccountController(IConfiguration configuration, ILogger<AccountController> logger) : ControllerBase
 {
     [HttpGet]
     public ActionResult<AccountInfo> Me()
     {
-        if (User.Identity is not ClaimsIdentity { IsAuthenticated: true } identity)
-        {
-            if (authentication.Negotiate) return Challenge(NegotiateDefaults.AuthenticationScheme);
-            return Unauthorized();
-        }
-        if (string.IsNullOrWhiteSpace(identity.Name))
-            return Unauthorized();
+        // 401 + WWW-Authenticate: Negotiate; browsers then authenticate
+        // automatically for localhost / Local intranet sites.
+        if (User.Identity is not ClaimsIdentity { IsAuthenticated: true } identity ||
+            string.IsNullOrWhiteSpace(identity.Name))
+            return Challenge(NegotiateDefaults.AuthenticationScheme);
 
         var account = identity.Name;
         var separator = account.IndexOf('\\');
@@ -40,10 +39,13 @@ public sealed class AccountController(AccountAuthentication authentication) : Co
             seconds > 0 && seconds <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
             verified = DateTimeOffset.FromUnixTimeSeconds(seconds);
 
+        var isAuthorized = AllowedGroupAccess.IsAllowed(User, configuration.GetAllowedGroups(), logger);
+
         return new AccountInfo(username, account, separator > 0 ? account[..separator] : null,
-            displayName, verified);
+            displayName, verified, isAuthorized);
     }
 }
 
+/// <param name="IsAuthorized">Whether this user may use the website (in one of Auth:AllowedGroups).</param>
 public sealed record AccountInfo(string Username, string Account, string? Domain,
-    string? DisplayName, DateTimeOffset? LastVerified);
+    string? DisplayName, DateTimeOffset? LastVerified, bool IsAuthorized);

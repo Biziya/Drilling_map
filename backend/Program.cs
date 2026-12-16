@@ -4,7 +4,9 @@ using Backend.Repositories.TechnoMap;
 using Backend.Repositories.Dashboard;
 using Backend.Models.Dashboard;
 using Backend.Services;
-using Backend.Controllers;
+using Backend.Auth;
+using Microsoft.AspNetCore.Authentication.Negotiate;
+using Microsoft.AspNetCore.Authorization;
 using Dapper;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,12 +16,37 @@ DefaultTypeMap.MatchNamesWithUnderscores = true;
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 
-// Only /api/me challenges the browser. IIS handles Windows authentication in production.
-var negotiate = builder.Configuration.GetValue<bool?>("AccountNegotiate")
-    ?? (OperatingSystem.IsWindows() && builder.Environment.IsDevelopment());
-builder.Services.AddSingleton(new AccountAuthentication(negotiate));
-if (negotiate)
-    builder.Services.AddAuthentication().AddNegotiate();
+// Windows Integrated Authentication (Kerberos, or NTLM). Under IIS the
+// Negotiate handler hands the work to IIS Windows Authentication.
+builder.Services
+    .AddAuthentication(NegotiateDefaults.AuthenticationScheme)
+    .AddNegotiate();
+
+// Every endpoint not marked AllowAnonymous (/api/health, /api/me) needs a
+// Windows user in one of Auth:AllowedGroups when groups are configured:
+// anonymous calls get 401 + WWW-Authenticate: Negotiate, and a signed-in user
+// in none of the groups gets 403. Read when the options are built, so test
+// settings apply. See Auth/README.md.
+builder.Services
+    .AddOptions<AuthorizationOptions>()
+    .Configure<IConfiguration>((options, configuration) =>
+    {
+        var allowedGroups = configuration.GetAllowedGroups();
+
+        if (allowedGroups.Count == 0)
+        {
+            return;
+        }
+
+        options.FallbackPolicy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .RequireAssertion(context => AllowedGroupAccess.IsAllowed(
+                context.User,
+                allowedGroups,
+                (context.Resource as HttpContext)?.RequestServices
+                    .GetService<ILoggerFactory>()?.CreateLogger(typeof(AllowedGroupAccess))))
+            .Build();
+    });
 
 // Singleton: it only holds the connection string.
 builder.Services.AddSingleton<SqlConnectionFactory>();
@@ -45,27 +72,53 @@ builder.Services.AddSingleton<QueryCache>();
 builder.Services.AddScoped<HoleRepository>();
 builder.Services.AddScoped<DrillingService>();
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("Account", policy =>
-    {
-        // Credentialed requests require an explicit frontend origin.
-        var origin = builder.Configuration["AccountFrontendOrigin"];
-        if (builder.Environment.IsDevelopment()) origin ??= "http://localhost:5173";
-        if (!string.IsNullOrWhiteSpace(origin))
-            policy.WithOrigins(origin).WithMethods("GET").AllowCredentials();
-    });
+// Every call carries Windows credentials, and a browser sends them to another
+// origin only when the API names that origin: AllowAnyOrigin cannot be used.
+var frontendOrigin = builder.Configuration[AuthConfiguration.FrontendOriginKey];
+if (builder.Environment.IsDevelopment()) frontendOrigin ??= "http://localhost:5173";
 
-    options.AddPolicy("ReactFrontend", policy =>
+builder.Services.AddCors(options =>
+    options.AddDefaultPolicy(policy =>
     {
-        policy
-            .AllowAnyOrigin()
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
+        if (!string.IsNullOrWhiteSpace(frontendOrigin))
+        {
+            policy
+                .WithOrigins(frontendOrigin)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
+        }
+    }));
 
 var app = builder.Build();
+
+// Website access by AD group. Empty is fine for local development, but outside
+// it every Windows user could use the website.
+var allowedGroups = app.Configuration.GetAllowedGroups();
+
+if (allowedGroups.Count > 0)
+{
+    app.Logger.LogInformation(
+        "Website access limited to members of any of these AD groups: {AllowedGroups}",
+        string.Join(", ", allowedGroups));
+}
+else if (app.Environment.IsDevelopment())
+{
+    app.Logger.LogWarning("{Key} is empty: AD group access check is off.", AuthConfiguration.AllowedGroupsKey);
+}
+else
+{
+    app.Logger.LogError(
+        "{Key} is empty: AD group access check is OFF, so any user can use the website. Add the allowed groups, e.g. [\"BDOM\\\\DrillingMap_Users\"].",
+        AuthConfiguration.AllowedGroupsKey);
+}
+
+if (string.IsNullOrWhiteSpace(frontendOrigin))
+{
+    app.Logger.LogError(
+        "{Key} is empty: browsers on another origin cannot call the API. Set it to the site's origin, e.g. http://10.27.27.140:<port>.",
+        AuthConfiguration.FrontendOriginKey);
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -80,13 +133,14 @@ if (app.Environment.IsDevelopment())
         options.DocumentTitle = "Drilling Maps API";
     });
 }
-app.UseCors("ReactFrontend");
-if (negotiate)
-    app.UseAuthentication();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Liveness probe for the frontend's Online/Offline indicator. Deliberately
-// does not touch the database: it answers "is the API up?".
-app.MapGet("/api/health", () => Results.Ok());
+// does not touch the database: it answers "is the API up?". Anonymous, so the
+// indicator works before Windows sign-in.
+app.MapGet("/api/health", () => Results.Ok()).AllowAnonymous();
 
 app.MapControllers();
 
